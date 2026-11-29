@@ -17,7 +17,7 @@ import { listSessions, sessionMark, type SessionRow } from '../lib/services/sess
 import { t } from '../lib/i18n';
 import { MyDay } from './agenda/MyDay';
 import { Segmented } from './ui/Segmented';
-import { sessionCalendarDraft, sessionReminders } from '../lib/reminders';
+import { ratingReminders, sessionCalendarDraft, sessionReminders } from '../lib/reminders';
 import { syncAgendaReminders } from '../lib/services/agendaReminderService';
 import { withOfflineCache } from '../lib/offlineCache';
 import { OfflineNote } from './ui/OfflineNote';
@@ -48,10 +48,11 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const meetings = useMeetings(event);
   const tabInset = useTabBarInset();
 
-  // Podsetnik 10 minuta pre svake sačuvane sesije. Zakazuje ga telefon, pa stiže i bez mreže.
+  // Podsetnik 10 minuta pre svake sačuvane sesije i poziv na ocenu kad završi. Zakazuje ih telefon, pa stižu i bez mreže.
   useEffect(() => {
     if (!event || !ready) return;
-    void syncAgendaReminders(event.id, 'session', sessionReminders({ slug: event.slug, startsOn: event.starts_on, sessions, savedIds }));
+    void syncAgendaReminders(event.id, 'session', sessionReminders({ slug: event.slug, startsOn: event.starts_on, sessions, savedIds }))
+      .then(() => syncAgendaReminders(event.id, 'rating', ratingReminders({ startsOn: event.starts_on, sessions, savedIds })));
   }, [event, sessions, savedIds, ready]);
 
   useEffect(() => {

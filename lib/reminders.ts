@@ -5,7 +5,7 @@ import { t } from './i18n';
 export const reminderLeadMinutes = 10;
 
 export type Reminder = {
-  /** Stalni ključ, da se isti podsetnik ne zakaže dvaput: session:<id> ili meeting:<id>. */
+  /** Stalni ključ, da se isti podsetnik ne zakaže dvaput: session:<id>, meeting:<id> ili rating:<id>. */
   key: string;
   at: Date;
   title: string;
@@ -51,6 +51,32 @@ export function sessionReminders(input: {
       title: t('reminder.sessionTitle', { minutes: reminderLeadMinutes }),
       body: session.room ? t('reminder.sessionBodyRoom', { title: session.title, room: session.room }) : session.title,
       url: reminderUrl(input.slug),
+    });
+  }
+  return list.sort((a, b) => a.at.getTime() - b.at.getTime());
+}
+
+/** Kad sačuvana sesija završi: poziv da je korisnik oceni. Bez trajanja se računa pola sata. */
+export function ratingReminders(input: {
+  startsOn: string | null;
+  sessions: (SessionInput & { duration_min: number | null })[];
+  savedIds: Set<string>;
+  now?: Date;
+}): Reminder[] {
+  const now = input.now ?? new Date();
+  const list: Reminder[] = [];
+  for (const session of input.sessions) {
+    if (!input.savedIds.has(session.id)) continue;
+    const start = eventMoment(input.startsOn, session.day, session.start_time);
+    if (!start) continue;
+    const at = new Date(start.getTime() + (session.duration_min ?? meetingMinutes) * 60 * 1000);
+    if (at <= now) continue;
+    list.push({
+      key: `rating:${session.id}`,
+      at,
+      title: t('reminder.rateTitle'),
+      body: t('reminder.rateBody', { title: session.title }),
+      url: `/session/${session.id}/rate`,
     });
   }
   return list.sort((a, b) => a.at.getTime() - b.at.getTime());

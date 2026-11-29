@@ -81,6 +81,18 @@ export async function listSessions(eventId: string): Promise<SessionRow[]> {
   }));
 }
 
+export async function getSessionRow(sessionId: string): Promise<SessionRow | null> {
+  const { data, error } = await supabase
+    .from('event_sessions')
+    .select('id, title, room, day, start_time, duration_min, speakers')
+    .eq('id', sessionId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as SessionRecord;
+  return { ...row, speakers: row.speakers ?? [] };
+}
+
 // Sledeća predavanja za početnu: pre eventa prva sa prvog dana, tokom eventa ona koja danas tek počinju.
 export function upcomingSessions(
   startsOn: string | null,

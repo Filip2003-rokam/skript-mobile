@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { router, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
@@ -46,6 +47,19 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
           ) : null}
           {saveError ? <InlineError text={saveError} /> : null}
           {mark !== 'ended' ? <CalendarButton item={calendar} /> : null}
+          {mark !== 'upcoming' ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t('session.rate')}
+              onPress={() => {
+                onClose();
+                router.push(`/session/${session.id}/rate` as Href);
+              }}
+            >
+              <Feather name="star" size={size.iconSm} color={colors.ink} />
+            </Button>
+          ) : null}
         </View>
       ) : null}
     </Sheet>

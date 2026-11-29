@@ -50,6 +50,7 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | `event/[slug]/welcome` | Kartica eventa (radi i pre prijave), dugme „Uđi“. | `getEventBySlug`, `getMyAttendance`, `getSession` |
 | `event/[slug]/profile` | Četiri koraka profila za event. | `getMyEventProfile`, `saveMyEventProfile` |
 | `contact/new` | Nov kontakt, ručno ili glasovnom beleškom. | `createContact`, `transcribeVoiceNote` |
+| `session/[id]/rate` | Ocena predavanja od 1 do 5 i komentar. Otvara se iz kartice predavanja i iz podsetnika posle predavanja. | `getSessionRow`, `getMyRating`, `saveMyRating` |
 | `contact/[id]` | Kontakt: izmena, brisanje, follow-up, nacrt mejla, čuvanje u imenik. | `getContact`, `updateContact`, `deleteContact`, `draftFollowUp`, `saveToPhoneContacts` (servis kontakata sam zakaže ili otkaže podsetnik za follow-up) |
 
 ## 3. Servisi
@@ -62,6 +63,7 @@ Filteri u putanji su skraćeni. Pravi poziv doda `?select=...` i uslove, na prim
 | `eventService` | `getEventBySlug`, `getMyEvents`, `getMyAttendance`, `countLiveSessions` i račun datuma | `events`, `event_attendees`, `event_sessions` |
 | `sessionService` | `listSessions`, `upcomingSessions`, `sessionIsLive` i račun vremena | `event_sessions` |
 | `mySessionsService` | `listSavedSessionIds`, `setSessionSaved` | `saved_sessions` (samo svoji redovi) |
+| `ratingService` | `getMyRating`, `saveMyRating` | `session_ratings` (samo svoj red, upsert po `user_id,session_id`) |
 | `attendeeService` | `getMyEventProfile`, `saveMyEventProfile` | `event_attendees` (upsert po `event_id,user_id`) |
 | `profileService` | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats` | `profiles`, `profile_private`; statistika čita `event_attendees`, `contacts`, `connections`, `saved_people` |
 | `matchService` | `getSuggestions`, `refreshSuggestions` | čita `match_suggestions`; osvežavanje je `POST /functions/v1/match-attendees` |
@@ -75,14 +77,14 @@ Filteri u putanji su skraćeni. Pravi poziv doda `?select=...` i uslove, na prim
 | `voiceNoteService` | `transcribeVoiceNote`, `draftFollowUp` | `POST /functions/v1/voice-note` |
 | `notificationService` | `registerForPush`, `unregisterPush`, `listenForNotificationOpens` | `push_tokens`; dodir na obaveštenje otvara `data.url` |
 | `reminderService` | `syncFollowUp`, `cancelFollowUp`, `remindersEnabled`, `setRemindersEnabled` | samo telefon: lokalna notifikacija za follow-up u 9:00 |
-| `agendaReminderService` | `syncAgendaReminders`, `clearAgendaReminders` | samo telefon: podsetnik 10 minuta pred sačuvano predavanje i dogovoren sastanak, najviše 20 po vrsti |
+| `agendaReminderService` | `syncAgendaReminders`, `clearAgendaReminders` | samo telefon: podsetnik 10 minuta pred sačuvano predavanje i dogovoren sastanak i poziv na ocenu kad sačuvano predavanje završi, najviše 20 po vrsti |
 | `deviceService` | `addToCalendar`, `saveToPhoneContacts` | samo telefon: sistemska forma kalendara i imenika |
 
 Keš bez mreže (`lib/offlineCache.ts`) obmotava čitanja agende, sastanaka i kontakata. Kad poziv uspe, rezultat se sačuva u AsyncStorage. Kad padne zbog mreže, ekran dobije poslednji sačuvan rezultat, a agenda i kontakti pokažu napomenu da su podaci od ranije.
 
 ## 4. Baza
 
-Šema je u `supabase/migrations/` (001 do 009), redom kojim je nastajala.
+Šema je u `supabase/migrations/` (001 do 010), redom kojim je nastajala.
 
 | Tabela | Ko vidi | Ko menja |
 | --- | --- | --- |
@@ -95,6 +97,7 @@ Keš bez mreže (`lib/offlineCache.ts`) obmotava čitanja agende, sastanaka i ko
 | `swap_tokens` | samo svoji | vlasnika i rok od 5 minuta postavlja baza |
 | `meetings` | predlagač i pozvani | predlog i odgovor po pravilima trigera `guard_meeting` |
 | `saved_sessions`, `saved_people`, `contacts`, `push_tokens` | samo svoji | samo svoji |
+| `session_ratings` | samo svoja ocena; organizator čita na serveru | upis i izmena svoje ocene, ne i brisanje; triger `guard_session_rating` pušta samo učesnika i tek kad predavanje počne |
 | `notifications` | samo svoja | samo `read_at`; upisuju ih trigeri |
 | `match_suggestions` | samo svoji predlozi | niko sa telefona; upisuje `match-attendees` |
 | `match_runs`, `voice_note_runs` | niko sa telefona | niko sa telefona; brojači za dnevne limite |
@@ -114,6 +117,7 @@ Trigeri koji nose pravila:
 | Push obaveštenja | Expo token u `push_tokens`, slanje sa servera, tekst na jeziku primaoca (`profiles.language`) | `notificationService`, `notify-connection` |
 | Podsetnik za follow-up | lokalna notifikacija u 9:00 na dan follow-up-a | `reminderService` |
 | Podsetnik pred predavanje i sastanak | lokalna notifikacija 10 minuta ranije, i bez mreže | `agendaReminderService`, `lib/reminders.ts` |
+| Poziv na ocenu | lokalna notifikacija kad sačuvano predavanje završi; dodir otvara ocenu | `ratingReminders` u `lib/reminders.ts` |
 | Kalendar | iOS: forma sa dozvolom „samo dodavanje“; Android: aplikacija kalendara. Aplikacija ne čita kalendar. | `deviceService.addToCalendar` |
 | Imenik | sistemska forma za nov kontakt, popunjena iz Skripta | `deviceService.saveToPhoneContacts` |
 | Snimanje u pozadini | `expo-audio` sa `allowsBackgroundRecording`, plugin u `app.json` | `components/voice/VoiceNote.tsx` |
@@ -174,8 +178,8 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 | Komanda | Šta proverava |
 | --- | --- |
-| `npm test` | Jest, 42 testa: skor kandidata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
-| `npm run test:db` | 32 testa nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci i privatnost |
+| `npm test` | Jest, 44 testa: skor kandidata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
+| `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
 | `npx tsc --noEmit` | tipovi |
 
 Testovi baze ne mokuju pravila. `supabase/tests/db.ts` napravi bazu, primeni sve migracije i doda delove Supabase-a koje migracije očekuju (`auth.users`, `auth.uid()`, uloge `anon` i `authenticated`). `db.as(korisnik, …)` radi kao prijavljen korisnik, isto kao telefon. `privacy.test.ts` proverava:
@@ -245,5 +249,11 @@ Ručni scenariji za telefon su u `docs/TEST-SCENARIJI.md`.
 17. **Koje tabele telefon sme da menja?**
     Svoj profil i privatne podatke, svoju prijavu na event, svoja interesovanja, kodove, sačuvane ljude i predavanja, kontakte i push tokene. Veze samo kao primalac i samo status. Sastanke po pravilima trigera. Obaveštenja samo kao pročitana. `events`, `event_sessions` i `match_suggestions` samo čita.
 
-18. **Šta aplikacija namerno ne radi?**
+18. **Ko vidi ocenu predavanja?**
+    Samo onaj ko ju je dao, i organizator na serveru. Politika `session_ratings_own` pušta samo red gde je `user_id = auth.uid()`, a triger proverava da je ocenjivač na eventu i da je predavanje počelo. `ratings.test.ts` to proverava, i padne kad se politika olabavi.
+
+19. **Zašto poziv na ocenu stiže sa telefona, a ne sa servera?**
+    Telefon zna koja je predavanja korisnik sačuvao i kad se završavaju, pa zakaže lokalnu notifikaciju. Stiže i bez mreže, a server ne mora da prati sat svake sesije.
+
+20. **Šta aplikacija namerno ne radi?**
     Ne snima predavanja, ne pravi event sa telefona, ne naplaćuje ulaz, ne šalje mejlove sama i ne bira par pomoću Geminija.

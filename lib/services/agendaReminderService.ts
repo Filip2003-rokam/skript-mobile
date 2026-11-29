@@ -11,10 +11,10 @@ function identifier(eventId: string, key: string): string {
   return `${prefix}${eventId}:${key}`;
 }
 
-export type ReminderScope = 'session' | 'meeting';
+export type ReminderScope = 'session' | 'meeting' | 'rating';
 
 /**
- * Zakazani podsetnici jedne vrste (sesije ili sastanci) za ovaj event postaju tačno `reminders`.
+ * Zakazani podsetnici jedne vrste (sesije, sastanci ili ocene) za ovaj event postaju tačno `reminders`.
  * Vrste se usklađuju odvojeno: agenda zna sačuvane sesije, a sastanke učitava i ekran Ljudi.
  * Ne traži dozvolu: pita se jednom posle prijave (registerForPush). Bez dozvole ne radi ništa.
  * Prati isti prekidač „Podsetnici“ u profilu kao i follow-up podsetnici.
