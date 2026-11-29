@@ -6,7 +6,7 @@ Ovo je diplomski rad. Aplikacija je napisana u React Native-u (Expo SDK 58), a s
 
 ## Šta aplikacija radi
 
-- **Ulazak na event:** QR kod eventa ili kod ukucan ručno. Pre prijave se vidi kartica eventa.
+- **Ulazak na event:** QR kod eventa ili kod ukucan ručno. Prvi ekran vodi na skeniranje, pre naloga se vidi kartica eventa, a nalog se pravi tek posle nje.
 - **Profil za event:** četiri koraka kroz razgovor (zašto si tu, uloga i firma, šta nudiš, šta ti treba).
 - **Predlozi koga da upoznaš:** pravila u kodu biraju ljude, a Gemini piše zašto da se upoznate i dve prve poruke.
 - **Slepo interesovanje:** „Zainteresovan“ druga strana ne vidi. Kad su oboje zainteresovani, veza nastaje sama i kontakt ide obema stranama.
@@ -15,7 +15,7 @@ Ovo je diplomski rad. Aplikacija je napisana u React Native-u (Expo SDK 58), a s
 - **Agenda i Moj dan:** sva predavanja i, odvojeno, sačuvana predavanja i dogovoreni sastanci.
 - **Zvonce:** zahtevi, nove veze i odgovori na sastanke na jednom mestu.
 - **Glasovna beleška i follow-up:** snimak od 30 sekundi postaje beleška na kontaktu i nacrt mejla. Mejl se ne šalje sam.
-- **Kontakti:** pretraga, izmena, podsetnik za follow-up, čuvanje u imenik telefona.
+- **Kontakti:** u Ljudi → Kontakti, sa svih eventa: pretraga, izmena, podsetnik za follow-up, čuvanje u imenik telefona.
 - **Dva jezika:** srpski i engleski, po jeziku telefona i prekidaču u profilu. Push obaveštenja stižu na jeziku primaoca.
 
 Neke stvari radi samo telefon:

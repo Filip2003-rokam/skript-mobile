@@ -66,7 +66,7 @@ export default function EventWelcomeScreen() {
       const session = await getSession();
       if (!session) {
         await rememberEntry(event.slug);
-        router.push('/login');
+        router.push('/register');
         setEntering(false);
         return;
       }

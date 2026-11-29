@@ -14,21 +14,14 @@ import { EventHero } from './ui/EventHero';
 import { Screen } from './ui/Screen';
 import { SkriptMark } from './ui/SkriptMark';
 import { ErrorState, InlineError, LoadingState } from './ui/State';
-import { ContactList } from './profile/ContactList';
 import { ReminderSetting } from './profile/ReminderSetting';
 import { EditProfile } from './profile/EditProfile';
 import { EventCards } from './profile/EventCards';
 import { appLanguage, setAppLanguage, t } from '../lib/i18n';
 import { Segmented } from './ui/Segmented';
 
-// Getteri: tekst se čita na crtanju, pa prati izabrani jezik.
-const notices: Record<string, string> = {
-  get saved() { return t('common.saved'); },
-  get edited() { return t('common.edited'); },
-  get deleted() { return t('common.deleted'); },
-};
-
-export function Profile({ notice }: { notice?: string }) {
+// Ja: nalog, eventi, profil za event, podešavanja. Kontakti su u Ljudi → Kontakti.
+export function Profile() {
   const { slug, setSlug } = useCurrentEvent();
   const [account, setAccount] = useState<MyProfile | null>(null);
   const [events, setEvents] = useState<EventStat[]>([]);
@@ -37,16 +30,12 @@ export function Profile({ notice }: { notice?: string }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [message, setMessage] = useState<string | null>(notices[notice ?? ''] ?? null);
+  const [message, setMessage] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
-
-  useEffect(() => {
-    setMessage(notices[notice ?? ''] ?? null);
-  }, [notice]);
 
   useFocusEffect(
     useCallback(() => {
@@ -178,10 +167,7 @@ export function Profile({ notice }: { notice?: string }) {
       <View style={styles.block}>
         <Text style={styles.section}>{t('home.myEvents')}</Text>
         <EventCards events={events} current={slug} onOpen={(next) => void setSlug(next)} />
-      </View>
-      <View style={styles.block}>
-        <Text style={styles.section}>{t('profile.allContacts')}</Text>
-        <ContactList version={version} />
+        {events.length > 0 ? <Button label={t('home.scanAnother')} variant="ghost" onPress={() => router.push('/scan')} /> : null}
       </View>
       <View style={styles.block}>
         <Text style={styles.section}>{t('profile.networking')}</Text>

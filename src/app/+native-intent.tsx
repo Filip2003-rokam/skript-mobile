@@ -25,8 +25,8 @@ export async function redirectSystemPath({ path }: { path: string; initial: bool
     if (welcome) return welcome;
     if (!bareLaunch(path)) return path;
     const session = await getSession();
-    return session ? '/' : '/login';
+    return session ? '/' : '/start';
   } catch {
-    return '/login';
+    return '/start';
   }
 }

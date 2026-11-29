@@ -8,7 +8,7 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Otvori aplikaciju dok nisi prijavljen. 2. Pritisni „Napravi nalog“. 3. Unesi ime, novi mejl i lozinku od najmanje 8 znakova. 4. Pritisni „Napravi nalog“. | Aplikacija otvori početnu, ili napiše „Nalog je napravljen. Prijavi se.“ Posle prijave istim podacima vidi se početna sa „Nema eventa na nalogu. Skeniraj QR kod da uđeš.“ | |
+| 1. Otvori aplikaciju dok nisi prijavljen. 2. Pritisni „Već imaš nalog? Prijavi se“, pa „Napravi nalog“. 3. Unesi ime, novi mejl i lozinku od najmanje 8 znakova. 4. Pritisni „Napravi nalog“. | Prvi ekran je „Upoznaj prave ljude na eventu“ sa dugmetom „Skeniraj QR eventa“. Posle registracije aplikacija otvori početnu, ili napiše „Nalog je napravljen. Prijavi se.“ Posle prijave istim podacima vidi se početna sa „Nema eventa na nalogu. Skeniraj QR kod da uđeš.“ | |
 
 ## 2. Pogrešna lozinka
 
@@ -26,7 +26,7 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Skeniraj QR eventa ili u polje „Kod eventa“ unesi tačan kod i pritisni „Uđi“. 2. Na kartici eventa pritisni „Uđi“. | Vidi se naziv eventa. Ako profil za taj event još nije popunjen, otvori se četiri koraka. Ako jeste, otvori se početna tog eventa. | |
+| 1. Odjavi se. 2. Na prvom ekranu pritisni „Skeniraj QR eventa“. 3. Skeniraj QR eventa ili u polje „Kod eventa“ unesi tačan kod i pritisni „Uđi“. 4. Na kartici eventa pritisni „Uđi“. 5. Napravi nov nalog. | Posle „Uđi“ otvara se nov nalog sa porukom „Još jedan korak: napravi nalog…“. Posle registracije, bez ponovnog skeniranja, vidi se naziv eventa. Ako profil za taj event još nije popunjen, otvori se četiri koraka. Ako jeste, otvori se početna tog eventa. | |
 
 ## 5. Predlozi kad Gemini ne radi
 
@@ -44,7 +44,7 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Drugi nalog na predlogu prvog pritisne „Zainteresovan“. 2. Oba otvore Povezane i Profil, kontakte. | Oba vide osobu pod Povezani. U kontaktima su mejl ili telefon. Nema kartice zahteva sa porukom. | |
+| 1. Drugi nalog na predlogu prvog pritisne „Zainteresovan“. 2. Oba otvore Ljudi → Povezani i Ljudi → Kontakti. | Oba vide osobu pod Povezani. U kontaktima su mejl ili telefon. Nema kartice zahteva sa porukom. | |
 
 ## 8. Preskok, povlačenje i šesto interesovanje
 
@@ -62,7 +62,7 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Otvori Profil. 2. Pored pretrage pritisni plus. 3. Unesi ime i pritisni „Sačuvaj“. | Vraća se profil sa porukom „Sačuvano“. Kontakt je u listi, u grupi trenutnog eventa ili „Bez eventa“. | |
+| 1. Otvori Ljudi → Kontakti. 2. Pored pretrage pritisni plus. 3. Unesi ime i pritisni „Sačuvaj“. | Vraća se Ljudi → Kontakti sa porukom „Sačuvano“. Kontakt je u listi, u grupi trenutnog eventa ili „Bez eventa“. | |
 
 ## 11. Izmena kontakta
 
@@ -74,7 +74,7 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Na otvorenom kontaktu pritisni „Obriši“. 2. U dijalogu pritisni „Obriši“. | Vraća se profil sa porukom „Obrisano“. Kontakta nema u listi. | |
+| 1. Na otvorenom kontaktu pritisni „Obriši“. 2. U dijalogu pritisni „Obriši“. | Vraća se Ljudi → Kontakti sa porukom „Obrisano“. Kontakta nema u listi. | |
 
 ## 13. Follow-up označen kao poslat
 
@@ -92,13 +92,13 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Otvori agendu, Moj dan i Profil sa kontaktima dok ima mreže. 2. Isključi internet (avionski režim). 3. Zatvori aplikaciju i otvori je ponovo. 4. Otvori agendu i kontakte. 5. Pokušaj da sačuvaš kontakt ili da napišeš follow-up. | Agenda, sastanci i kontakti se vide, uz traku „Nema mreže. Prikazujem sačuvano u HH:MM.“ Radnja koja traži mrežu napiše „Nema interneta. Proveri vezu i pokušaj ponovo.“ i ne briše listu. | |
+| 1. Otvori agendu, Moj dan i Ljudi → Kontakti dok ima mreže. 2. Isključi internet (avionski režim). 3. Zatvori aplikaciju i otvori je ponovo. 4. Otvori agendu i kontakte. 5. Pokušaj da sačuvaš kontakt ili da napišeš follow-up. | Agenda, sastanci i kontakti se vide, uz traku „Nema mreže. Prikazujem sačuvano u HH:MM.“ Radnja koja traži mrežu napiše „Nema interneta. Proveri vezu i pokušaj ponovo.“ i ne briše listu. | |
 
 ## 16. Event pre prijave
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Odjavi se. 2. Pritisni „Imam kod eventa“. 3. U polje „Kod eventa“ unesi `startup-revolution-ai-summit` i pritisni „Uđi“. 4. Na kartici pritisni „Uđi“ i prijavi se nalogom koji je već na tom eventu. | Pre prijave vidi se slika, naziv, grad i datum. Posle prijave otvara se početna tog eventa. Ako profil za event još nije popunjen, otvaraju se četiri koraka. | |
+| 1. Odjavi se. 2. Pritisni „Skeniraj QR eventa“. 3. U polje „Kod eventa“ unesi `startup-revolution-ai-summit` i pritisni „Uđi“. 4. Na kartici pritisni „Uđi“. Na novom nalogu pritisni „Već imaš nalog? Prijavi se“ i prijavi se nalogom koji je već na tom eventu. | Pre prijave vidi se slika, naziv, grad i datum. Posle prijave otvara se početna tog eventa. Ako profil za event još nije popunjen, otvaraju se četiri koraka. | |
 
 ## 17. Pisani follow-up
 
@@ -116,7 +116,7 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Uđi na event. 2. Prođi kroz Početna, Agenda, Ljudi, Ja. 3. Pritisni okruglo dugme sa mikrofonom u sredini trake. | Svaki tab otvara svoj ekran, a aktivni je označen. Mikrofon otvara nov kontakt sa glasovnom beleškom. | |
+| 1. Uđi na event. 2. Prođi kroz Početna, Agenda, Ljudi, Ja. 3. Pritisni okruglo dugme sa mikrofonom u sredini trake. 4. Na početnoj pritisni karticu za follow-up. | Svaki tab otvara svoj ekran, a aktivni je označen. Mikrofon otvara nov kontakt sa glasovnom beleškom. Početna nema dva puta isto dugme. Kartica za follow-up otvara Ljudi → Kontakti, sa uključenim filterom kad ima follow-up-a na redu. | |
 
 ## 20. Sastanak
 

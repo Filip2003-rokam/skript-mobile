@@ -40,11 +40,12 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | --- | --- | --- |
 | `_layout.tsx` | Čeka font i sesiju, pa otvara stek. Prijavljenom korisniku registruje push, prati dodir na obaveštenje i čuva jezik aplikacije na nalogu. | `getSession`, `registerForPush`, `listenForNotificationOpens`, `saveMyLanguage` |
 | `+native-intent.tsx` | Prevodi spoljni link (`skript://…`, `https://…/e/slug`) u rutu aplikacije. | `getSession` |
-| `(auth)/login`, `(auth)/register` | Prijava i nov nalog. | `signIn`, `signUp` |
-| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, sledećim predavanjem, predlozima i statusom. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
+| `(auth)/start` | Prvi ekran bez naloga: „Skeniraj QR eventa“ i „Već imaš nalog? Prijavi se“. | — |
+| `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
+| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
 | `(tabs)/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
-| `(tabs)/people` | Predlozi, Zahtevi, Povezani. Na povezanoj osobi predlog sastanka. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting` |
-| `(tabs)/profile` | Nalog, jezik, eventi, kontakti, podsetnici, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats`, `listContacts`, `signOut` |
+| `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up i plus. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts` |
+| `(tabs)/profile` | Nalog, moji eventi i skeniranje drugog, profil za event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats`, `signOut` |
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
 | `event/[slug]/welcome` | Kartica eventa (radi i pre prijave), dugme „Uđi“. | `getEventBySlug`, `getMyAttendance`, `getSession` |
@@ -126,7 +127,8 @@ Trigeri koji nose pravila:
 
 1. Na „Skeniraj“ kamera pročita QR. `readSkriptQr` prepozna `skript://event/{slug}` ili link `/e/{slug}`. Kod osobe dobije poruku da se on skenira u Razmeni kontakt. Običan QR dobije poruku da to nije Skript kod.
 2. Otvara se `/event/{slug}/welcome`. Kartica se vidi i pre prijave, jer `events` i `event_sessions` smeju da čitaju i neprijavljeni (migracija 008).
-3. Na „Uđi“ se slug čuva na telefonu, da tabovi znaju koji je event otvoren. Ako profil za event ne postoji, idu četiri koraka, inače početna.
+3. Bez naloga „Uđi“ zapamti event i otvori nov nalog. Posle registracije `_layout.tsx` uzme zapamćen event i nastavi ulazak, bez ponovnog skeniranja.
+4. Na „Uđi“ se slug čuva na telefonu, da tabovi znaju koji je event otvoren. Ako profil za event ne postoji, idu četiri koraka, inače početna.
 
 ### Predlozi i slepo interesovanje
 
