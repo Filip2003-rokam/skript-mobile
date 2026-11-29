@@ -33,7 +33,7 @@ export default function LoginScreen() {
 
   function close() {
     if (router.canGoBack()) router.back();
-    else router.replace('/scan');
+    else router.replace('/start');
   }
 
   return (
@@ -63,8 +63,7 @@ export default function LoginScreen() {
       </View>
       {formError ? <Text style={styles.error}>{formError}</Text> : null}
       <Button label={t('auth.signIn')} loading={loading} onPress={submit} />
-      <Button label={t('auth.createAccount')} variant="ghost" onPress={() => router.push('/register')} />
-      <Button label={t('auth.haveEventCode')} variant="ghost" onPress={() => router.push('/scan')} />
+      <Button label={t('auth.createAccount')} variant="ghost" onPress={() => router.replace('/register')} />
     </AuthPanel>
   );
 }

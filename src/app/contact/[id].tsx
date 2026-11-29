@@ -121,7 +121,7 @@ export default function ContactScreen() {
         style: 'destructive',
         onPress: () => {
           deleteContact(contactId)
-            .then(() => router.replace({ pathname: '/profile', params: { notice: 'deleted' } }))
+            .then(() => router.replace({ pathname: '/people', params: { view: 'contacts', notice: 'deleted' } }))
             .catch((cause) => setError(authErrorMessage(cause)));
         },
       },

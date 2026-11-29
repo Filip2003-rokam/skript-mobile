@@ -36,9 +36,10 @@ async function loadContacts(search: string): Promise<{ list: ContactListItem[]; 
   }
 }
 
-export function ContactList({ version }: { version: number }) {
+// Svi kontakti, sa svih eventa. Pretraga, filter za follow-up i plus za nov kontakt.
+export function ContactList({ version, initialDue = false }: { version: number; initialDue?: boolean }) {
   const [search, setSearch] = useState('');
-  const [due, setDue] = useState(false);
+  const [due, setDue] = useState(initialDue);
   const [rows, setRows] = useState<ContactListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);

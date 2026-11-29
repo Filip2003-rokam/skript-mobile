@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
@@ -13,21 +13,27 @@ import { Roster } from './people/Roster';
 import { Suggestions } from './people/Suggestions';
 import { usePeople } from './people/usePeople';
 import { t } from '../lib/i18n';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { ContactList } from './contact/ContactList';
 import { MeetingBlock } from './meetings/MeetingBlock';
 import { ProposeMeetingSheet } from './meetings/ProposeMeetingSheet';
 import { useMeetings } from './meetings/useMeetings';
 
-export type PeopleView = 'suggestions' | 'saved' | 'requests' | 'connected';
+// Sačuvani ljudi su ispod predloga, a kontakti (sa svih eventa) su četvrti deo.
+export type PeopleView = 'suggestions' | 'requests' | 'connected' | 'contacts';
 
 type PeopleProps = {
   slug: string;
   view: PeopleView;
   onView: (view: PeopleView) => void;
+  due?: boolean;
+  notice?: string | null;
 };
 
-export function People({ slug, view, onView }: PeopleProps) {
+export function People({ slug, view, onView, due = false, notice = null }: PeopleProps) {
   const data = usePeople(slug);
+  const [contactsVersion, setContactsVersion] = useState(0);
+  useFocusEffect(useCallback(() => setContactsVersion((value) => value + 1), []));
   const meetings = useMeetings(data.event ?? null);
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
 
@@ -58,9 +64,9 @@ export function People({ slug, view, onView }: PeopleProps) {
   const pending = data.incoming.filter((person) => person.status === 'pending').length;
   const tabs = [
     { id: 'suggestions', label: t('people.suggestions') },
-    { id: 'saved', label: t('people.saved') },
     { id: 'requests', label: t('people.requests'), count: pending > 0 ? pending : undefined },
     { id: 'connected', label: t('people.connected') },
+    { id: 'contacts', label: t('people.contacts') },
   ];
 
   const eventDays = data.event.days;
@@ -84,7 +90,7 @@ export function People({ slug, view, onView }: PeopleProps) {
         value={view}
         options={tabs}
         onChange={(id) => {
-          if (id === 'suggestions' || id === 'saved' || id === 'requests' || id === 'connected') onView(id);
+          if (id === 'suggestions' || id === 'requests' || id === 'connected' || id === 'contacts') onView(id);
         }}
       />
       {view === 'suggestions' ? (
@@ -103,7 +109,8 @@ export function People({ slug, view, onView }: PeopleProps) {
           onMeet={setMeetWith}
         />
       ) : null}
-      {view === 'saved' ? (
+      {view === 'suggestions' && data.saved.length > 0 ? <Text style={styles.section}>{t('people.saved')}</Text> : null}
+      {view === 'suggestions' && data.saved.length > 0 ? (
         <Roster
           people={data.saved}
           empty={t('people.noSaved')}
@@ -116,6 +123,8 @@ export function People({ slug, view, onView }: PeopleProps) {
           footer={(person) => meetingLine(person.userId) ?? meetButton(person)}
         />
       ) : null}
+      {view === 'contacts' && notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {view === 'contacts' ? <ContactList key={due ? 'due' : 'all'} version={contactsVersion} initialDue={due} /> : null}
       {view === 'requests' ? (
         <Requests
           incoming={data.incoming}
@@ -156,6 +165,16 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  section: {
+    fontFamily: fonts.bold,
+    fontSize: fontSize.fs15,
+    color: colors.ink,
+  },
+  notice: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.fs13,
+    color: colors.ink,
   },
   linked: {
     fontFamily: fonts.semibold,

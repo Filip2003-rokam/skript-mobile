@@ -55,7 +55,7 @@ export function buildTryCards(liveTitle: string | null, nextTitle: string | null
       icon: 'book',
       title: t('home.followUpsTitle'),
       detail: followUps === 0 ? t('home.noneDue') : t('home.dueCount', { count: followUps }),
-      onPress: () => router.push('/profile'),
+      onPress: () => router.push({ pathname: '/people', params: { view: 'contacts', due: followUps > 0 ? '1' : '' } }),
     },
   ];
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { emptyFacts, loadFacts, type HomeFacts } from './home/loadHome';
 import { HomeMark } from './home/HomeMark';
 import { InboxBell } from './home/InboxBell';
@@ -9,7 +9,6 @@ import { Section } from './home/HomeSections';
 import { StatusPills } from './home/StatusPills';
 import { buildTryCards, TryCards } from './home/TryCards';
 import { HomeNext } from './home/HomeNext';
-import { Chip } from './ui/Chip';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
 import { InlineError, LoadingState } from './ui/State';
@@ -93,7 +92,6 @@ export function EventHome({ slug }: { slug: string }) {
   const ended = eventPhase(event.starts_on, event.days, now).phase === 'after';
   const live = ended ? [] : facts.sessions.filter((session) => sessionIsLive(event.starts_on, event.days, session, now));
   const next = ended ? [] : upcomingSessions(event.starts_on, event.days, facts.sessions, now, 1);
-  const icon = (name: keyof typeof Feather.glyphMap) => <Feather name={name} size={size.iconSm} color={colors.ink} />;
 
   return (
     <Screen tabBar scroll>
@@ -114,14 +112,6 @@ export function EventHome({ slug }: { slug: string }) {
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <Section title={t('home.try')}>
         <TryCards cards={buildTryCards(live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
-      </Section>
-      <Section title={t('home.quick')}>
-        <View style={styles.quick}>
-          <Chip label={t('home.swap')} icon={icon('repeat')} onPress={() => router.push('/swap' as Href)} />
-          <Chip label={t('scan.title')} icon={icon('camera')} onPress={() => router.push('/scan')} />
-          <Chip label={t('home.myContacts')} icon={icon('book')} onPress={() => router.push('/profile')} />
-          <Chip label={t('home.eventProfile')} icon={icon('edit-2')} onPress={() => router.push({ pathname: '/event/[slug]/profile', params: { slug } })} />
-        </View>
       </Section>
       {ended ? null : <HomeNext startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
     </Screen>
@@ -164,10 +154,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.fs17,
     color: colors.ink,
     textAlign: 'center',
-  },
-  quick: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.tight * 2,
   },
 });
