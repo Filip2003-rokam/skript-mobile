@@ -29,6 +29,7 @@ Isti proizvod već postoji kao web aplikacija (Skript na connectlog.app). Web je
 | --- | --- | --- |
 | Obaveštenje kad neko prihvati ili predloži sastanak | Samo dok je tab otvoren; na iPhone-u web push traži da se sajt doda na početni ekran | Push stiže i kad je aplikacija zatvorena |
 | Podsetnik pred predavanje i sastanak | Nema pouzdanog načina | Lokalna notifikacija 10 minuta ranije, radi i bez mreže |
+| Ocena predavanja | Učesnik mora sam da se seti da otvori stranicu | Kad sačuvano predavanje završi, telefon pozove na ocenu, dok je utisak svež |
 | Kalendar | Preuzimanje .ics fajla | Popunjena forma kalendara telefona, korisnik samo potvrdi; aplikacija ne čita njegov kalendar |
 | Kontakt u imenik | vCard fajl | Forma za novi kontakt u imeniku telefona |
 | Glasovna beleška | Prekida se kad se ekran zaključa | Snimanje nastavlja i sa zaključanim ekranom |
@@ -44,11 +45,13 @@ Mobilna aplikacija je zato rađena za ono što se dešava na samom eventu i odma
 - ulazak na event, profil za event, agenda, Moj dan;
 - predlozi, slepo interesovanje, razmena uživo, sastanci, zvonce;
 - kontakti, glasovna beleška, nacrt follow-up mejla, podsetnici;
+- privatna ocena predavanja, sa pozivom na ocenu kad sačuvano predavanje završi;
 - ono što radi samo telefon (tabela iznad);
 - RLS pravila u bazi i testovi koji ih proveravaju.
 
 **Namerno van rada:**
-- **Snimanje sesija i beleške sa predavanja.** To je glavni deo Skripta na webu, ali ga radi laptop u sali, ne telefon učesnika.
+- **Snimanje sesija i beleške sa predavanja.** To je glavni deo Skripta na webu, ali ga radi laptop u sali, ne telefon učesnika. Od dela oko predavanja u radu je samo ocena, jer je daje učesnik sa svog telefona.
+- **Pregled ocena za organizatora.** Ocene su u bazi, a organizator ih na webu čita preko servera.
 - **Organizatorski deo:** pravljenje eventa, agenda, statistika.
 - **Plaćanje i ulaznice.** Skript radi pored event aplikacije koju organizator već ima.
 - **Gemini ne bira ljude.** Skor je pravilo u kodu (`score.ts`), da se može pročitati i testirati. Gemini samo piše rečenicu i prve poruke za već izabrane parove.

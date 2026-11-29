@@ -1,4 +1,4 @@
-import { eventMoment, meetingCalendarDraft, meetingReminders, reminderLeadMinutes, sessionCalendarDraft, sessionReminders } from './reminders';
+import { eventMoment, meetingCalendarDraft, meetingReminders, ratingReminders, reminderLeadMinutes, sessionCalendarDraft, sessionReminders } from './reminders';
 
 const session = (id: string, day: number, start: string, room: string | null = 'Sala 1') => ({ id, title: `Sesija ${id}`, room, day, start_time: start, duration_min: 45 });
 
@@ -71,5 +71,32 @@ describe('kalendar', () => {
     const draft = meetingCalendarDraft(event, { ...pending, status: 'accepted' });
     expect(draft?.title).toBe('Sastanak: Ana');
     expect(draft?.location).toBe('Hol, Pogon');
+  });
+});
+
+describe('ratingReminders', () => {
+  const now = new Date(2026, 11, 1, 10, 0);
+
+  it('poziv na ocenu kad sačuvana sesija završi, samo za one koje još nisu završile', () => {
+    const list = ratingReminders({
+      startsOn: '2026-12-01',
+      sessions: [session('a', 1, '09:00'), session('b', 1, '09:30'), session('c', 1, '11:00')],
+      savedIds: new Set(['a', 'b']),
+      now,
+    });
+    expect(list.map((item) => item.key)).toEqual(['rating:b']);
+    expect(list[0].at.getHours()).toBe(10);
+    expect(list[0].at.getMinutes()).toBe(15);
+    expect(list[0].url).toBe('/session/b/rate');
+  });
+
+  it('bez trajanja računa pola sata', () => {
+    const list = ratingReminders({
+      startsOn: '2026-12-01',
+      sessions: [{ ...session('d', 1, '12:00'), duration_min: null }],
+      savedIds: new Set(['d']),
+      now,
+    });
+    expect(list[0].at.getMinutes()).toBe(30);
   });
 });

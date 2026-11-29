@@ -14,12 +14,14 @@ Ovo je diplomski rad. Aplikacija je napisana u React Native-u (Expo SDK 58), a s
 - **Sastanci:** predlog vremena i mesta. Važi tek kad druga strana prihvati.
 - **Agenda i Moj dan:** sva predavanja i, odvojeno, sačuvana predavanja i dogovoreni sastanci.
 - **Zvonce:** zahtevi, nove veze i odgovori na sastanke na jednom mestu.
+- **Ocena predavanja:** od 1 do 5, uz komentar po želji. Ocenu vidi samo organizator.
 - **Glasovna beleška i follow-up:** snimak od 30 sekundi postaje beleška na kontaktu i nacrt mejla. Mejl se ne šalje sam.
 - **Kontakti:** pretraga, izmena, podsetnik za follow-up, čuvanje u imenik telefona.
 - **Dva jezika:** srpski i engleski, po jeziku telefona i prekidaču u profilu. Push obaveštenja stižu na jeziku primaoca.
 
 Neke stvari radi samo telefon:
 - podsetnik 10 minuta pred sačuvano predavanje i sastanak;
+- poziv da oceniš sačuvano predavanje čim se završi;
 - dodavanje u kalendar telefona;
 - čuvanje kontakta u imenik;
 - snimanje beleške i kad se ekran zaključa;

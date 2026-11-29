@@ -2,7 +2,7 @@
 
 Radi se na telefonu, sa dva naloga kad scenario traži drugu osobu. Oba naloga su na istom eventu i imaju dopunjene profile (šta nude i šta im treba). Za razmenu uživo drugi nalog može biti pregledač: u Metro terminalu pritisni `w`, prijavi se i otvori Razmeni kontakt. Poslednja kolona ostaje prazna dok se test ne odradi.
 
-Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go i emulator nemaju sve: push token, kalendar, imenik i snimanje sa zaključanim ekranom. Pravila u bazi (ko šta vidi) ne testiraju se ručno nego komandom `npm run test:db`, scenario 26.
+Scenariji 19 do 25 i 27 traže fizički telefon sa development build-om, jer Expo Go i emulator nemaju sve: push token, kalendar, imenik i snimanje sa zaključanim ekranom. Pravila u bazi (ko šta vidi) ne testiraju se ručno nego komandom `npm run test:db`, scenario 28.
 
 ## 1. Registracija
 
@@ -154,8 +154,20 @@ Scenariji 19 do 25 traže fizički telefon sa development build-om, jer Expo Go 
 | --- | --- | --- |
 | 1. Pritisni mikrofon u traci i počni snimanje. 2. Zaključaj telefon i govori 15 sekundi. 3. Otključaj i zaustavi snimanje. 4. Snimi duže od 30 sekundi. | Snimak sadrži i deo izgovoren dok je ekran bio zaključan, a beleška ga prepiše. Predugačak snimak dobije „Snimak je predugačak. Snimi najviše 30 sekundi.“ | |
 
-## 26. Pravila u bazi (automatski)
+## 26. Ocena predavanja
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. U folderu `skript-mobile` pokreni `npm run test:db`. 2. Privremeno u novoj migraciji `999_proba.sql` napiši `drop policy profiles_select on public.profiles; create policy profiles_select on public.profiles for select to authenticated using (true);`. 3. Ponovo pokreni `npm run test:db`. 4. Obriši `999_proba.sql`. | Prvo prođu svi testovi (sastanci i privatnost). Sa olabavljenom politikom padnu testovi „učesnik vidi profile i prijave samo ljudi sa svog eventa“ i „neko sa drugog eventa vidi samo sebe“. Posle brisanja fajla opet sve prolazi. | |
+| 1. U Agendi otvori predavanje koje još nije počelo. 2. Otvori predavanje koje je u toku ili završeno i pritisni „Oceni predavanje“. 3. Pritisni „Sačuvaj ocenu“ bez izabrane ocene. 4. Izaberi 4, upiši komentar i sačuvaj. 5. Ponovo otvori ocenu tog predavanja. | Predavanje koje nije počelo nema dugme za ocenu. Bez ocene piše „Izaberi ocenu od 1 do 5.“ Posle čuvanja piše „Hvala. Ocena je sačuvana…“. Kad se ocena ponovo otvori, izabrano je 4 i stoji isti komentar. | |
+
+## 27. Poziv na ocenu
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Na probnom eventu sačuvaj u Moj dan predavanje koje završava za nekoliko minuta. 2. Zatvori aplikaciju i isključi internet. 3. Sačekaj kraj predavanja. 4. Dodirni obaveštenje. | U vreme kraja stigne „Kako je bilo predavanje?“ sa naslovom predavanja, i bez interneta. Dodir otvori ocenu tog predavanja. | |
+
+## 28. Pravila u bazi (automatski)
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. U folderu `skript-mobile` pokreni `npm run test:db`. 2. Privremeno u novoj migraciji `999_proba.sql` napiši `drop policy profiles_select on public.profiles; create policy profiles_select on public.profiles for select to authenticated using (true);`. 3. Ponovo pokreni `npm run test:db`. 4. Obriši `999_proba.sql`. | Prvo prođu svi testovi (sastanci, privatnost i ocene). Sa olabavljenom politikom padnu testovi „učesnik vidi profile i prijave samo ljudi sa svog eventa“ i „neko sa drugog eventa vidi samo sebe“. Posle brisanja fajla opet sve prolazi. | |
