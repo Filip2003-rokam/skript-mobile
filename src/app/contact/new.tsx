@@ -24,6 +24,7 @@ export default function NewContactScreen() {
   const [error, setError] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [seed, setSeed] = useState<Partial<Contact> | null>(null);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!slug) {
@@ -57,6 +58,7 @@ export default function NewContactScreen() {
   }, [slug, attempt]);
 
   function fillFromVoice(result: VoiceDraft) {
+    setVoiceNotice(result.fullName ? t('voice.filled') : t('voice.filledNoName'));
     setSeed({
       fullName: result.fullName,
       jobTitle: result.jobTitle || null,
@@ -104,7 +106,8 @@ export default function NewContactScreen() {
       <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
       <Text style={styles.title}>{t('contact.voiceTitle')}</Text>
       <Text style={styles.lead}>{t('contact.voiceLead')}</Text>
-      <VoiceNote onReady={fillFromVoice} />
+      <VoiceNote onResult={fillFromVoice} />
+      {voiceNotice ? <Text style={styles.lead}>{voiceNotice}</Text> : null}
       <Text style={styles.or}>{t('contact.orType')}</Text>
       <ContactForm key={formKey} contact={seed} saving={saving} error={error} onSubmit={(data) => void save(data)} />
     </Screen>

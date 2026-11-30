@@ -11,30 +11,23 @@ import {
 } from 'expo-audio';
 import { Button } from '../ui/Button';
 import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
-import { toDisplayDate } from '../../lib/contactDates';
-import { noteWithTopic, transcribeVoiceNote, type VoiceDraft } from '../../lib/services/voiceNoteService';
-import { VoiceNoteResult } from './VoiceNoteResult';
+import { transcribeVoiceNote, type VoiceDraft } from '../../lib/services/voiceNoteService';
 import { t } from '../../lib/i18n';
 
 const limitSeconds = 30;
 
 type VoiceNoteProps = {
-  existingNote?: string | null;
-  existingDate?: string | null;
-  email?: string | null;
-  onReady?: (result: VoiceDraft) => void;
-  onSave?: (value: { note: string | null; followUpDate: string | null; followUpDraft: string | null }) => Promise<void>;
+  onResult: (result: VoiceDraft) => void;
+  label?: string;
+  autoStart?: boolean;
 };
 
-export function VoiceNote({ existingNote, existingDate, email, onReady, onSave }: VoiceNoteProps) {
+// Samo snimač: snimi do 30 s, pošalje snimak funkciji voice-note i vrati rezultat roditelju.
+export function VoiceNote({ onResult, label, autoStart = false }: VoiceNoteProps) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const state = useAudioRecorderState(recorder, 250);
-  const [phase, setPhase] = useState<'idle' | 'recording' | 'processing' | 'denied' | 'error' | 'ready'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'recording' | 'processing' | 'denied' | 'error'>('idle');
   const [message, setMessage] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [draft, setDraft] = useState<VoiceDraft | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const recordingRef = useRef(false);
   const busyRef = useRef(false);
   const finishRef = useRef<() => Promise<void>>(async () => {});
@@ -53,16 +46,8 @@ export function VoiceNote({ existingNote, existingDate, email, onReady, onSave }
       if (!audio) throw new Error(t('voice.empty'));
       const mime = uri.endsWith('.webm') ? 'audio/webm' : uri.endsWith('.wav') ? 'audio/wav' : 'audio/mp4';
       const result = await transcribeVoiceNote(audio, mime);
-      if (onReady) {
-        onReady(result);
-        setDraft(null);
-        setNotice(result.fullName ? t('voice.filled') : t('voice.filledNoName'));
-        setPhase('idle');
-      } else {
-        setDraft(result);
-        setNotice(null);
-        setPhase('ready');
-      }
+      setPhase('idle');
+      onResult(result);
     } catch (cause) {
       setPhase('error');
       setMessage(cause instanceof Error && cause.message ? cause.message : t('voice.notProcessed'));
@@ -95,8 +80,6 @@ export function VoiceNote({ existingNote, existingDate, email, onReady, onSave }
 
   async function start() {
     setMessage(null);
-    setNotice(null);
-    setSaveError(null);
     try {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
@@ -107,13 +90,18 @@ export function VoiceNote({ existingNote, existingDate, email, onReady, onSave }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true, allowsBackgroundRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record({ forDuration: limitSeconds });
-      setDraft(null);
       setPhase('recording');
     } catch {
       setPhase('error');
       setMessage(t('voice.recordFailed'));
     }
   }
+
+  useEffect(() => {
+    if (autoStart) void start();
+    // Pokreće se samo jednom, kad se snimač otvori.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function stop() {
     try {
@@ -131,80 +119,57 @@ export function VoiceNote({ existingNote, existingDate, email, onReady, onSave }
     }
   }
 
-  async function save(value: { note: string | null; followUpDate: string | null; followUpDraft: string | null }) {
-    if (!onSave) return;
-    setSaving(true);
-    setSaveError(null);
-    try {
-      await onSave(value);
-      setDraft(null);
-      setPhase('idle');
-    } catch (cause) {
-      setSaveError(cause instanceof Error && cause.message ? cause.message : t('voice.contactNotSaved'));
-    } finally {
-      setSaving(false);
-    }
+  const seconds = Math.min(limitSeconds, Math.max(0, Math.round(state.durationMillis / 1000)));
+
+  if (phase === 'recording') {
+    return (
+      <View style={styles.live}>
+        <View style={styles.dot} />
+        <Text style={styles.time}>0:{String(seconds).padStart(2, '0')} / 0:30</Text>
+        <Button label={t('voice.stop')} size="sm" onPress={() => void stop()}>
+          <Feather name="square" size={size.iconSm} color={colors.onInk} />
+        </Button>
+      </View>
+    );
   }
 
-  const seconds = Math.min(limitSeconds, Math.max(0, Math.round(state.durationMillis / 1000)));
+  if (phase === 'processing') {
+    return (
+      <View style={styles.live}>
+        <ActivityIndicator color={colors.ink} />
+        <Text style={styles.status}>{t('voice.processing')}</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wrap}>
-      {phase === 'recording' ? (
-        <View style={styles.recording}>
-          <View style={styles.orb}>
-            <Feather name="mic" size={size.iconLg} color={colors.ink} />
-          </View>
-          <Text style={styles.time}>0:{String(seconds).padStart(2, '0')} / 0:30</Text>
-          <Button label={t('voice.stop')} variant="secondary" onPress={() => void stop()} />
-        </View>
-      ) : phase === 'processing' ? (
-        <View style={styles.row}>
-          <ActivityIndicator color={colors.ink} />
-          <Text style={styles.status}>{t('voice.processing')}</Text>
-        </View>
-      ) : (
-        <Button label={t('voice.record')} variant="secondary" onPress={() => void start()} />
-      )}
+      <Button label={label ?? t('voice.record')} size="sm" variant="secondary" onPress={() => void start()}>
+        <Feather name="mic" size={size.iconSm} color={colors.ink} />
+      </Button>
       {phase === 'denied' ? (
         <>
           <Text style={styles.error}>{t('voice.noMic')}</Text>
-          <Button label={t('camera.openSettings')} variant="ghost" onPress={() => void Linking.openSettings()} />
+          <Button label={t('camera.openSettings')} size="sm" variant="ghost" onPress={() => void Linking.openSettings()} />
         </>
       ) : null}
       {phase === 'error' && message ? <Text style={styles.error}>{message}</Text> : null}
-      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-      {phase === 'ready' && draft ? (
-        <VoiceNoteResult
-          note={noteWithTopic(draft.note, '', existingNote) ?? ''}
-          topic={draft.topic}
-          followUp={toDisplayDate(draft.followUpDate) || toDisplayDate(existingDate ?? null)}
-          subject={draft.subject}
-          body={draft.body}
-          email={email}
-          saving={saving}
-          error={saveError}
-          onSave={(value) => void save(value)}
-        />
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.gap },
-  recording: { alignItems: 'center', gap: space.gap },
-  orb: {
-    width: size.avatarLg,
-    height: size.avatarLg,
+  wrap: { gap: space.tight * 2, alignItems: 'flex-start' },
+  live: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.skriptYellow,
+    gap: space.gap,
+    padding: space.gap,
+    borderRadius: radius.control,
+    backgroundColor: colors.skriptYellowSoft,
   },
-  time: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink, fontVariant: ['tabular-nums'] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
-  status: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
-  notice: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
+  dot: { width: size.liveDot * 2, height: size.liveDot * 2, borderRadius: radius.pill, backgroundColor: colors.live },
+  time: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink, fontVariant: ['tabular-nums'] },
+  status: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   error: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.destructive },
 });

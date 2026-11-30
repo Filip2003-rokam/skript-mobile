@@ -1,7 +1,8 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { Avatar } from '../ui/Avatar';
-import { colors, fontSize, fonts, size, space, trackingWide } from '../../constants/theme';
-import { toDisplayDate } from '../../lib/contactDates';
+import { Card } from '../ui/Card';
+import { colors, fontSize, fonts, pressScaleSurface, radius, size, space, trackingTight } from '../../constants/theme';
 import type { Contact } from '../../lib/services/contactService';
 import { t } from '../../lib/i18n';
 
@@ -9,51 +10,61 @@ function linkUrl(value: string) {
   return /^https?:\/\//i.test(value) ? value : `https://${value}`;
 }
 
-export function ContactHeading({ name, event }: { name: string; event: string | null }) {
-  return (
-    <View style={styles.head}>
-      <Avatar name={name} size={size.emptyIcon} />
-      <View style={styles.identity}>
-        <Text style={styles.name}>{name}</Text>
-        {event ? <Text style={styles.event}>{event}</Text> : null}
-      </View>
-    </View>
-  );
-}
-
+// Ko je osoba i gde ste se upoznali, sa mejlom, telefonom i LinkedIn-om na koje se tapne.
 export function ContactFacts({ contact }: { contact: Contact }) {
+  const role = [contact.jobTitle, contact.company].filter(Boolean).join(' · ');
+  const email = contact.email?.trim();
+  const phone = contact.phone?.trim();
+  const linkedin = contact.linkedinUrl?.trim();
   return (
-    <View style={styles.facts}>
-      <Fact label={t('fields.role')} value={contact.jobTitle} />
-      <Fact label={t('fields.company')} value={contact.company} />
-      <Fact label={t('fields.email')} value={contact.email} onPress={contact.email ? () => void Linking.openURL(`mailto:${contact.email}`) : undefined} />
-      <Fact label={t('fields.phone')} value={contact.phone} onPress={contact.phone ? () => void Linking.openURL(`tel:${contact.phone?.replace(/\s/g, '')}`) : undefined} />
-      <Fact label={t('fields.linkedin')} value={contact.linkedinUrl} onPress={contact.linkedinUrl ? () => void Linking.openURL(linkUrl(contact.linkedinUrl ?? '')) : undefined} />
-      <Fact label={t('fields.note')} value={contact.note} />
-      <Fact label={t('fields.followUp')} value={toDisplayDate(contact.followUpDate) || null} />
-    </View>
+    <Card variant="surface" style={styles.card}>
+      <View style={styles.head}>
+        <Avatar name={contact.fullName} size={size.avatarLg} />
+        <View style={styles.identity}>
+          <Text style={styles.name}>{contact.fullName}</Text>
+          {role ? <Text style={styles.role}>{role}</Text> : null}
+          {contact.eventName ? <Text style={styles.event}>{t('contact.metAt', { event: contact.eventName })}</Text> : null}
+        </View>
+      </View>
+      {email || phone || linkedin ? (
+        <View style={styles.links}>
+          {email ? <LinkRow icon="mail" text={email} onPress={() => void Linking.openURL(`mailto:${email}`)} /> : null}
+          {phone ? <LinkRow icon="phone" text={phone} onPress={() => void Linking.openURL(`tel:${phone.replace(/\s/g, '')}`)} /> : null}
+          {linkedin ? <LinkRow icon="linkedin" text={linkedin} onPress={() => void Linking.openURL(linkUrl(linkedin))} /> : null}
+        </View>
+      ) : (
+        <Text style={styles.event}>{t('contact.noReach')}</Text>
+      )}
+    </Card>
   );
 }
 
-function Fact({ label, value, onPress }: { label: string; value: string | null; onPress?: () => void }) {
-  const text = value?.trim() ? value : '—';
-  const content = <Text style={[styles.value, onPress && value ? styles.link : null]}>{text}</Text>;
+function LinkRow({ icon, text, onPress }: { icon: 'mail' | 'phone' | 'linkedin'; text: string; onPress: () => void }) {
   return (
-    <View style={styles.fact}>
-      <Text style={styles.label}>{label}</Text>
-      {onPress && value ? <Pressable onPress={onPress}>{content}</Pressable> : content}
-    </View>
+    <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [styles.link, pressed && { transform: [{ scale: pressScaleSurface }] }]}>
+      <Feather name={icon} size={size.iconSm} color={colors.ink} />
+      <Text numberOfLines={1} style={styles.linkText}>{text}</Text>
+      <Feather name="arrow-up-right" size={size.iconSm} color={colors.text3} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  card: { gap: space.card },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
-  identity: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fonts.bold, fontSize: fontSize.fs17, color: colors.ink },
-  event: { fontFamily: fonts.regular, fontSize: fontSize.fs11, color: colors.text2 },
-  facts: { gap: space.gap },
-  fact: { gap: space.tight },
-  label: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
-  value: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.ink },
-  link: { textDecorationLine: 'underline' },
+  identity: { flex: 1, minWidth: 0, gap: space.tight / 2 },
+  name: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
+  role: { fontFamily: fonts.medium, fontSize: fontSize.fs15, color: colors.ink },
+  event: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
+  links: { gap: space.tight },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    minHeight: size.buttonSm,
+    paddingHorizontal: space.gap,
+    borderRadius: radius.control,
+    backgroundColor: colors.fillSubtle,
+  },
+  linkText: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
 });

@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
-import { VoiceNote } from '../voice/VoiceNote';
+import { NoteCard, type NoteSave } from '../contact/NoteCard';
 import { colors, fontSize, fonts, size, space, trackingTight } from '../../constants/theme';
 import type { Contact } from '../../lib/services/contactService';
 import { t } from '../../lib/i18n';
@@ -12,7 +12,7 @@ import { t } from '../../lib/i18n';
 type SavedSwapProps = {
   contact: Contact;
   onLater: () => void;
-  onSave: (value: { note: string | null; followUpDate: string | null; followUpDraft: string | null }) => Promise<void>;
+  onSave: (value: NoteSave) => Promise<void>;
 };
 
 export function SavedSwap({ contact, onLater, onSave }: SavedSwapProps) {
@@ -38,7 +38,10 @@ export function SavedSwap({ contact, onLater, onSave }: SavedSwapProps) {
           <Button label={t('common.later')} variant="ghost" onPress={onLater} />
         </>
       ) : (
-        <VoiceNote existingNote={contact.note} existingDate={contact.followUpDate} email={contact.email} onSave={onSave} />
+        <>
+          <NoteCard note={contact.note} startRecording onSave={onSave} />
+          <Button label={t('common.done')} variant="ghost" onPress={onLater} />
+        </>
       )}
     </View>
   );

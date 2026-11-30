@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ContactFacts, ContactHeading } from '../../../components/contact/ContactFacts';
+import { ContactFacts } from '../../../components/contact/ContactFacts';
+import { FollowUpCard } from '../../../components/contact/FollowUpCard';
+import { NoteCard, type NoteSave } from '../../../components/contact/NoteCard';
+import { ReminderCard } from '../../../components/contact/ReminderCard';
 import { ContactEditModal } from '../../../components/ContactEditModal';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Screen } from '../../../components/ui/Screen';
 import { ErrorState, InlineError, LoadingState } from '../../../components/ui/State';
-import { WrittenFollowUp } from '../../../components/contact/WrittenFollowUp';
-import { VoiceNote } from '../../../components/voice/VoiceNote';
 import { colors, fontSize, fonts, size, space } from '../../../constants/theme';
 import { authErrorMessage } from '../../../lib/services/authService';
 import { deleteContact, getContact, updateContact, type Contact, type ContactWrite } from '../../../lib/services/contactService';
@@ -73,22 +74,20 @@ export default function ContactScreen() {
     }
   }
 
-  async function saveVoice(value: { note: string | null; followUpDate: string | null; followUpDraft: string | null }) {
+  async function patch(value: Partial<ContactWrite>) {
     try {
       await updateContact(contactId, value);
       setContact(await getContact(contactId));
-      setNotice(t('common.edited'));
     } catch (cause) {
       throw new Error(authErrorMessage(cause));
     }
   }
 
   async function toggleSent(done: boolean) {
-    setNotice(null);
+    setError(null);
     try {
       await updateContact(contactId, { followUpDone: done });
       setContact((current) => (current ? { ...current, followUpDone: done } : current));
-      setNotice(t('common.edited'));
     } catch (cause) {
       setError(authErrorMessage(cause));
     }
@@ -160,9 +159,9 @@ export default function ContactScreen() {
     <Screen scroll>
       <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-      <ContactHeading name={contact.fullName} event={contact.eventName} />
       <ContactFacts contact={contact} />
-      <WrittenFollowUp
+      <NoteCard note={contact.note} onSave={(value: NoteSave) => patch(value)} />
+      <FollowUpCard
         note={contact.note}
         draft={contact.followUpDraft}
         name={contact.fullName}
@@ -170,29 +169,17 @@ export default function ContactScreen() {
         eventName={contact.eventName}
         email={contact.email}
         done={contact.followUpDone}
-        onDraft={async (followUpDraft) => {
-          await updateContact(contactId, { followUpDraft });
-          setContact((current) => (current ? { ...current, followUpDraft } : current));
-        }}
-        onMarkSent={() => toggleSent(true)}
+        onDraft={(followUpDraft) => patch({ followUpDraft })}
+        onDone={toggleSent}
       />
-      <View style={styles.switchRow}>
-        <Text style={styles.switchLabel}>{t('contact.followUpSent')}</Text>
-        <Switch
-          value={contact.followUpDone}
-          onValueChange={(done) => void toggleSent(done)}
-          trackColor={{ true: colors.skriptYellow, false: colors.fillSubtle }}
-          thumbColor={colors.surface}
-        />
-      </View>
-      <VoiceNote existingNote={contact.note} existingDate={contact.followUpDate} email={contact.email} onSave={saveVoice} />
+      <ReminderCard name={contact.fullName} date={contact.followUpDate} done={contact.followUpDone} onPick={(followUpDate) => patch({ followUpDate })} />
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <View style={styles.actions}>
-        <Button label={t('device.saveContact')} variant="secondary" onPress={() => void saveToPhone()}>
+        <Button label={t('device.saveContact')} size="sm" variant="ghost" onPress={() => void saveToPhone()}>
           <Feather name="user-plus" size={size.iconSm} color={colors.ink} />
         </Button>
-        <Button label={t('common.edit')} variant="secondary" onPress={() => setEditing(true)} />
-        <Button label={t('common.delete')} variant="ghost" onPress={confirmDelete} />
+        <Button label={t('common.edit')} size="sm" variant="ghost" onPress={() => setEditing(true)} />
+        <Button label={t('common.delete')} size="sm" variant="ghost" onPress={confirmDelete} />
       </View>
       {editing ? (
         <ContactEditModal contact={contact} saving={saving} error={formError} onClose={() => setEditing(false)} onSubmit={(data) => void save(data)} />
@@ -203,7 +190,5 @@ export default function ContactScreen() {
 
 const styles = StyleSheet.create({
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.gap },
-  switchLabel: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.tight },
 });
