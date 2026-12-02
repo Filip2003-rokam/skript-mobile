@@ -182,7 +182,7 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 | Komanda | Šta proverava |
 | --- | --- |
-| `npm test` | Jest, 44 testa: skor kandidata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
+| `npm test` | Jest, 48 testova: skor kandidata, poređenje izgovorenog imena sa kontaktima, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
 | `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
 | `npx tsc --noEmit` | tipovi |
 
