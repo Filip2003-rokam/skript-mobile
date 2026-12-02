@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router, useFocusEffect, type Href } from 'expo-router';
-import { colors, fontSize, fonts, pressScale, radius, shadow, size, space } from '../constants/theme';
+import { router, useFocusEffect } from 'expo-router';
+import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { useCurrentEvent } from '../lib/currentEvent';
 import { authErrorMessage, signOut } from '../lib/services/authService';
 import { getEventBySlug } from '../lib/services/eventService';
 import { getMyEventProfile } from '../lib/services/attendeeService';
-import { getMyProfile, listMyEventStats, saveMyLanguage, updateMyProfile, type EventStat, type MyProfile } from '../lib/services/profileService';
+import { getMyProfile, listMyEventStats, updateMyProfile, type EventStat, type MyProfile } from '../lib/services/profileService';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
 import { EventHero } from './ui/EventHero';
@@ -17,8 +17,9 @@ import { ErrorState, InlineError, LoadingState } from './ui/State';
 import { ReminderSetting } from './profile/ReminderSetting';
 import { EditProfile } from './profile/EditProfile';
 import { EventCards } from './profile/EventCards';
-import { appLanguage, setAppLanguage, t } from '../lib/i18n';
-import { Segmented } from './ui/Segmented';
+import { t } from '../lib/i18n';
+import { LanguageSetting } from './profile/LanguageSetting';
+import { SwapBadge } from './profile/SwapBadge';
 
 // Ja: nalog, eventi, profil za event, podešavanja. Kontakti su u Ljudi → Kontakti.
 export function Profile() {
@@ -146,24 +147,7 @@ export function Profile() {
           <Feather name="edit-2" size={size.iconSm} color={colors.ink} />
         </Button>
       </View>
-      {slug ? (
-        // Kao bedž u demou: lični kod za razmenu uživo. Kod se menja svakih pet minuta, pa živi na ekranu razmene.
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('profile.qrTitle')}
-          onPress={() => router.push('/swap' as Href)}
-          style={({ pressed }) => [styles.qrCard, pressed && { transform: [{ scale: pressScale }] }]}
-        >
-          <View style={styles.qrIcon}>
-            <Feather name="maximize" size={size.iconMd} color={colors.ink} />
-          </View>
-          <View style={styles.identity}>
-            <Text style={styles.qrTitle}>{t('profile.qrTitle')}</Text>
-            <Text style={styles.meta}>{t('profile.qrHint')}</Text>
-          </View>
-          <Feather name="chevron-right" size={size.iconSm} color={colors.text3} />
-        </Pressable>
-      ) : null}
+      {slug ? <SwapBadge /> : null}
       <View style={styles.block}>
         <Text style={styles.section}>{t('home.myEvents')}</Text>
         <EventCards events={events} current={slug} onOpen={(next) => void setSlug(next)} />
@@ -183,18 +167,7 @@ export function Profile() {
       </View>
       <View style={styles.block}>
         <Text style={styles.section}>{t('language.title')}</Text>
-        <Segmented
-          value={appLanguage()}
-          options={[
-            { id: 'sr', label: t('language.sr') },
-            { id: 'en', label: t('language.en') },
-          ]}
-          onChange={(id) => {
-            const next = id === 'en' ? 'en' : 'sr';
-            void setAppLanguage(next);
-            saveMyLanguage(next).catch(() => undefined);
-          }}
-        />
+        <LanguageSetting />
       </View>
       <Button label={t('profile.signOut')} variant="ghost" loading={leaving} onPress={() => void leave()}>
         <Feather name="log-out" size={size.iconSm} color={colors.ink} />
@@ -211,17 +184,6 @@ export function Profile() {
 }
 
 const styles = StyleSheet.create({
-  qrCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.card,
-    padding: space.card,
-    borderRadius: radius.card,
-    backgroundColor: colors.surface,
-    ...shadow.card,
-  },
-  qrIcon: { width: size.chip + space.tight * 2, height: size.chip + space.tight * 2, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.skriptYellowSoft },
-  qrTitle: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.card },
   identity: { flex: 1, minWidth: 0 },

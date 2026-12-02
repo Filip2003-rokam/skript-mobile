@@ -17,12 +17,12 @@ import { listSessions, sessionMark, type SessionRow } from '../lib/services/sess
 import { t } from '../lib/i18n';
 import { MyDay } from './agenda/MyDay';
 import { Segmented } from './ui/Segmented';
-import { ratingReminders, sessionCalendarDraft, sessionReminders } from '../lib/reminders';
-import { syncAgendaReminders } from '../lib/services/agendaReminderService';
+import { sessionCalendarDraft } from '../lib/reminders';
+import { useSavedSessions } from './agenda/useSavedSessions';
 import { withOfflineCache } from '../lib/offlineCache';
 import { OfflineNote } from './ui/OfflineNote';
 import { useMeetings } from './meetings/useMeetings';
-import { listSavedSessionIds, setSessionSaved } from '../lib/services/mySessionsService';
+import { listSavedSessionIds } from '../lib/services/mySessionsService';
 
 const minute = 60_000;
 
@@ -42,18 +42,10 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const [attempt, setAttempt] = useState(0);
   const loadedId = useRef<string | null>(null);
   const loadedSlug = useRef<string | null>(null);
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
-  const [saveError, setSaveError] = useState<string | null>(null);
   const [offline, setOffline] = useState<string | null>(null);
   const meetings = useMeetings(event);
   const tabInset = useTabBarInset();
-
-  // Podsetnik 10 minuta pre svake sačuvane sesije i poziv na ocenu kad završi. Zakazuje ih telefon, pa stižu i bez mreže.
-  useEffect(() => {
-    if (!event || !ready) return;
-    void syncAgendaReminders(event.id, 'session', sessionReminders({ slug: event.slug, startsOn: event.starts_on, sessions, savedIds }))
-      .then(() => syncAgendaReminders(event.id, 'rating', ratingReminders({ startsOn: event.starts_on, sessions, savedIds })));
-  }, [event, sessions, savedIds, ready]);
+  const { savedIds, setSavedIds, saveError, toggleSaved } = useSavedSessions(event, sessions, ready);
 
   useEffect(() => {
     if (loadedSlug.current !== slug) {
@@ -144,28 +136,6 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const days = Array.from({ length: dayCount }, (_, index) => index + 1);
   const rooms = Array.isArray(event.rooms) ? event.rooms : [];
   const openMark = selected ? sessionMark(event.starts_on, event.days, selected, now) : 'upcoming';
-
-  async function toggleSaved(session: SessionRow) {
-    const next = !savedIds.has(session.id);
-    setSaveError(null);
-    setSavedIds((current) => {
-      const copy = new Set(current);
-      if (next) copy.add(session.id);
-      else copy.delete(session.id);
-      return copy;
-    });
-    try {
-      await setSessionSaved(session.id, next);
-    } catch {
-      setSaveError(t('session.saveFailed'));
-      setSavedIds((current) => {
-        const copy = new Set(current);
-        if (next) copy.delete(session.id);
-        else copy.add(session.id);
-        return copy;
-      });
-    }
-  }
 
   return (
     <Screen tabBar>
