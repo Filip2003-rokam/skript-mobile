@@ -71,6 +71,9 @@ export const en: WithoutFew<Dictionary> = {
     notFound: "Contact not found. Go back to your contacts.",
   },
   contacts: {
+    share: "Share contacts",
+    shareFailed: "Sharing did not work. Try again.",
+    shareTitle: "Contacts from Skript ({{count}})",
     followUpDue: "Follow-up due",
     followUpOn: "Follow-up · {{date}}",
     noEvent: "No event",

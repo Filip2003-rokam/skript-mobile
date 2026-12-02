@@ -67,6 +67,9 @@ export const sr = {
     notFound: "Kontakt nije pronađen. Vrati se na listu kontakata.",
   },
   contacts: {
+    share: "Podeli kontakte",
+    shareFailed: "Deljenje nije uspelo. Pokušaj ponovo.",
+    shareTitle: "Kontakti iz Skripta ({{count}})",
     followUpDue: "Follow-up na redu",
     followUpOn: "Follow-up · {{date}}",
     noEvent: "Bez eventa",

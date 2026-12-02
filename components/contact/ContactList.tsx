@@ -14,6 +14,7 @@ import { authErrorMessage } from '../../lib/services/authService';
 import { listContacts, type ContactListItem } from '../../lib/services/contactService';
 import { readCache, withOfflineCache } from '../../lib/offlineCache';
 import { OfflineNote } from '../ui/OfflineNote';
+import { ShareContacts } from './ShareContacts';
 import { appLocale, t } from '../../lib/i18n';
 
 // Ceo spisak se čuva na telefonu. Bez mreže pretraga ide po sačuvanom spisku.
@@ -45,6 +46,7 @@ export function ContactList({ version, initialDue = false }: { version: number; 
   const [loaded, setLoaded] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [offline, setOffline] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   useEffect(() => {
     if (version === 0) return;
@@ -94,10 +96,12 @@ export function ContactList({ version, initialDue = false }: { version: number; 
             style={styles.input}
           />
         </View>
+        <ShareContacts ids={shown.map((row) => row.id)} onError={setShareError} />
         <Button variant="icon" accessibilityLabel={t('contact.newTitle')} onPress={() => router.push('/contact/new')}>
           <Feather name="plus" size={size.iconMd} color={colors.ink} />
         </Button>
       </View>
+      {shareError ? <InlineError text={shareError} /> : null}
       {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <Chip label={t('contacts.followUpDue')} selected={due} icon={<Feather name="bell" size={size.iconSm} color={colors.ink} />} onPress={() => setDue((value) => !value)} />
       {version === 0 || (!loaded && rows.length === 0 && !error) ? <LoadingState fill={false} /> : null}

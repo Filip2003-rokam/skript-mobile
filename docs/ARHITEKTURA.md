@@ -44,7 +44,7 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
 | `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
 | `(tabs)/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
-| `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up i plus. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts` |
+| `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Povlačenje nadole osvežava Početnu, Agendu i Ljude. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts`, `getContactsForShare` |
 | `(tabs)/profile` | Nalog, moji eventi i skeniranje drugog, profil za event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats`, `signOut` |
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
@@ -182,7 +182,7 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 | Komanda | Šta proverava |
 | --- | --- |
-| `npm test` | Jest, 48 testova: skor kandidata, poređenje izgovorenog imena sa kontaktima, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
+| `npm test` | Jest, 50 testova: skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
 | `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
 | `npx tsc --noEmit` | tipovi |
 

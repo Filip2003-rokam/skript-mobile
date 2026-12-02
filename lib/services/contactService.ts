@@ -187,3 +187,11 @@ export async function addVoiceToContact(id: string, draft: VoiceDraft): Promise<
   if (draft.followUpDraft) patch.followUpDraft = draft.followUpDraft;
   await updateContact(id, patch);
 }
+
+// Puni podaci za deljenje spiska, istim redom kao u listi.
+export async function getContactsForShare(ids: string[]): Promise<Contact[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from('contacts').select(detailColumns).in('id', ids).order('full_name', { ascending: true });
+  if (error) throw error;
+  return ((data ?? []) as DetailRow[]).map(detailItem);
+}
