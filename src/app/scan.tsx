@@ -29,10 +29,6 @@ export default function ScanScreen() {
     router.push({ pathname: '/event/[slug]/welcome', params: webUrl ? { slug: next, web: webUrl } : { slug: next } });
   }
 
-  function unlock() {
-    setLocked(false);
-  }
-
   function onScan(value: string) {
     if (locked || lastCode.current === value) return;
     lastCode.current = value;

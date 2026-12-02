@@ -185,6 +185,7 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 | `npm test` | Jest, 50 testova: skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
 | `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
 | `npx tsc --noEmit` | tipovi |
+| `npx expo lint` | ESLint sa pravilima za Expo i React hooks: 0 grešaka. Ostaju upozorenja da ekrani resetuju stanje u efektu kad se promeni event; to radi ispravno, a prepravka je za posle odbrane (obrazloženje u `eslint.config.js`). |
 
 Testovi baze ne mokuju pravila. `supabase/tests/db.ts` napravi bazu, primeni sve migracije i doda delove Supabase-a koje migracije očekuju (`auth.users`, `auth.uid()`, uloge `anon` i `authenticated`). `db.as(korisnik, …)` radi kao prijavljen korisnik, isto kao telefon. `privacy.test.ts` proverava:
 

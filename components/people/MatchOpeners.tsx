@@ -26,7 +26,7 @@ export function MatchOpeners({ lines }: { lines: string[] }) {
       <Kicker text={t('match.trySaying')} />
       {lines.map((line, index) => (
         <View key={line} style={styles.line}>
-          <Text style={styles.opener}>"{line}"</Text>
+          <Text style={styles.opener}>{`"${line}"`}</Text>
           <Button size="sm" variant="ghost" label={copied === index ? t('common.copied') : t('common.copy')} onPress={() => void copy(line, index)}>
             <Feather name={copied === index ? 'check' : 'copy'} size={size.iconSm} color={colors.ink} />
           </Button>

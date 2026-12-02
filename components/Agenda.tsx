@@ -37,7 +37,6 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [ready, setReady] = useState(false);
-  const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [pulling, setPulling] = useState(false);
@@ -57,7 +56,6 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
       setReady(false);
       setOpen(false);
     }
-    setMissing(false);
     setError(null);
   }, [slug, attempt]);
 
@@ -75,10 +73,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
       })
         .then(async ({ value, offline: fromCache, savedAt }) => {
           if (!active) return;
-          if (!value) {
-            setMissing(true);
-            return;
-          }
+          if (!value) return;
           const { row, list } = value;
           if (loadedId.current !== row.id) {
             loadedId.current = row.id;
@@ -94,7 +89,6 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
           setSavedIds(new Set(value.saved));
           setOffline(fromCache ? savedAt : null);
           void meetings.reload();
-          setMissing(false);
           setError(null);
         })
         .catch((cause) => {

@@ -5,7 +5,7 @@ import { Agenda } from '../../../components/Agenda';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Screen } from '../../../components/ui/Screen';
 import { ErrorState, LoadingState } from '../../../components/ui/State';
-import { colors, size, space } from '../../../constants/theme';
+import { colors, size } from '../../../constants/theme';
 import { useLinkedSlug } from '../../../lib/useLinkedSlug';
 import { t } from '../../../lib/i18n';
 

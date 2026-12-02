@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { colors, fontSize, fonts, size, space } from '../constants/theme';
+import { colors, fontSize, fonts, size } from '../constants/theme';
 import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
 import { EventHero } from './ui/EventHero';
