@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, fontSize, fonts, radius, space } from '../../constants/theme';
+import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
 import { t } from '../../lib/i18n';
 import type { Meeting } from '../../lib/services/meetingService';
 
@@ -36,8 +36,8 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space.tight * 2, paddingVertical: space.tight * 2, paddingHorizontal: space.gap, borderRadius: radius.control },
   pending: { backgroundColor: colors.skriptYellowSoft },
   ok: { backgroundColor: colors.okSoft },
-  dot: { width: 10, height: 10, marginTop: 4, borderRadius: radius.pill, backgroundColor: colors.skriptYellow, borderWidth: 1, borderColor: 'rgba(17,17,20,0.2)' },
-  check: { width: 16, height: 16, marginTop: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ok },
+  dot: { width: size.liveDot + size.dot, height: size.liveDot + size.dot, marginTop: space.tight, borderRadius: radius.pill, backgroundColor: colors.skriptYellow, borderWidth: size.border, borderColor: colors.dotRing },
+  check: { width: size.iconSm, height: size.iconSm, marginTop: size.border, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ok },
   text: { flex: 1, fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.ink },
   label: { fontFamily: fonts.semibold },
 });
