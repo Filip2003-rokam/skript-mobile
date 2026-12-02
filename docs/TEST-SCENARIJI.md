@@ -66,6 +66,13 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts` (summi
 | --- | --- | --- |
 | 1. Otvori Ljudi → Kontakti. 2. Pored pretrage pritisni plus. 3. Unesi ime i pritisni „Sačuvaj“. | Vraća se Ljudi → Kontakti sa porukom „Sačuvano“. Kontakt je u listi, u grupi trenutnog eventa ili „Bez eventa“. | |
 
+## 10a. Mikrofon na traci
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Pritisni mikrofon u sredini trake. 2. Reci „Upoznao sam Anu Jović iz firme Atelje, pričali smo o dizajnu, javi joj se u petak.“ 3. Pritisni „Zaustavi“. 4. Pritisni „Sačuvaj kontakt“. | Snimanje počne odmah, bez drugog dugmeta. Posle obrade piše „Ovo sam razumeo“ sa imenom, firmom, beleškom i datumom follow-up-a. Posle čuvanja otvara se kontakt Ana Jović. | |
+| 1. Ponovo pritisni mikrofon. 2. Reci „Ana Jović, dogovorile smo kafu sledeće nedelje.“ 3. Zaustavi. | Ispod rezultata piše „Možda već imaš ovu osobu“ i dugme „Dodaj belešku: Ana Jović“. Na dodir se otvara isti kontakt, a nova beleška je ispod stare. U kontaktima nema duplikata. | |
+
 ## 11. Izmena kontakta
 
 | Koraci | Očekivano | Stvarni rezultat |

@@ -1,21 +1,32 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ContactForm } from '../../../components/ContactForm';
 import { Button } from '../../../components/ui/Button';
 import { Screen } from '../../../components/ui/Screen';
 import { ErrorState, LoadingState } from '../../../components/ui/State';
 import { VoiceNote } from '../../../components/voice/VoiceNote';
+import { VoiceResult } from '../../../components/voice/VoiceResult';
+import { similarContacts } from '../../../lib/contactMatch';
 import { colors, fontSize, fonts, space } from '../../../constants/theme';
 import { useCurrentEvent } from '../../../lib/currentEvent';
 import { authErrorMessage } from '../../../lib/services/authService';
-import { createContact, type Contact, type ContactWrite } from '../../../lib/services/contactService';
+import { addVoiceToContact, createContact, createContactFromVoice, listContacts, type Contact, type ContactListItem, type ContactWrite } from '../../../lib/services/contactService';
 import { getEventBySlug } from '../../../lib/services/eventService';
 import { noteWithTopic, type VoiceDraft } from '../../../lib/services/voiceNoteService';
 import { t } from '../../../lib/i18n';
 
+// Mikrofon na traci otvara ovaj ekran sa ?voice=1: snimanje kreće odmah, a forma se otvara samo za izmenu.
 export default function NewContactScreen() {
   const { slug } = useCurrentEvent();
+  const { voice } = useLocalSearchParams<{ voice?: string }>();
+  const voiceFirst = voice === '1';
+  const [draft, setDraft] = useState<VoiceDraft | null>(null);
+  const [matches, setMatches] = useState<ContactListItem[]>([]);
+  const [recordKey, setRecordKey] = useState(0);
+  const [showForm, setShowForm] = useState(!voiceFirst);
+  // Snimanje kreće samo pri otvaranju sa mikrofona i na „Snimi ponovo“, ne posle Izmeni.
+  const [autoRecord, setAutoRecord] = useState(voiceFirst);
   const [eventId, setEventId] = useState<string | null>(null);
   const [loadingEvent, setLoadingEvent] = useState(Boolean(slug));
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -57,20 +68,57 @@ export default function NewContactScreen() {
     };
   }, [slug, attempt]);
 
-  function fillFromVoice(result: VoiceDraft) {
-    setVoiceNotice(result.fullName ? t('voice.filled') : t('voice.filledNoName'));
+  function onVoice(result: VoiceDraft) {
+    setAutoRecord(false);
+    setDraft(result);
+    setError(null);
+    setMatches([]);
+    // Ako ime liči na nekog koga već imaš, nudi se beleška na tom kontaktu umesto duplikata.
+    listContacts()
+      .then((list) => setMatches(similarContacts(result.fullName, list, eventId)))
+      .catch(() => setMatches([]));
+  }
+
+  function edit() {
+    if (!draft) return;
+    setVoiceNotice(draft.fullName ? t('voice.filled') : t('voice.filledNoName'));
     setSeed({
-      fullName: result.fullName,
-      jobTitle: result.jobTitle || null,
-      company: result.company || null,
-      email: result.email || null,
-      phone: result.phone || null,
-      note: noteWithTopic(result.note, result.topic),
-      followUpDate: result.followUpDate,
-      followUpDraft: result.followUpDraft,
+      fullName: draft.fullName,
+      jobTitle: draft.jobTitle || null,
+      company: draft.company || null,
+      email: draft.email || null,
+      phone: draft.phone || null,
+      note: noteWithTopic(draft.note, draft.topic),
+      followUpDate: draft.followUpDate,
+      followUpDraft: draft.followUpDraft,
     });
     setFormKey((value) => value + 1);
+    setDraft(null);
+    setShowForm(true);
   }
+
+  function again() {
+    setDraft(null);
+    setMatches([]);
+    setError(null);
+    setAutoRecord(true);
+    setRecordKey((value) => value + 1);
+  }
+
+  async function run(action: () => Promise<string>) {
+    setSaving(true);
+    setError(null);
+    try {
+      const id = await action();
+      router.replace({ pathname: '/contact/[id]', params: { id } });
+    } catch (cause) {
+      setError(authErrorMessage(cause));
+      setSaving(false);
+    }
+  }
+
+  const saveDraft = (value: VoiceDraft) => run(() => createContactFromVoice(value, eventId));
+  const addTo = (value: VoiceDraft, id: string) => run(() => addVoiceToContact(id, value).then(() => id));
 
   async function save(data: ContactWrite) {
     setSaving(true);
@@ -106,10 +154,29 @@ export default function NewContactScreen() {
       <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
       <Text style={styles.title}>{t('contact.voiceTitle')}</Text>
       <Text style={styles.lead}>{t('contact.voiceLead')}</Text>
-      <VoiceNote onResult={fillFromVoice} />
-      {voiceNotice ? <Text style={styles.lead}>{voiceNotice}</Text> : null}
-      <Text style={styles.or}>{t('contact.orType')}</Text>
-      <ContactForm key={formKey} contact={seed} saving={saving} error={error} onSubmit={(data) => void save(data)} />
+      {draft ? (
+        <VoiceResult
+          draft={draft}
+          matches={matches}
+          busy={saving}
+          error={error}
+          onSave={() => void saveDraft(draft)}
+          onAddTo={(id) => void addTo(draft, id)}
+          onEdit={edit}
+          onAgain={again}
+        />
+      ) : (
+        <VoiceNote key={recordKey} autoStart={autoRecord} onResult={onVoice} />
+      )}
+      {voiceNotice && showForm ? <Text style={styles.lead}>{voiceNotice}</Text> : null}
+      {showForm && !draft ? (
+        <>
+          <Text style={styles.or}>{t('contact.orType')}</Text>
+          <ContactForm key={formKey} contact={seed} saving={saving} error={error} onSubmit={(data) => void save(data)} />
+        </>
+      ) : draft ? null : (
+        <Button label={t('contact.orType')} variant="ghost" onPress={() => setShowForm(true)} />
+      )}
     </Screen>
   );
 }

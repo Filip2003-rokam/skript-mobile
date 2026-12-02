@@ -34,7 +34,7 @@ Ekrani (src/app/)
 
 ## 2. Navigacija i ekrani
 
-Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, Agenda, mikrofon, Ljudi, Ja**. Mikrofon otvara nov kontakt sa glasovnom beleškom. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi.
+Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, Agenda, mikrofon, Ljudi, Ja**. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi.
 
 | Ekran | Šta prikazuje | Servisi |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
 | `event/[slug]/welcome` | Kartica eventa (radi i pre prijave), dugme „Uđi“. | `getEventBySlug`, `getMyAttendance`, `getSession` |
 | `event/[slug]/profile` | Četiri koraka profila za event. | `getMyEventProfile`, `saveMyEventProfile` |
-| `contact/new` | Nov kontakt, ručno ili glasovnom beleškom. | `createContact`, `transcribeVoiceNote` |
+| `contact/new` | Nov kontakt, ručno ili glasovnom beleškom. Sa mikrofona (`?voice=1`) snimanje kreće odmah, a rezultat je kartica „Ovo sam razumeo“: čuvanje jednim dodirom, Izmeni (forma) ili Snimi ponovo. Ako ime liči na postojeći kontakt, nudi se beleška na njemu umesto duplikata (`lib/contactMatch.ts`). | `createContact`, `createContactFromVoice`, `addVoiceToContact`, `listContacts`, `transcribeVoiceNote` |
 | `session/[id]/rate` | Ocena predavanja od 1 do 5 i komentar. Otvara se iz kartice predavanja i iz podsetnika posle predavanja. | `getSessionRow`, `getMyRating`, `saveMyRating` |
 | `contact/[id]` | Kontakt: izmena, brisanje, follow-up, nacrt mejla, čuvanje u imenik. | `getContact`, `updateContact`, `deleteContact`, `draftFollowUp`, `saveToPhoneContacts` (servis kontakata sam zakaže ili otkaže podsetnik za follow-up) |
 
@@ -157,7 +157,8 @@ Trigeri koji nose pravila:
 
 1. Mikrofon na traci, ili ponuda posle razmene, snima najviše 30 sekundi. Snimanje radi i kad se ekran zaključa.
 2. `voice-note` prepiše snimak i vrati belešku sa temom razgovora. Dnevni limit je 20 obrada (`voice_note_runs`).
-3. „Napiši follow-up“ napravi nacrt mejla iz beleške, kraći ili formalniji po želji. „Otvori u mejlu“ otvara poštu korisnika. Skript ništa ne šalje sam.
+3. Aplikacija pokaže šta je razumela. Ako izgovoreno ime liči na kontakt koji već imaš (sve izgovorene reči postoje u imenu, bez obzira na kvačice), nudi „Dodaj belešku“ na taj kontakt, pa beleška ide ispod stare. Inače „Sačuvaj kontakt“ pravi nov i otvara ga.
+4. „Napiši follow-up“ napravi nacrt mejla iz beleške, kraći ili formalniji po želji. „Otvori u mejlu“ otvara poštu korisnika. Skript ništa ne šalje sam.
 
 ## 7. Podizanje projekta od nule
 

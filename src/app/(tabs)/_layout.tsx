@@ -14,7 +14,7 @@ export default function TabLayout() {
             const route = props.state.routes.find((item) => item.name === key);
             if (route) props.navigateToTab(route.key);
           }}
-          onMic={() => router.push('/contact/new' as Href)}
+          onMic={() => router.push({ pathname: '/contact/new', params: { voice: '1' } } as Href)}
         />
       )}
       screenOptions={{
