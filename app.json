@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "skript",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "infoPlist": {
         "NSCalendarsWriteOnlyAccessUsageDescription": "Skript dodaje sesije i sastanke u tvoj kalendar."

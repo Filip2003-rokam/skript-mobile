@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import type { Session } from '@supabase/supabase-js';
 import {
   PlusJakartaSans_400Regular,
@@ -128,6 +129,8 @@ export default function RootLayout() {
 
   return (
     <CurrentEventProvider key={i18n.language}>
+      {/* Tema je samo svetla, pa sat i baterija ostaju tamni i kad je telefon u tamnom režimu. */}
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.appBg } }}>
         <Stack.Screen name="scan" />
         <Stack.Screen name="event/[slug]/welcome" />

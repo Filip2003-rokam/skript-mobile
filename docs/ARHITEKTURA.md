@@ -165,16 +165,17 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 1. **Migracije.** `npx supabase db push --remote` pošalje fajlove iz `supabase/migrations` na povezani projekat. `npx supabase migration list --remote` treba da pokaže iste brojeve u kolonama Local i Remote.
 2. **Seed.** Kopiraj `scripts/.env.example` u `scripts/.env` i popuni ga. `npx tsx scripts/seed-test-users.ts` pravi dvanaest test naloga. `npx tsx scripts/seed-my-demo.ts` doda demo interesovanja, vezu, sačuvane ljude i kontakte nalogu iz `MY_EMAIL`.
-3. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees` i `voice-note`) i `WEBHOOK_SECRET` (čita `notify-connection`).
-4. **Funkcije.**
+3. **Datum eventa.** Seed stavlja evente u oktobar 2026, a aplikacija računa „uživo“, „sledeće“, podsetnike i Moj dan prema pravom datumu. Pred probu ili odbranu `npx tsx scripts/move-event.ts` pomeri summit da počne sutra, a `npx tsx scripts/move-event.ts 2027-01-20` na zadati dan. Treći argument je slug drugog eventa.
+4. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees` i `voice-note`) i `WEBHOOK_SECRET` (čita `notify-connection`).
+5. **Funkcije.**
    ```bash
    npx supabase functions deploy match-attendees
    npx supabase functions deploy voice-note
    npx supabase functions deploy notify-connection --no-verify-jwt
    ```
    Treća nema proveru JWT-a jer je zove webhook, a tajnu nosi zaglavlje.
-5. **Webhook-ovi.** U Database Webhooks dva webhook-a ka `notify-connection`, oba sa zaglavljem `x-webhook-secret`: tabela `connections` (Insert, Update) i tabela `meetings` (Insert, Update).
-6. **EAS build.** Profil `preview` u `eas.json` ima `"environment": "preview"`. Za to okruženje u EAS-u podesi `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Service role i Gemini ključ ne idu u EAS.
+6. **Webhook-ovi.** U Database Webhooks dva webhook-a ka `notify-connection`, oba sa zaglavljem `x-webhook-secret`: tabela `connections` (Insert, Update) i tabela `meetings` (Insert, Update).
+7. **EAS build.** Profil `preview` u `eas.json` ima `"environment": "preview"`. Za to okruženje u EAS-u podesi `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Service role i Gemini ključ ne idu u EAS.
 
 ## 8. Testovi
 

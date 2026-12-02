@@ -2,6 +2,12 @@
 
 Izvor: repo `Filip2003-rokam/skript-conference-companion`, commit `e462166`, pročitan 5. 11. 2026. U repou ništa nije menjano. Demo je na demo.skript.events.
 
+> **Napomena (2. 12. 2026):** ovo je snimak demoa sa početka rada i ostaje kao zapis odakle se krenulo. Od tada su se promenili i demo i aplikacija:
+>
+> - U aplikaciji su urađeni sastanci, Moj dan, kalendar, ocena predavanja i glasovna beleška, iako su dole pod „Kasnije ili nikad“. Zahtev sa porukom ostao je samo za QR, a predlozi koriste slepo „Zainteresovan“.
+> - Demo je glavni event zamenio izmišljenim (Prodigi Business Summit 2026), dodao Ask kao početni chat, organizatorsku stranu, standove i predlog „oboje ste bili na istom predavanju“. To nije u obimu rada (vidi `IDEJA.md`, deo 5).
+> - Šta aplikacija danas radi piše u `README.md` i `ARHITEKTURA.md`; ta dva fajla su merodavna.
+
 ## Najvažnije
 
 - **Demo je samo frontend.** Nema baze, naloga ni pravog AI-ja. To je i zapisano u `AGENTS.md` kao zahtev. Ljudi, sesije, beleške i kontakti su izmišljeni podaci iz `src/mock`, a odgovori u chatu su unapred napisani u `src/lib/chatEngine.ts`.
