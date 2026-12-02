@@ -172,6 +172,10 @@ export const en: WithoutFew<Dictionary> = {
     writeNoteFirst: "Write a note about the conversation first, then the follow-up.",
   },
   home: {
+    here: "I'm here",
+    hereFailed: "Not saved. Try again.",
+    hereOff: "Turn on when you arrive. People at the event get a boost in suggestions.",
+    hereOn: "Others find you more easily in suggestions while you're here.",
     contactsTag: "Contacts",
     dueCount_one: "{{count}} due",
     dueCount_other: "{{count}} due",

@@ -7,6 +7,7 @@ import { HomeMark } from './home/HomeMark';
 import { InboxBell } from './home/InboxBell';
 import { Section } from './home/HomeSections';
 import { StatusPills } from './home/StatusPills';
+import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
 import { HomeNext } from './home/HomeNext';
 import { EmptyState } from './ui/EmptyState';
@@ -93,7 +94,8 @@ export function EventHome({ slug }: { slug: string }) {
   }
 
   const now = new Date();
-  const ended = eventPhase(event.starts_on, event.days, now).phase === 'after';
+  const phase = eventPhase(event.starts_on, event.days, now).phase;
+  const ended = phase === 'after';
   const live = ended ? [] : facts.sessions.filter((session) => sessionIsLive(event.starts_on, event.days, session, now));
   const next = ended ? [] : upcomingSessions(event.starts_on, event.days, facts.sessions, now, 1);
 
@@ -112,6 +114,7 @@ export function EventHome({ slug }: { slug: string }) {
         <HomeMark />
         <Text style={styles.question}>{t('home.question')}</Text>
         <StatusPills live={live.length} linksToday={facts.linksToday} />
+        {phase === 'during' ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
       </View>
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <Section title={t('home.try')}>

@@ -169,6 +169,10 @@ export const sr = {
     writeNoteFirst: "Napiši belešku o razgovoru, pa onda follow-up.",
   },
   home: {
+    here: "Ovde sam",
+    hereFailed: "Nije sačuvano. Pokušaj ponovo.",
+    hereOff: "Uključi kad stigneš. Ljudi koji su na eventu imaju prednost u predlozima.",
+    hereOn: "Drugi te lakše nađu u predlozima dok si ovde.",
     contactsTag: "Kontakti",
     dueCount_few: "{{count}} na redu",
     dueCount_one: "{{count}} na redu",

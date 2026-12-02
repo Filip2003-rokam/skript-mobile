@@ -80,6 +80,12 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts` (summi
 | 1. Otvori Ljudi → Kontakti. 2. Pritisni ikonicu za deljenje pored plusa. 3. Izaberi Mejl ili Beleške. | Otvara se sistemski meni. Tekst počinje sa „Kontakti iz Skripta (N)“, a ispod su ime, uloga i firma, mejl i telefon, beleška i follow-up za svaki kontakt. Sa uključenim „Follow-up na redu“ dele se samo ti kontakti. | |
 | 1. Drugim nalogom pritisni „Zainteresovan“ na tvojoj kartici. 2. Na svom telefonu, na Ljudima, povuci ekran nadole. | Pojavi se krug, pa nestane kad podaci stignu. Nova veza je u Povezani bez izlaska iz taba. Isto radi na Početnoj i Agendi. | |
 
+## 10c. Ovde sam
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Pomeri event na danas (`npx tsx scripts/move-event.ts GGGG-MM-DD` sa današnjim datumom). 2. Otvori početnu. 3. Pritisni „Ovde sam“. 4. Drugim nalogom na Ljudima pritisni dugme za nove predloge. | Prekidač se vidi samo dok event traje. Posle dodira postaje žut, a ispod piše da te drugi lakše nađu. Drugi nalog u novim predlozima vidi tvoj skor veći za 1 nego ranije, ali ne više od 10. Posle ponovnog otvaranja aplikacije prekidač je i dalje uključen. | |
+
 ## 11. Izmena kontakta
 
 | Koraci | Očekivano | Stvarni rezultat |

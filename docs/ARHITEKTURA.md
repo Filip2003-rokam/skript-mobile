@@ -42,7 +42,7 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | `+native-intent.tsx` | Prevodi spoljni link (`skript://…`, `https://…/e/slug`) u rutu aplikacije. | `getSession` |
 | `(auth)/start` | Prvi ekran bez naloga: „Skeniraj QR eventa“ i „Već imaš nalog? Prijavi se“. | — |
 | `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
-| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
+| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, prekidačem „Ovde sam“ dok event traje (upisuje `event_attendees.in_room`, koji pravila skora nagrađuju sa +1), jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
 | `(tabs)/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
 | `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Povlačenje nadole osvežava Početnu, Agendu i Ljude. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts`, `getContactsForShare` |
 | `(tabs)/profile` | Nalog, moji eventi i skeniranje drugog, profil za event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats`, `signOut` |
@@ -65,7 +65,7 @@ Filteri u putanji su skraćeni. Pravi poziv doda `?select=...` i uslove, na prim
 | `sessionService` | `listSessions`, `upcomingSessions`, `sessionIsLive` i račun vremena | `event_sessions` |
 | `mySessionsService` | `listSavedSessionIds`, `setSessionSaved` | `saved_sessions` (samo svoji redovi) |
 | `ratingService` | `getMyRating`, `saveMyRating` | `session_ratings` (samo svoj red, upsert po `user_id,session_id`) |
-| `attendeeService` | `getMyEventProfile`, `saveMyEventProfile` | `event_attendees` (upsert po `event_id,user_id`) |
+| `attendeeService` | `getMyEventProfile`, `saveMyEventProfile`, `getMyInRoom`, `setMyInRoom` | `event_attendees` (upsert po `event_id,user_id`) |
 | `profileService` | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats` | `profiles`, `profile_private`; statistika čita `event_attendees`, `contacts`, `connections`, `saved_people` |
 | `matchService` | `getSuggestions`, `refreshSuggestions` | čita `match_suggestions`; osvežavanje je `POST /functions/v1/match-attendees` |
 | `interestService` | `expressInterest`, `skipPerson`, `removeInterest`, `listMine` | `interests` (samo svoji redovi) |
