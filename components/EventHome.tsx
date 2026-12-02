@@ -24,6 +24,8 @@ export function EventHome({ slug }: { slug: string }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Povuci nadole: isto učitavanje, a krug nestaje tek kad stignu podaci.
+  const [pulling, setPulling] = useState(false);
   const loadedSlug = useRef<string | null>(null);
 
   useEffect(() => {
@@ -57,7 +59,9 @@ export function EventHome({ slug }: { slug: string }) {
           if (active) setError(authErrorMessage(cause));
         })
         .finally(() => {
-          if (active) setReady(true);
+          if (!active) return;
+          setReady(true);
+          setPulling(false);
         });
       return () => {
         active = false;
@@ -94,7 +98,7 @@ export function EventHome({ slug }: { slug: string }) {
   const next = ended ? [] : upcomingSessions(event.starts_on, event.days, facts.sessions, now, 1);
 
   return (
-    <Screen tabBar scroll>
+    <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }}>
       <View style={styles.hero}>
         <View style={styles.top}>
           <View style={styles.side} />

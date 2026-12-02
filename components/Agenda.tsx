@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { AgendaFilters } from './agenda/AgendaFilters';
@@ -40,6 +40,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [pulling, setPulling] = useState(false);
   const loadedId = useRef<string | null>(null);
   const loadedSlug = useRef<string | null>(null);
   const [offline, setOffline] = useState<string | null>(null);
@@ -100,7 +101,9 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
           if (active) setError(authErrorMessage(cause));
         })
         .finally(() => {
-          if (active) setReady(true);
+          if (!active) return;
+          setReady(true);
+          setPulling(false);
         });
       return () => {
         active = false;
@@ -139,7 +142,9 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
 
   return (
     <Screen tabBar>
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.list, { paddingBottom: tabInset }]} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.scroll} contentContainerStyle={[styles.list, { paddingBottom: tabInset }]} keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }} tintColor={colors.ink} colors={[colors.ink]} />}
+      >
         {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
         {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
         <EventHero eventName={event.name} />

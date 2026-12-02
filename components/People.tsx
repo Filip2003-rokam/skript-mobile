@@ -83,7 +83,15 @@ export function People({ slug, view, onView, due = false, notice = null }: Peopl
     );
 
   return (
-    <Screen tabBar scroll>
+    <Screen
+      tabBar
+      scroll
+      refreshing={data.pulling}
+      onRefresh={() => {
+        data.pull();
+        setContactsVersion((value) => value + 1);
+      }}
+    >
       {data.error ? <InlineError text={data.error} onRetry={data.retry} /> : null}
       <EventHero eventName={data.event.name} />
       <Segmented
