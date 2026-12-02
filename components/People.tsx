@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { colors, fontSize, fonts, size, space } from '../constants/theme';
+import { colors, fontSize, fonts, size } from '../constants/theme';
 import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
 import { EventHero } from './ui/EventHero';
@@ -83,7 +83,15 @@ export function People({ slug, view, onView, due = false, notice = null }: Peopl
     );
 
   return (
-    <Screen tabBar scroll>
+    <Screen
+      tabBar
+      scroll
+      refreshing={data.pulling}
+      onRefresh={() => {
+        data.pull();
+        setContactsVersion((value) => value + 1);
+      }}
+    >
       {data.error ? <InlineError text={data.error} onRetry={data.retry} /> : null}
       <EventHero eventName={data.event.name} />
       <Segmented

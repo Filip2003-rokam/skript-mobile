@@ -2,6 +2,7 @@ import { supabase } from '../supabase';
 import { getSession } from './authService';
 import { cancelFollowUp, syncFollowUp } from './reminderService';
 import { t } from '../i18n';
+import { noteWithTopic, type VoiceDraft } from './voiceNoteService';
 
 export type ContactListItem = {
   id: string;
@@ -159,4 +160,38 @@ export async function deleteContact(id: string): Promise<void> {
   const { error } = await supabase.from('contacts').delete().eq('id', id);
   if (error) throw error;
   await cancelFollowUp(id).catch(() => undefined);
+}
+
+// Kontakt iz glasovne beleške, jednim dodirom posle snimka.
+export function createContactFromVoice(draft: VoiceDraft, eventId: string | null): Promise<string> {
+  return createContact({
+    fullName: draft.fullName,
+    jobTitle: draft.jobTitle || null,
+    company: draft.company || null,
+    email: draft.email || null,
+    phone: draft.phone || null,
+    linkedinUrl: null,
+    note: noteWithTopic(draft.note, draft.topic),
+    followUpDate: draft.followUpDate,
+    followUpDraft: draft.followUpDraft,
+    eventId,
+  });
+}
+
+// Snimak o nekome koga već imaš: beleška se dopisuje ispod stare. Datum i nacrt samo ako ih je glas doneo.
+export async function addVoiceToContact(id: string, draft: VoiceDraft): Promise<void> {
+  const existing = await getContact(id);
+  if (!existing) throw new Error(t('contact.notFound'));
+  const patch: Partial<ContactWrite> = { note: noteWithTopic(draft.note, draft.topic, existing.note) };
+  if (draft.followUpDate) patch.followUpDate = draft.followUpDate;
+  if (draft.followUpDraft) patch.followUpDraft = draft.followUpDraft;
+  await updateContact(id, patch);
+}
+
+// Puni podaci za deljenje spiska, istim redom kao u listi.
+export async function getContactsForShare(ids: string[]): Promise<Contact[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from('contacts').select(detailColumns).in('id', ids).order('full_name', { ascending: true });
+  if (error) throw error;
+  return ((data ?? []) as DetailRow[]).map(detailItem);
 }

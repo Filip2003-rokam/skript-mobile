@@ -37,3 +37,17 @@ export async function saveMyEventProfile(eventId: string, profile: EventAttendee
   );
   if (error) throw error;
 }
+
+// „Ovde sam“: učesnik sam kaže da je sada na eventu. Pravila skora daju +1 osobi koja je u sali.
+export async function getMyInRoom(eventId: string): Promise<boolean> {
+  const id = await userId();
+  const { data, error } = await supabase.from('event_attendees').select('in_room').eq('event_id', eventId).eq('user_id', id).maybeSingle();
+  if (error) throw error;
+  return Boolean((data as { in_room: boolean | null } | null)?.in_room);
+}
+
+export async function setMyInRoom(eventId: string, inRoom: boolean): Promise<void> {
+  const id = await userId();
+  const { error } = await supabase.from('event_attendees').update({ in_room: inRoom }).eq('event_id', eventId).eq('user_id', id);
+  if (error) throw error;
+}

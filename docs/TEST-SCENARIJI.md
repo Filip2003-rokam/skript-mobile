@@ -4,6 +4,8 @@ Radi se na telefonu, sa dva naloga kad scenario traži drugu osobu. Oba naloga s
 
 Scenariji 19 do 25 i 27 traže fizički telefon sa development build-om, jer Expo Go i emulator nemaju sve: push token, kalendar, imenik i snimanje sa zaključanim ekranom. Pravila u bazi (ko šta vidi) ne testiraju se ručno nego komandom `npm run test:db`, scenario 28.
 
+Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts` (summit počinje sutra) ili `npx tsx scripts/move-event.ts GGGG-MM-DD`. Bez toga aplikacija smatra da je event prošao, pa nema „uživo“, sledećih predavanja ni podsetnika (scenariji 21, 23 i 27).
+
 ## 1. Registracija
 
 | Koraci | Očekivano | Stvarni rezultat |
@@ -38,7 +40,7 @@ Scenariji 19 do 25 i 27 traže fizički telefon sa development build-om, jer Exp
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Na predlogu pritisni „Zainteresovan“. 2. Otvori tab Zahtevi. 3. Drugim nalogom otvori Zahteve istog eventa. | Osoba nestane iz predloga. Piše „Na odgovor čeka 1 od 5 interesovanja.“ i dugme „Povuci“. Drugi nalog taj klik ne vidi. | |
+| 0. Otvori karticu predloga: vide se „Traži“ i „Nudi“ te osobe. 1. Na predlogu pritisni „Zainteresovan“. 2. Otvori tab Zahtevi. 3. Drugim nalogom otvori Zahteve istog eventa. | Osoba nestane iz predloga. Piše „Na odgovor čeka 1 od 5 interesovanja.“ i dugme „Povuci“. Drugi nalog taj klik ne vidi. | |
 
 ## 7. Obostrani klik
 
@@ -63,6 +65,26 @@ Scenariji 19 do 25 i 27 traže fizički telefon sa development build-om, jer Exp
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
 | 1. Otvori Ljudi → Kontakti. 2. Pored pretrage pritisni plus. 3. Unesi ime i pritisni „Sačuvaj“. | Vraća se Ljudi → Kontakti sa porukom „Sačuvano“. Kontakt je u listi, u grupi trenutnog eventa ili „Bez eventa“. | |
+
+## 10a. Mikrofon na traci
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Pritisni mikrofon u sredini trake. 2. Reci „Upoznao sam Anu Jović iz firme Atelje, pričali smo o dizajnu, javi joj se u petak.“ 3. Pritisni „Zaustavi“. 4. Pritisni „Sačuvaj kontakt“. | Snimanje počne odmah, bez drugog dugmeta. Posle obrade piše „Ovo sam razumeo“ sa imenom, firmom, beleškom i datumom follow-up-a. Posle čuvanja otvara se kontakt Ana Jović. | |
+| 1. Ponovo pritisni mikrofon. 2. Reci „Ana Jović, dogovorile smo kafu sledeće nedelje.“ 3. Zaustavi. | Ispod rezultata piše „Možda već imaš ovu osobu“ i dugme „Dodaj belešku: Ana Jović“. Na dodir se otvara isti kontakt, a nova beleška je ispod stare. U kontaktima nema duplikata. | |
+
+## 10b. Deljenje kontakata i osvežavanje
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Otvori Ljudi → Kontakti. 2. Pritisni ikonicu za deljenje pored plusa. 3. Izaberi Mejl ili Beleške. | Otvara se sistemski meni. Tekst počinje sa „Kontakti iz Skripta (N)“, a ispod su ime, uloga i firma, mejl i telefon, beleška i follow-up za svaki kontakt. Sa uključenim „Follow-up na redu“ dele se samo ti kontakti. | |
+| 1. Drugim nalogom pritisni „Zainteresovan“ na tvojoj kartici. 2. Na svom telefonu, na Ljudima, povuci ekran nadole. | Pojavi se krug, pa nestane kad podaci stignu. Nova veza je u Povezani bez izlaska iz taba. Isto radi na Početnoj i Agendi. | |
+
+## 10c. Ovde sam
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Pomeri event na danas (`npx tsx scripts/move-event.ts GGGG-MM-DD` sa današnjim datumom). 2. Otvori početnu. 3. Pritisni „Ovde sam“. 4. Drugim nalogom na Ljudima pritisni dugme za nove predloge. | Prekidač se vidi samo dok event traje. Posle dodira postaje žut, a ispod piše da te drugi lakše nađu. Drugi nalog u novim predlozima vidi tvoj skor veći za 1 nego ranije, ali ne više od 10. Posle ponovnog otvaranja aplikacije prekidač je i dalje uključen. | |
 
 ## 11. Izmena kontakta
 

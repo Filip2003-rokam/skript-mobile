@@ -19,6 +19,8 @@ export const colors = {
   ok: '#2F9E5B',
   okSoft: '#E2F4E8',
   accentRing: 'rgba(255, 225, 77, 0.6)',
+  // Tanka ivica oko žute tačke sastanka koji čeka, da se vidi i na svetloj podlozi.
+  dotRing: 'rgba(17, 17, 20, 0.2)',
   onSignal: '#111114',
   live: '#E5484D',
   destructive: '#D64545',

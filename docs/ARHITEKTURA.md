@@ -34,7 +34,7 @@ Ekrani (src/app/)
 
 ## 2. Navigacija i ekrani
 
-Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, Agenda, mikrofon, Ljudi, Ja**. Mikrofon otvara nov kontakt sa glasovnom beleškom. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi.
+Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, Agenda, mikrofon, Ljudi, Ja**. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi.
 
 | Ekran | Šta prikazuje | Servisi |
 | --- | --- | --- |
@@ -42,15 +42,15 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | `+native-intent.tsx` | Prevodi spoljni link (`skript://…`, `https://…/e/slug`) u rutu aplikacije. | `getSession` |
 | `(auth)/start` | Prvi ekran bez naloga: „Skeniraj QR eventa“ i „Već imaš nalog? Prijavi se“. | — |
 | `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
-| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
+| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, prekidačem „Ovde sam“ dok event traje (upisuje `event_attendees.in_room`, koji pravila skora nagrađuju sa +1), jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
 | `(tabs)/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
-| `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up i plus. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts` |
+| `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Povlačenje nadole osvežava Početnu, Agendu i Ljude. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts`, `getContactsForShare` |
 | `(tabs)/profile` | Nalog, moji eventi i skeniranje drugog, profil za event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats`, `signOut` |
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
 | `event/[slug]/welcome` | Kartica eventa (radi i pre prijave), dugme „Uđi“. | `getEventBySlug`, `getMyAttendance`, `getSession` |
 | `event/[slug]/profile` | Četiri koraka profila za event. | `getMyEventProfile`, `saveMyEventProfile` |
-| `contact/new` | Nov kontakt, ručno ili glasovnom beleškom. | `createContact`, `transcribeVoiceNote` |
+| `contact/new` | Nov kontakt, ručno ili glasovnom beleškom. Sa mikrofona (`?voice=1`) snimanje kreće odmah, a rezultat je kartica „Ovo sam razumeo“: čuvanje jednim dodirom, Izmeni (forma) ili Snimi ponovo. Ako ime liči na postojeći kontakt, nudi se beleška na njemu umesto duplikata (`lib/contactMatch.ts`). | `createContact`, `createContactFromVoice`, `addVoiceToContact`, `listContacts`, `transcribeVoiceNote` |
 | `session/[id]/rate` | Ocena predavanja od 1 do 5 i komentar. Otvara se iz kartice predavanja i iz podsetnika posle predavanja. | `getSessionRow`, `getMyRating`, `saveMyRating` |
 | `contact/[id]` | Kontakt: izmena, brisanje, follow-up, nacrt mejla, čuvanje u imenik. | `getContact`, `updateContact`, `deleteContact`, `draftFollowUp`, `saveToPhoneContacts` (servis kontakata sam zakaže ili otkaže podsetnik za follow-up) |
 
@@ -65,7 +65,7 @@ Filteri u putanji su skraćeni. Pravi poziv doda `?select=...` i uslove, na prim
 | `sessionService` | `listSessions`, `upcomingSessions`, `sessionIsLive` i račun vremena | `event_sessions` |
 | `mySessionsService` | `listSavedSessionIds`, `setSessionSaved` | `saved_sessions` (samo svoji redovi) |
 | `ratingService` | `getMyRating`, `saveMyRating` | `session_ratings` (samo svoj red, upsert po `user_id,session_id`) |
-| `attendeeService` | `getMyEventProfile`, `saveMyEventProfile` | `event_attendees` (upsert po `event_id,user_id`) |
+| `attendeeService` | `getMyEventProfile`, `saveMyEventProfile`, `getMyInRoom`, `setMyInRoom` | `event_attendees` (upsert po `event_id,user_id`) |
 | `profileService` | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats` | `profiles`, `profile_private`; statistika čita `event_attendees`, `contacts`, `connections`, `saved_people` |
 | `matchService` | `getSuggestions`, `refreshSuggestions` | čita `match_suggestions`; osvežavanje je `POST /functions/v1/match-attendees` |
 | `interestService` | `expressInterest`, `skipPerson`, `removeInterest`, `listMine` | `interests` (samo svoji redovi) |
@@ -157,7 +157,8 @@ Trigeri koji nose pravila:
 
 1. Mikrofon na traci, ili ponuda posle razmene, snima najviše 30 sekundi. Snimanje radi i kad se ekran zaključa.
 2. `voice-note` prepiše snimak i vrati belešku sa temom razgovora. Dnevni limit je 20 obrada (`voice_note_runs`).
-3. „Napiši follow-up“ napravi nacrt mejla iz beleške, kraći ili formalniji po želji. „Otvori u mejlu“ otvara poštu korisnika. Skript ništa ne šalje sam.
+3. Aplikacija pokaže šta je razumela. Ako izgovoreno ime liči na kontakt koji već imaš (sve izgovorene reči postoje u imenu, bez obzira na kvačice), nudi „Dodaj belešku“ na taj kontakt, pa beleška ide ispod stare. Inače „Sačuvaj kontakt“ pravi nov i otvara ga.
+4. „Napiši follow-up“ napravi nacrt mejla iz beleške, kraći ili formalniji po želji. „Otvori u mejlu“ otvara poštu korisnika. Skript ništa ne šalje sam.
 
 ## 7. Podizanje projekta od nule
 
@@ -165,24 +166,26 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 1. **Migracije.** `npx supabase db push --remote` pošalje fajlove iz `supabase/migrations` na povezani projekat. `npx supabase migration list --remote` treba da pokaže iste brojeve u kolonama Local i Remote.
 2. **Seed.** Kopiraj `scripts/.env.example` u `scripts/.env` i popuni ga. `npx tsx scripts/seed-test-users.ts` pravi dvanaest test naloga. `npx tsx scripts/seed-my-demo.ts` doda demo interesovanja, vezu, sačuvane ljude i kontakte nalogu iz `MY_EMAIL`.
-3. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees` i `voice-note`) i `WEBHOOK_SECRET` (čita `notify-connection`).
-4. **Funkcije.**
+3. **Datum eventa.** Seed stavlja evente u oktobar 2026, a aplikacija računa „uživo“, „sledeće“, podsetnike i Moj dan prema pravom datumu. Pred probu ili odbranu `npx tsx scripts/move-event.ts` pomeri summit da počne sutra, a `npx tsx scripts/move-event.ts 2027-01-20` na zadati dan. Treći argument je slug drugog eventa.
+4. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees` i `voice-note`) i `WEBHOOK_SECRET` (čita `notify-connection`).
+5. **Funkcije.**
    ```bash
    npx supabase functions deploy match-attendees
    npx supabase functions deploy voice-note
    npx supabase functions deploy notify-connection --no-verify-jwt
    ```
    Treća nema proveru JWT-a jer je zove webhook, a tajnu nosi zaglavlje.
-5. **Webhook-ovi.** U Database Webhooks dva webhook-a ka `notify-connection`, oba sa zaglavljem `x-webhook-secret`: tabela `connections` (Insert, Update) i tabela `meetings` (Insert, Update).
-6. **EAS build.** Profil `preview` u `eas.json` ima `"environment": "preview"`. Za to okruženje u EAS-u podesi `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Service role i Gemini ključ ne idu u EAS.
+6. **Webhook-ovi.** U Database Webhooks dva webhook-a ka `notify-connection`, oba sa zaglavljem `x-webhook-secret`: tabela `connections` (Insert, Update) i tabela `meetings` (Insert, Update).
+7. **EAS build.** Profil `preview` u `eas.json` ima `"environment": "preview"`. Za to okruženje u EAS-u podesi `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Service role i Gemini ključ ne idu u EAS.
 
 ## 8. Testovi
 
 | Komanda | Šta proverava |
 | --- | --- |
-| `npm test` | Jest, 44 testa: skor kandidata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
+| `npm test` | Jest, 50 testova: skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
 | `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
 | `npx tsc --noEmit` | tipovi |
+| `npx expo lint` | ESLint sa pravilima za Expo i React hooks: 0 grešaka. Ostaju upozorenja da ekrani resetuju stanje u efektu kad se promeni event; to radi ispravno, a prepravka je za posle odbrane (obrazloženje u `eslint.config.js`). |
 
 Testovi baze ne mokuju pravila. `supabase/tests/db.ts` napravi bazu, primeni sve migracije i doda delove Supabase-a koje migracije očekuju (`auth.users`, `auth.uid()`, uloge `anon` i `authenticated`). `db.as(korisnik, …)` radi kao prijavljen korisnik, isto kao telefon. `privacy.test.ts` proverava:
 

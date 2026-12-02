@@ -21,6 +21,7 @@ export function usePeople(slug: string) {
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [pulling, setPulling] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const refreshLock = useRef(false);
@@ -78,7 +79,9 @@ export function usePeople(slug: string) {
           if (active) setError(authErrorMessage(cause));
         })
         .finally(() => {
-          if (active) setReady(true);
+          if (!active) return;
+          setReady(true);
+          setPulling(false);
         });
       return () => {
         active = false;
@@ -158,6 +161,12 @@ export function usePeople(slug: string) {
     refreshing,
     refreshError,
     retry: () => setAttempt((value) => value + 1),
+    // Povuci nadole: ponovo učita zahteve, veze i predloge, bez novog pokretanja match-attendees.
+    pulling,
+    pull: () => {
+      setPulling(true);
+      setAttempt((value) => value + 1);
+    },
     refresh,
     interest,
     skip,

@@ -59,7 +59,7 @@ export function RequestCard(props: RequestCardProps) {
         {props.message ? (
           <View style={styles.block}>
             <Kicker text={t('request.wrote')} />
-            <Text style={styles.message}>"{props.message}"</Text>
+            <Text style={styles.message}>{`"${props.message}"`}</Text>
           </View>
         ) : null}
         {props.status === 'pending' ? (

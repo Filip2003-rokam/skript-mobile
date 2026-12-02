@@ -32,41 +32,44 @@ export function VoiceNote({ onResult, label, autoStart = false }: VoiceNoteProps
   const busyRef = useRef(false);
   const finishRef = useRef<() => Promise<void>>(async () => {});
 
-  finishRef.current = async () => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    setPhase('processing');
-    setMessage(null);
-    let uri = recorder.uri;
-    try {
-      if (recorder.getStatus().isRecording) await recorder.stop();
-      uri = recorder.uri ?? recorder.getStatus().url;
-      if (!uri) throw new Error(t('voice.empty'));
-      const audio = await new File(uri).base64();
-      if (!audio) throw new Error(t('voice.empty'));
-      const mime = uri.endsWith('.webm') ? 'audio/webm' : uri.endsWith('.wav') ? 'audio/wav' : 'audio/mp4';
-      const result = await transcribeVoiceNote(audio, mime);
-      setPhase('idle');
-      onResult(result);
-    } catch (cause) {
-      setPhase('error');
-      setMessage(cause instanceof Error && cause.message ? cause.message : t('voice.notProcessed'));
-    } finally {
-      if (uri) {
-        try {
-          new File(uri).delete();
-        } catch {
-          // Lokalni fajl je već nestao. Server ga nije čuvao.
-        }
-      }
+  // Uvek najnovija verzija; čita je efekat ispod kad snimanje stane (i samo od sebe posle 30 s).
+  useEffect(() => {
+    finishRef.current = async () => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setPhase('processing');
+      setMessage(null);
+      let uri = recorder.uri;
       try {
-        await setAudioModeAsync({ allowsRecording: false, allowsBackgroundRecording: false });
-      } catch {
-        // Sesija mikrofona se gasi i bez ove izmene.
+        if (recorder.getStatus().isRecording) await recorder.stop();
+        uri = recorder.uri ?? recorder.getStatus().url;
+        if (!uri) throw new Error(t('voice.empty'));
+        const audio = await new File(uri).base64();
+        if (!audio) throw new Error(t('voice.empty'));
+        const mime = uri.endsWith('.webm') ? 'audio/webm' : uri.endsWith('.wav') ? 'audio/wav' : 'audio/mp4';
+        const result = await transcribeVoiceNote(audio, mime);
+        setPhase('idle');
+        onResult(result);
+      } catch (cause) {
+        setPhase('error');
+        setMessage(cause instanceof Error && cause.message ? cause.message : t('voice.notProcessed'));
+      } finally {
+        if (uri) {
+          try {
+            new File(uri).delete();
+          } catch {
+            // Lokalni fajl je već nestao. Server ga nije čuvao.
+          }
+        }
+        try {
+          await setAudioModeAsync({ allowsRecording: false, allowsBackgroundRecording: false });
+        } catch {
+          // Sesija mikrofona se gasi i bez ove izmene.
+        }
+        busyRef.current = false;
       }
-      busyRef.current = false;
-    }
-  };
+    };
+  });
 
   useEffect(() => {
     if (state.isRecording) {

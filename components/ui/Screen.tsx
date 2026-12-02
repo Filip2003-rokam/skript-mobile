@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, space } from '../../constants/theme';
 import { useTabBarInset } from './TabBar';
@@ -8,18 +8,25 @@ type ScreenProps = {
   children: ReactNode;
   scroll?: boolean;
   tabBar?: boolean;
+  /** Povuci nadole za osvežavanje. Radi samo uz scroll. */
+  refreshing?: boolean;
+  onRefresh?: () => void;
 };
 
 export const keyboardBehavior = Platform.OS === 'ios' ? 'padding' : undefined;
 
-export function Screen({ children, scroll = false, tabBar = false }: ScreenProps) {
+export function Screen({ children, scroll = false, tabBar = false, refreshing = false, onRefresh }: ScreenProps) {
   const tabInset = useTabBarInset();
   const content = [styles.content, { paddingBottom: tabBar ? tabInset : space.edge }];
   return (
     <SafeAreaView edges={tabBar ? ['top'] : ['top', 'bottom']} style={styles.screen}>
       <KeyboardAvoidingView style={styles.fill} behavior={keyboardBehavior}>
         {scroll ? (
-          <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            contentContainerStyle={content}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.ink} colors={[colors.ink]} /> : undefined}
+          >
             {children}
           </ScrollView>
         ) : (

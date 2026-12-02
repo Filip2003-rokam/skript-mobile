@@ -7,6 +7,7 @@ import { Card } from '../ui/Card';
 import { Chip } from '../ui/Chip';
 import { colors, fontSize, fonts, radius, size, space, trackingTight } from '../../constants/theme';
 import { MatchOpeners } from './MatchOpeners';
+import { OffersNeeds } from './OffersNeeds';
 import { actionError, displayName, Kicker, RoleLine } from './personBits';
 import { t } from '../../lib/i18n';
 
@@ -19,6 +20,9 @@ type PersonMatchCardProps = {
   matchedMine: string | null;
   matchedTheirs: string | null;
   openers: string[];
+  /** Iz profila za event, ključevi kao u bazi (npr. 'Funding'). */
+  offers?: string[];
+  needs?: string[];
   saved: boolean;
   onInterest: () => Promise<void>;
   onSkip: () => Promise<void>;
@@ -95,6 +99,7 @@ export function PersonMatchCard(props: PersonMatchCardProps) {
       </View>
       {open ? (
         <>
+          <OffersNeeds offers={props.offers ?? []} needs={props.needs ?? []} />
           {props.matchedMine && props.matchedTheirs ? (
             <View style={styles.block}>
               <Kicker text={t('match.match')} />

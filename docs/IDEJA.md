@@ -64,3 +64,9 @@ Kad se mobilna aplikacija bude spajala sa produkcijom:
 2. **Isti tokovi kao na webu.** Interesovanje, sastanci i kontakti na webu već rade preko SECURITY DEFINER funkcija. Mobilna bi zvala te iste funkcije, umesto sopstvenih tabela.
 3. **Šta ostaje samo na telefonu:** push, podsetnici, kalendar, imenik, snimanje u pozadini i rad bez mreže. Zbog toga vredi imati aplikaciju pored weba.
 4. **Standovi:** na webu je dodata kartica pečata za standove izlagača. Na telefonu bi tu pomogao push („Stand ti je odgovorio“), jer web nema pouzdan način da javi odgovor.
+5. **Beleške sa weba u aplikaciji.** Kad su baze spojene, beleške sa predavanja koje je učesnik dobio na webu (snimljene sesije, lične beleške po temi i ulozi) treba da se vide i u aplikaciji, uz event na kom je bio. Tako aplikacija posle eventa drži na jednom mestu i ljude i ono što je čuo. Otvoreno je kako to prikazati, verovatno uz event u „Ja“ i na kontaktu („Oboje ste bili na ovom predavanju“).
+6. **Novi izgled ekrana „Ja“.** Sadašnji ekran je spisak naloga i podešavanja. Treba ga preurediti kad se zna kako izgledaju beleške sa weba (tačka 5).
+
+## 7. Izgled
+
+Aplikacija je u Skript izgledu (žuta, Plus Jakarta Sans, Fredoka), a ne u bojama eventa. Od eventa se prikazuju samo slika i ime, na naslovnoj kartici i u „Mojim eventima“; boja eventa iz baze se ne koristi. Razlog: telefon se koristi i posle eventa, za kontakte i follow-up sa više eventa, pa aplikacija pripada korisniku i Skriptu, a ne jednom organizatoru. Na webu je obrnuto: tamo je event u prvom planu, jer se koristi u sali.

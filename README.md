@@ -16,7 +16,7 @@ Ovo je diplomski rad. Aplikacija je napisana u React Native-u (Expo SDK 58), a s
 - **Zvonce:** zahtevi, nove veze i odgovori na sastanke na jednom mestu.
 - **Ocena predavanja:** od 1 do 5, uz komentar po želji. Ocenu vidi samo organizator.
 - **Glasovna beleška i follow-up:** snimak od 30 sekundi postaje beleška na kontaktu i nacrt mejla. Mejl se ne šalje sam.
-- **Kontakti:** u Ljudi → Kontakti, sa svih eventa: pretraga, izmena, podsetnik za follow-up, čuvanje u imenik telefona.
+- **Kontakti:** u Ljudi → Kontakti, sa svih eventa: pretraga, izmena, podsetnik za follow-up, čuvanje u imenik telefona, deljenje spiska (mejl, poruka, beleške).
 - **Dva jezika:** srpski i engleski, po jeziku telefona i prekidaču u profilu. Push obaveštenja stižu na jeziku primaoca.
 
 Neke stvari radi samo telefon:
