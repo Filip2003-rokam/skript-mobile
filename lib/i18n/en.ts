@@ -223,6 +223,8 @@ export const en: WithoutFew<Dictionary> = {
     interested: "Interested",
     match: "Match",
     matchWord: "match",
+    theyNeed: "Looking for",
+    theyOffer: "Can offer",
     trySaying: "Try saying",
     unavailable: "Suggestions are not available right now. Try again.",
     whyMeet: "Why you should meet",

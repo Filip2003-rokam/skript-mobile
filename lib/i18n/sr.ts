@@ -224,6 +224,8 @@ export const sr = {
     interested: "Zainteresovan",
     match: "Poklapanje",
     matchWord: "poklapanje",
+    theyNeed: "Traži",
+    theyOffer: "Nudi",
     trySaying: "Pokušaj da kažeš",
     unavailable: "Predlozi trenutno nisu dostupni. Pokušaj ponovo.",
     whyMeet: "Zašto da se upoznate",

@@ -69,6 +69,8 @@ export function Suggestions(props: SuggestionsProps) {
           matchedMine={item.matchedMine}
           matchedTheirs={item.matchedTheirs}
           openers={item.openers}
+          offers={item.offers}
+          needs={item.needs}
           saved={props.savedIds.has(item.suggestedUserId)}
           meetingLine={props.meetingLine?.(item.suggestedUserId)}
           onMeet={props.onMeet ? () => props.onMeet?.({ userId: item.suggestedUserId, name: item.name }) : undefined}
