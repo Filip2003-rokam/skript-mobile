@@ -166,7 +166,7 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 1. **Migracije.** `npx supabase db push --remote` pošalje fajlove iz `supabase/migrations` na povezani projekat. `npx supabase migration list --remote` treba da pokaže iste brojeve u kolonama Local i Remote.
 2. **Seed.** Kopiraj `scripts/.env.example` u `scripts/.env` i popuni ga. `npx tsx scripts/seed-test-users.ts` pravi dvanaest test naloga. `npx tsx scripts/seed-my-demo.ts` doda demo interesovanja, vezu, sačuvane ljude i kontakte nalogu iz `MY_EMAIL`.
-3. **Datum eventa.** Seed stavlja evente u oktobar 2026, a aplikacija računa „uživo“, „sledeće“, podsetnike i Moj dan prema pravom datumu. Pred probu ili odbranu `npx tsx scripts/move-event.ts` pomeri summit da počne sutra, a `npx tsx scripts/move-event.ts 2027-01-20` na zadati dan. Treći argument je slug drugog eventa.
+3. **Datum eventa.** Seed stavlja evente u oktobar 2026, a aplikacija računa „uživo“, „sledeće“, podsetnike i Moj dan prema pravom datumu. Pred probu ili odbranu `npx tsx scripts/move-event.ts 2027-01-20` pomeri summit da počne tog dana. Datum je obavezan, da se ne pogreši oko ponoći. Treći argument je slug drugog eventa.
 4. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees` i `voice-note`) i `WEBHOOK_SECRET` (čita `notify-connection`).
 5. **Funkcije.**
    ```bash
