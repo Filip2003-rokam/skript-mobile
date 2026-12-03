@@ -17,6 +17,7 @@ import { ReminderSetting } from './profile/ReminderSetting';
 import { EditProfile } from './profile/EditProfile';
 import { t } from '../lib/i18n';
 import { LanguageSetting } from './profile/LanguageSetting';
+import { roleLabel } from './people/personBits';
 
 // Podešavanja (zupčanik na Moj Skript): nalog, profil za trenutni event, podsetnik, jezik, odjava.
 // Eventi su u tabu Eventi, kontakti u tabu Ljudi.
@@ -69,7 +70,7 @@ export function Profile() {
       .then(async (event) => (event ? getMyEventProfile(event.id) : null))
       .then((profile) => {
         if (!active) return;
-        const line = [profile?.role, profile?.company].filter(Boolean).join(' · ');
+        const line = [roleLabel(profile?.role ?? null), profile?.company].filter(Boolean).join(' · ');
         setNetwork(line);
         setNetworkError(null);
       })
