@@ -17,6 +17,7 @@ Ovo je diplomski rad. Aplikacija je napisana u React Native-u (Expo SDK 58), a s
 - **Ocena predavanja:** od 1 do 5, uz komentar po želji. Ocenu vidi samo organizator.
 - **Glasovna beleška i follow-up:** snimak od 30 sekundi postaje beleška na kontaktu i nacrt mejla. Mejl se ne šalje sam.
 - **Moj Skript:** početna sa svih eventa: event koji upravo traje, follow-up na redu i brojke. Tabovi Ljudi (svi kontakti), Beleške (po eventu) i Eventi (jedan event, sa Agendom i Ljudima na eventu).
+- **Beleške sa predavanja:** na predavanju (ili mikrofonom dok traje) snimiš šta ti je bitno, a AI vrati kratak sažetak i do tri stavke. Čuvaju se u Beleškama, uz event.
 - **Kontakti:** u tabu Ljudi, sa svih eventa: pretraga, izmena, podsetnik za follow-up, čuvanje u imenik telefona, deljenje spiska (mejl, poruka, beleške).
 - **Dva jezika:** srpski i engleski, po jeziku telefona i prekidaču u profilu. Push obaveštenja stižu na jeziku primaoca.
 

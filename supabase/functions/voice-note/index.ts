@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { draftFromText, transcribeAudio, type Lang } from './gemini.ts';
+import { sessionNoteFromAudio } from './session.ts';
 
 const dailyLimit = 20;
 const maxAudioChars = 2_000_000;
@@ -80,6 +81,12 @@ Deno.serve(async (request) => {
       if (!mail) return json({ error: m.noDraft }, 422);
       return json({ note: body.text, topic: '', follow_up_date: null, email_subject: mail.subject, email_body: mail.body, full_name: body.name, job_title: '', company: body.company, email: '', phone: '' });
     }
+    // Beleška sa predavanja: sažetak i stavke, bez kontakta i mejla. Telefon je sam upiše u session_notes.
+    if (body.kind === 'session') {
+      const note = await sessionNoteFromAudio(body.audio, body.mime, body.title, lang);
+      if (!note) return json({ error: m.notUnderstood }, 422);
+      return json({ summary: note.summary, takeaways: note.takeaways, transcript: note.transcript });
+    }
     const draft = await transcribeAudio(body.audio, body.mime, today, lang);
     if (!draft) return json({ error: m.notUnderstood }, 422);
 
@@ -135,12 +142,13 @@ async function callerId(admin: SupabaseClient, request: Request): Promise<string
 type ErrorKey = 'noMessage' | 'emptyNote' | 'longNote' | 'format' | 'empty' | 'long';
 type Incoming = { lang: Lang } & (
   | { kind: 'audio'; audio: string; mime: string }
+  | { kind: 'session'; audio: string; mime: string; title: string }
   | { kind: 'text'; text: string; name: string; company: string; event: string; tone: string }
   | { error: ErrorKey }
 );
 
 async function readBody(request: Request): Promise<Incoming> {
-  let body: { audio_base64?: unknown; mime_type?: unknown; text?: unknown; name?: unknown; company?: unknown; event?: unknown; tone?: unknown; lang?: unknown };
+  let body: { audio_base64?: unknown; mime_type?: unknown; text?: unknown; name?: unknown; company?: unknown; event?: unknown; tone?: unknown; lang?: unknown; mode?: unknown; session_title?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -159,6 +167,7 @@ async function readBody(request: Request): Promise<Incoming> {
   if (!allowedMime.has(mime)) return { lang, error: 'format' };
   if (!audio) return { lang, error: 'empty' };
   if (audio.length > maxAudioChars) return { lang, error: 'long' };
+  if (body.mode === 'session') return { lang, kind: 'session', audio, mime, title: clipField(body.session_title) };
   return { lang, kind: 'audio', audio, mime };
 }
 

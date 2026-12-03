@@ -14,9 +14,10 @@ import { eventHref } from '../lib/eventRoutes';
 import { authErrorMessage } from '../lib/services/authService';
 import { listContacts, type ContactListItem } from '../lib/services/contactService';
 import { eventPhase, getMyEvents, type EventRow } from '../lib/services/eventService';
+import { listMySessionNotes } from '../lib/services/sessionNoteService';
 import { t } from '../lib/i18n';
 
-type Data = { events: EventRow[]; contacts: ContactListItem[] };
+type Data = { events: EventRow[]; contacts: ContactListItem[]; sessionNotes: number };
 
 // Moj Skript: sve sa svih eventa na jednom mestu. Šta je na redu, event koji upravo traje i brojke.
 export function MySkriptHome() {
@@ -28,10 +29,10 @@ export function MySkriptHome() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      Promise.all([getMyEvents(), listContacts()])
-        .then(([events, contacts]) => {
+      Promise.all([getMyEvents(), listContacts(), listMySessionNotes()])
+        .then(([events, contacts, sessionNotes]) => {
           if (!active) return;
-          setData({ events, contacts });
+          setData({ events, contacts, sessionNotes: sessionNotes.length });
           setError(null);
         })
         .catch((cause) => {
@@ -67,7 +68,7 @@ export function MySkriptHome() {
   const now = new Date();
   const live = data.events.filter((event) => eventPhase(event.starts_on, event.days, now).phase === 'during');
   const due = data.contacts.filter((contact) => followUpIsDue(contact.followUpDate, contact.followUpDone, now));
-  const notes = data.contacts.filter((contact) => contact.note?.trim()).length;
+  const notes = data.contacts.filter((contact) => contact.note?.trim()).length + data.sessionNotes;
   const empty = data.events.length === 0 && data.contacts.length === 0;
 
   return (

@@ -16,14 +16,17 @@ import { t } from '../../lib/i18n';
 
 const limitSeconds = 30;
 
-type VoiceNoteProps = {
-  onResult: (result: VoiceDraft) => void;
+type VoiceNoteProps<T> = {
+  onResult: (result: T) => void;
+  /** Šta se radi sa snimkom. Bez ovoga: glasovna beleška o osobi (transcribeVoiceNote). */
+  process?: (audioBase64: string, mimeType: string) => Promise<T>;
   label?: string;
   autoStart?: boolean;
 };
 
 // Samo snimač: snimi do 30 s, pošalje snimak funkciji voice-note i vrati rezultat roditelju.
-export function VoiceNote({ onResult, label, autoStart = false }: VoiceNoteProps) {
+// Isti snimač služi za belešku o osobi i za belešku sa predavanja (process).
+export function VoiceNote<T = VoiceDraft>({ onResult, process, label, autoStart = false }: VoiceNoteProps<T>) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const state = useAudioRecorderState(recorder, 250);
   const [phase, setPhase] = useState<'idle' | 'recording' | 'processing' | 'denied' | 'error'>('idle');
@@ -47,7 +50,7 @@ export function VoiceNote({ onResult, label, autoStart = false }: VoiceNoteProps
         const audio = await new File(uri).base64();
         if (!audio) throw new Error(t('voice.empty'));
         const mime = uri.endsWith('.webm') ? 'audio/webm' : uri.endsWith('.wav') ? 'audio/wav' : 'audio/mp4';
-        const result = await transcribeVoiceNote(audio, mime);
+        const result = process ? await process(audio, mime) : ((await transcribeVoiceNote(audio, mime)) as T);
         setPhase('idle');
         onResult(result);
       } catch (cause) {
