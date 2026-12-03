@@ -10,8 +10,11 @@ export const colors = {
   surfaceBorder: 'rgba(17, 17, 20, 0.08)',
   hairline: 'rgba(17, 17, 20, 0.07)',
   fillSubtle: 'rgba(17, 17, 20, 0.04)',
-  glass: 'rgba(255, 255, 255, 0.8)',
-  glassStrong: 'rgba(255, 255, 255, 0.92)',
+  // Demo ima providno staklo sa zamućenjem. Na telefonu nema zamućenja, pa se kroz providno vidi sadržaj
+  // ispod (sheet), a Android senka (elevation) se iscrta kroz karticu kao svetao pravougaonik. Zato su
+  // ovo pune boje: isti ton kao 80% i 92% bele preko appBg.
+  glass: '#FDFDFC',
+  glassStrong: '#FEFEFE',
   scrim: 'rgba(17, 17, 20, 0.28)',
   skriptYellow: '#FFE14D',
   skriptYellowSoft: '#FFF5BF',

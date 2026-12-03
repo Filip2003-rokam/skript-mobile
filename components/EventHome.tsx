@@ -10,6 +10,7 @@ import { StatusPills } from './home/StatusPills';
 import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
 import { HomeNext } from './home/HomeNext';
+import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
 import { InlineError, LoadingState } from './ui/State';
@@ -17,6 +18,7 @@ import { colors, fontSize, fonts, size, space, trackingWide } from '../constants
 import { authErrorMessage } from '../lib/services/authService';
 import { getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
 import { sessionIsLive, upcomingSessions } from '../lib/services/sessionService';
+import { eventAgendaHref, eventPeopleHref } from '../lib/eventRoutes';
 import { t } from '../lib/i18n';
 
 export function EventHome({ slug }: { slug: string }) {
@@ -103,12 +105,20 @@ export function EventHome({ slug }: { slug: string }) {
     <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }}>
       <View style={styles.hero}>
         <View style={styles.top}>
-          <View style={styles.side} />
+          <View style={styles.side}>
+            <Button
+              variant="icon"
+              accessibilityLabel={t('tabs.events')}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/events'))}
+            >
+              <Feather name="chevron-left" size={size.iconMd} color={colors.ink} />
+            </Button>
+          </View>
           <Text style={styles.eventName} numberOfLines={2}>
             {event.name}
           </Text>
           <View style={[styles.side, styles.sideEnd]}>
-            <InboxBell eventId={event.id} />
+            <InboxBell eventId={event.id} slug={slug} />
           </View>
         </View>
         <HomeMark />
@@ -116,11 +126,19 @@ export function EventHome({ slug }: { slug: string }) {
         <StatusPills live={live.length} linksToday={facts.linksToday} />
         {phase === 'during' ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
       </View>
+      <View style={styles.nav}>
+        <Button label={t('tabs.agenda')} variant="secondary" style={styles.navButton} onPress={() => router.push(eventAgendaHref(slug))}>
+          <Feather name="calendar" size={size.iconSm} color={colors.ink} />
+        </Button>
+        <Button label={t('home.peopleHere')} variant="secondary" style={styles.navButton} onPress={() => router.push(eventPeopleHref(slug))}>
+          <Feather name="users" size={size.iconSm} color={colors.ink} />
+        </Button>
+      </View>
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <Section title={t('home.try')}>
-        <TryCards cards={buildTryCards(live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
+        <TryCards cards={buildTryCards(slug, live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
       </Section>
-      {ended ? null : <HomeNext startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
+      {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
     </Screen>
   );
 }
@@ -141,6 +159,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  nav: { flexDirection: 'row', gap: space.tight * 2 },
+  navButton: { flex: 1 },
   side: {
     width: size.buttonSm,
   },

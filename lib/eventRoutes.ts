@@ -1,0 +1,17 @@
+import type { Href } from 'expo-router';
+
+// Adrese unutar taba Eventi. Event ima svoj ekran, a Agenda i Ljudi na eventu su ispod njega,
+// pa traka na dnu ostaje i kad si u eventu.
+export type EventPeopleView = 'suggestions' | 'requests' | 'connected';
+
+export function eventHref(slug: string): Href {
+  return { pathname: '/events/[slug]', params: { slug } };
+}
+
+export function eventAgendaHref(slug: string, view: 'agenda' | 'myDay' = 'agenda'): Href {
+  return { pathname: '/events/[slug]/agenda', params: view === 'myDay' ? { slug, view } : { slug } };
+}
+
+export function eventPeopleHref(slug: string, view: EventPeopleView = 'suggestions'): Href {
+  return { pathname: '/events/[slug]/people', params: { slug, view } };
+}

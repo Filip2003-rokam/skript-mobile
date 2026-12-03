@@ -85,7 +85,7 @@ export function ReminderCard({ name, date, done, onPick }: ReminderCardProps) {
       {!enabled && date && !done ? (
         <View style={styles.offRow}>
           <Text style={styles.offText}>{t('reminder.disabledHint')}</Text>
-          <Button label={t('reminder.openProfile')} size="sm" variant="ghost" onPress={() => router.push('/profile')} />
+          <Button label={t('reminder.openProfile')} size="sm" variant="ghost" onPress={() => router.push('/settings')} />
         </View>
       ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}

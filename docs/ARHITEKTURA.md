@@ -17,7 +17,7 @@ Ekrani (src/app/)
 
 **Ekrani** (`src/app/`) su rute. Expo Router pravi ekran od putanje fajla. Ekran drži stanje forme, pokazuje učitavanje, grešku i prazan prikaz, i zove servis ili veću komponentu.
 
-**Komponente** (`components/`) crtaju kartice, dugmad, liste i tabove. Veće celine (početna eventa, agenda, ljudi, profil) ovde sklapaju podatke. Zajednički izgled je u `components/ui/`. Boje, slova i razmaci su u `constants/theme.ts`.
+**Komponente** (`components/`) crtaju kartice, dugmad, liste i tabove. Veće celine (Moj Skript, ekran eventa, agenda, ljudi na eventu, podešavanja) ovde sklapaju podatke. Zajednički izgled je u `components/ui/`. Boje, slova i razmaci su u `constants/theme.ts`.
 
 **Servisi** (`lib/services/`) su jedino mesto odakle aplikacija priča sa serverom i sa delovima telefona (kalendar, imenik, notifikacije). Funkcija vrati običan objekat ili baci grešku sa porukom za korisnika. Ekran ne sastavlja SQL.
 
@@ -34,7 +34,9 @@ Ekrani (src/app/)
 
 ## 2. Navigacija i ekrani
 
-Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, Agenda, mikrofon, Ljudi, Ja**. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi.
+Aplikacija je **Moj Skript**: lični CRM sa svim što si radio na svim eventima. Web (connectlog.app) služi za salu na dan eventa, a aplikacija čuva ljude, beleške i follow-up posle eventa i preko više eventa. Isto mesto za nalog predviđa i web plan „Moj Skript“ (krug 3B).
+
+Donja traka ima četiri taba i mikrofon u sredini: **Moj Skript, Ljudi, mikrofon, Beleške, Eventi**. Prva tri taba su sa svih eventa. Jedan event se otvara u tabu Eventi, i unutra su Agenda i Ljudi na eventu; traka ostaje, jer je Eventi stek unutar taba. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi. Adrese do eventa pravi `lib/eventRoutes.ts`.
 
 | Ekran | Šta prikazuje | Servisi |
 | --- | --- | --- |
@@ -42,10 +44,15 @@ Donja traka ima četiri taba i dugme u sredini, kao u Skript demou: **Početna, 
 | `+native-intent.tsx` | Prevodi spoljni link (`skript://…`, `https://…/e/slug`) u rutu aplikacije. | `getSession` |
 | `(auth)/start` | Prvi ekran bez naloga: „Skeniraj QR eventa“ i „Već imaš nalog? Prijavi se“. | — |
 | `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
-| `(tabs)/index` | Bez eventa: „Moji eventi“ ili prazno stanje. Sa eventom: početna (`EventHome`) sa zvoncetom, statusom, prekidačem „Ovde sam“ dok event traje (upisuje `event_attendees.in_room`, koji pravila skora nagrađuju sa +1), jednim redom kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledećim predavanjima. | `getMyEvents`, `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
-| `(tabs)/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
-| `(tabs)/people` | Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani, Kontakti. Na povezanoj osobi predlog sastanka. Kontakti su sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Povlačenje nadole osvežava Početnu, Agendu i Ljude. Bez eventa ostaju samo kontakti. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting`, `listContacts`, `getContactsForShare` |
-| `(tabs)/profile` | Nalog, moji eventi i skeniranje drugog, profil za event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `listMyEventStats`, `signOut` |
+| `(tabs)/index` | Moj Skript: event koji upravo traje (kartica „Sada“), brojke Ljudi, Beleške i Eventi, i follow-up koji je na redu sa svih eventa. Zupčanik vodi na Podešavanja. | `getMyEvents`, `listContacts` |
+| `(tabs)/people` | Svi kontakti sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Stara adresa iz push obaveštenja (`/people?view=requests&slug=…`) preusmerava na Ljude na tom eventu. | `listContacts`, `getContactsForShare` |
+| `(tabs)/notes` | Beleške o ljudima, grupisane po eventu (`lib/notesByEvent.ts`). Dodir otvara kontakt. | `listContacts` |
+| `(tabs)/events/index` | Moji eventi sa brojem kontakata, veza i sačuvanih, i skeniranje drugog. | `listMyEventStats` |
+| `(tabs)/events/[slug]` | Ekran eventa (`EventHome`): strelica nazad, zvonce, status, prekidač „Ovde sam“ dok event traje (upisuje `event_attendees.in_room`, koji pravila skora nagrađuju sa +1), dugmad Agenda i Ljudi na eventu, jedan red kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledeća predavanja. Otvoren event postaje trenutni (`currentEvent`), da mikrofon i nov kontakt znaju za koji je event. | `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
+| `(tabs)/events/[slug]/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
+| `(tabs)/events/[slug]/people` | Ljudi na eventu: Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani. Na povezanoj osobi predlog sastanka. Povlačenje nadole osvežava ekran eventa, Agendu, Ljude na eventu i tabove. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting` |
+| `agenda` | Stara adresa iz push obaveštenja i podsetnika (`/agenda?view=myDay&slug=…`). Preusmerava na Agendu tog eventa, pa već objavljene funkcije ne treba menjati. | `currentEvent` |
+| `settings` | Podešavanja: nalog, profil za trenutni event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `signOut` |
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
 | `event/[slug]/welcome` | Kartica eventa (radi i pre prijave), dugme „Uđi“. | `getEventBySlug`, `getMyAttendance`, `getSession` |
@@ -132,7 +139,7 @@ Trigeri koji nose pravila:
 1. Na „Skeniraj“ kamera pročita QR. `readSkriptQr` prepozna `skript://event/{slug}` ili link `/e/{slug}`. Kod osobe dobije poruku da se on skenira u Razmeni kontakt. Običan QR dobije poruku da to nije Skript kod.
 2. Otvara se `/event/{slug}/welcome`. Kartica se vidi i pre prijave, jer `events` i `event_sessions` smeju da čitaju i neprijavljeni (migracija 008).
 3. Bez naloga „Uđi“ zapamti event i otvori nov nalog. Posle registracije `_layout.tsx` uzme zapamćen event i nastavi ulazak, bez ponovnog skeniranja.
-4. Na „Uđi“ se slug čuva na telefonu, da tabovi znaju koji je event otvoren. Ako profil za event ne postoji, idu četiri koraka, inače početna.
+4. Na „Uđi“ se slug čuva na telefonu, da mikrofon i nov kontakt znaju koji je event otvoren. Ako profil za event ne postoji, idu četiri koraka, a posle njih Ljudi na eventu; inače ekran eventa.
 
 ### Predlozi i slepo interesovanje
 
@@ -182,7 +189,7 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 | Komanda | Šta proverava |
 | --- | --- |
-| `npm test` | Jest, 50 testova: skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
+| `npm test` | Jest, 52 testa: beleške po eventu, skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
 | `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
 | `npx tsc --noEmit` | tipovi |
 | `npx expo lint` | ESLint sa pravilima za Expo i React hooks: 0 grešaka. Ostaju upozorenja da ekrani resetuju stanje u efektu kad se promeni event; to radi ispravno, a prepravka je za posle odbrane (obrazloženje u `eslint.config.js`). |

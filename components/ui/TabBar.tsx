@@ -5,11 +5,12 @@ import { colors, fontSize, fonts, pressScale, radius, shadow, size, space } from
 import { t } from '../../lib/i18n';
 
 // Kao u demou: sve kartice imaju isti miran izgled, a izabrana dobija tačku ispod.
+// Moj Skript i Ljudi su sa svih eventa; jedan event se otvara u Eventima.
 const tabs = {
   index: { get label() { return t('tabs.home'); }, icon: 'home' as const },
-  agenda: { get label() { return t('tabs.agenda'); }, icon: 'calendar' as const },
   people: { get label() { return t('tabs.people'); }, icon: 'users' as const },
-  profile: { get label() { return t('tabs.me'); }, icon: 'user' as const },
+  notes: { get label() { return t('tabs.notes'); }, icon: 'file-text' as const },
+  events: { get label() { return t('tabs.events'); }, icon: 'calendar' as const },
 };
 
 type TabKey = keyof typeof tabs;

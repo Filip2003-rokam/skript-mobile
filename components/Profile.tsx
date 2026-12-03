@@ -2,30 +2,28 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { colors, fontSize, fonts, size, space } from '../constants/theme';
+import { colors, fontSize, fonts, size, space, trackingTight } from '../constants/theme';
 import { useCurrentEvent } from '../lib/currentEvent';
 import { authErrorMessage, signOut } from '../lib/services/authService';
 import { getEventBySlug } from '../lib/services/eventService';
 import { getMyEventProfile } from '../lib/services/attendeeService';
-import { getMyProfile, listMyEventStats, updateMyProfile, type EventStat, type MyProfile } from '../lib/services/profileService';
+import { getMyProfile, updateMyProfile, type MyProfile } from '../lib/services/profileService';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
-import { EventHero } from './ui/EventHero';
 import { Screen } from './ui/Screen';
 import { SkriptMark } from './ui/SkriptMark';
 import { ErrorState, InlineError, LoadingState } from './ui/State';
 import { ReminderSetting } from './profile/ReminderSetting';
 import { EditProfile } from './profile/EditProfile';
-import { EventCards } from './profile/EventCards';
 import { t } from '../lib/i18n';
 import { LanguageSetting } from './profile/LanguageSetting';
-import { SwapBadge } from './profile/SwapBadge';
+import { roleLabel } from './people/personBits';
 
-// Ja: nalog, eventi, profil za event, podešavanja. Kontakti su u Ljudi → Kontakti.
+// Podešavanja (zupčanik na Moj Skript): nalog, profil za trenutni event, podsetnik, jezik, odjava.
+// Eventi su u tabu Eventi, kontakti u tabu Ljudi.
 export function Profile() {
-  const { slug, setSlug } = useCurrentEvent();
+  const { slug } = useCurrentEvent();
   const [account, setAccount] = useState<MyProfile | null>(null);
-  const [events, setEvents] = useState<EventStat[]>([]);
   const [network, setNetwork] = useState<string | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -41,11 +39,10 @@ export function Profile() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      Promise.all([getMyProfile(), listMyEventStats()])
-        .then(([profile, stats]) => {
+      getMyProfile()
+        .then((profile) => {
           if (!active) return;
           setAccount(profile);
-          setEvents(stats);
           setError(null);
         })
         .catch((cause) => {
@@ -73,7 +70,7 @@ export function Profile() {
       .then(async (event) => (event ? getMyEventProfile(event.id) : null))
       .then((profile) => {
         if (!active) return;
-        const line = [profile?.role, profile?.company].filter(Boolean).join(' · ');
+        const line = [roleLabel(profile?.role ?? null), profile?.company].filter(Boolean).join(' · ');
         setNetwork(line);
         setNetworkError(null);
       })
@@ -113,7 +110,7 @@ export function Profile() {
 
   if (!ready && !account) {
     return (
-      <Screen tabBar>
+      <Screen>
         <LoadingState />
       </Screen>
     );
@@ -121,18 +118,22 @@ export function Profile() {
 
   if (error && !account) {
     return (
-      <Screen tabBar>
+      <Screen>
         <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
   }
 
   const name = account?.fullName?.trim() || t('profile.noName');
-  const eventName = events.find((event) => event.slug === slug)?.name;
 
   return (
-    <Screen tabBar scroll>
-      {eventName ? <EventHero eventName={eventName} /> : null}
+    <Screen scroll>
+      <View style={styles.top}>
+        <Button variant="icon" accessibilityLabel={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+          <Feather name="chevron-left" size={size.iconMd} color={colors.ink} />
+        </Button>
+        <Text accessibilityRole="header" style={styles.title}>{t('mySkript.settings')}</Text>
+      </View>
       {message ? <Text style={styles.notice}>{message}</Text> : null}
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <View style={styles.header}>
@@ -146,12 +147,6 @@ export function Profile() {
         <Button label={t('profile.edit')} variant="secondary" onPress={() => setEditing(true)}>
           <Feather name="edit-2" size={size.iconSm} color={colors.ink} />
         </Button>
-      </View>
-      {slug ? <SwapBadge /> : null}
-      <View style={styles.block}>
-        <Text style={styles.section}>{t('home.myEvents')}</Text>
-        <EventCards events={events} current={slug} onOpen={(next) => void setSlug(next)} />
-        {events.length > 0 ? <Button label={t('home.scanAnother')} variant="ghost" onPress={() => router.push('/scan')} /> : null}
       </View>
       <View style={styles.block}>
         <Text style={styles.section}>{t('profile.networking')}</Text>
@@ -184,6 +179,8 @@ export function Profile() {
 }
 
 const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.tight * 2, paddingTop: space.gap },
+  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.card },
   identity: { flex: 1, minWidth: 0 },

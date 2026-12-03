@@ -13,6 +13,7 @@ import { Ask, ChoiceChips, Mine, StepLabel, choiceLabels } from '../../../../com
 import { authErrorMessage } from '../../../../lib/services/authService';
 import { getMyEventProfile, saveMyEventProfile } from '../../../../lib/services/attendeeService';
 import { getEventBySlug } from '../../../../lib/services/eventService';
+import { eventPeopleHref } from '../../../../lib/eventRoutes';
 import { t } from '../../../../lib/i18n';
 
 function toggle(list: string[], key: string) {
@@ -85,7 +86,7 @@ export default function EventProfileScreen() {
         offers,
         needs,
       });
-      router.replace({ pathname: '/people', params: { view: 'suggestions' } });
+      router.replace(eventPeopleHref(slug));
     } catch (cause) {
       setError(authErrorMessage(cause));
       setSaving(false);

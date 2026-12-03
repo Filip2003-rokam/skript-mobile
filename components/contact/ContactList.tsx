@@ -38,7 +38,8 @@ async function loadContacts(search: string): Promise<{ list: ContactListItem[]; 
 }
 
 // Svi kontakti, sa svih eventa. Pretraga, filter za follow-up i plus za nov kontakt.
-export function ContactList({ version, initialDue = false }: { version: number; initialDue?: boolean }) {
+// onSettled javlja kad se učitavanje završi (uspeh ili greška), za krug povuci-nadole.
+export function ContactList({ version, initialDue = false, onSettled }: { version: number; initialDue?: boolean; onSettled?: () => void }) {
   const [search, setSearch] = useState('');
   const [due, setDue] = useState(initialDue);
   const [rows, setRows] = useState<ContactListItem[]>([]);
@@ -63,13 +64,17 @@ export function ContactList({ version, initialDue = false }: { version: number; 
           if (active) setError(authErrorMessage(cause));
         })
         .finally(() => {
-          if (active) setLoaded(true);
+          if (!active) return;
+          setLoaded(true);
+          onSettled?.();
         });
     }, search.trim() ? 250 : 0);
     return () => {
       active = false;
       clearTimeout(timer);
     };
+  // onSettled nije zavisnost: novo učitavanje pokreću samo pretraga, version i ponovni pokušaj.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, version, attempt]);
 
   const shown = due ? rows.filter((row) => followUpIsDue(row.followUpDate, row.followUpDone)) : rows;
