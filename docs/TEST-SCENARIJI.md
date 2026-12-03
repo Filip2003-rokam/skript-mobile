@@ -4,7 +4,7 @@ Radi se na telefonu, sa dva naloga kad scenario traži drugu osobu. Oba naloga s
 
 Scenariji 19 do 25 i 27 traže fizički telefon sa development build-om, jer Expo Go i emulator nemaju sve: push token, kalendar, imenik i snimanje sa zaključanim ekranom. Pravila u bazi (ko šta vidi) ne testiraju se ručno nego komandom `npm run test:db`, scenario 28.
 
-Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts` (summit počinje sutra) ili `npx tsx scripts/move-event.ts GGGG-MM-DD`. Bez toga aplikacija smatra da je event prošao, pa nema „uživo“, sledećih predavanja ni podsetnika (scenariji 21, 23 i 27).
+Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM-DD`, sa datumom testa. Bez toga aplikacija smatra da je event prošao, pa nema „uživo“, sledećih predavanja ni podsetnika (scenariji 21, 23 i 27).
 
 ## 1. Registracija
 

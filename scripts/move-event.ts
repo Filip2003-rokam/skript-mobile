@@ -1,7 +1,7 @@
 // Pomera event na zadati dan, da agenda, „uživo“, podsetnici i Moj dan rade na dan probe ili odbrane.
-// npx tsx scripts/move-event.ts                 summit počinje sutra
 // npx tsx scripts/move-event.ts 2027-01-20      summit počinje tog dana
 // npx tsx scripts/move-event.ts 2027-01-20 the5 drugi event
+// Datum je obavezan: „sutra“ pokrenuto posle ponoći ispadne dan kasnije nego što misliš.
 // Čita scripts/.env. Service role ključ ostaje ovde i ne ide u aplikaciju.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,13 +32,6 @@ function loadEnv(path: string): Record<string, string> {
   return env;
 }
 
-// Sutrašnji dan po beogradskom vremenu, u obliku GGGG-MM-DD.
-function tomorrow(): string {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const [year, month, day] = today.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-}
-
 function validDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -46,7 +39,8 @@ function validDate(value: string): boolean {
 }
 
 async function main() {
-  const date = process.argv[2] ?? tomorrow();
+  const date = process.argv[2];
+  if (!date) throw new Error('Napiši datum početka eventa, npr. npx tsx scripts/move-event.ts 2027-01-20');
   const slug = process.argv[3] ?? 'startup-revolution-ai-summit';
   if (!validDate(date)) throw new Error(`Datum treba da bude u obliku GGGG-MM-DD, a stiglo je „${date}“.`);
 
