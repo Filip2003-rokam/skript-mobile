@@ -11,7 +11,7 @@ type CardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-// Staklo je providna bela. Blur iz demoa se ne prenosi.
+// „Staklo“ je skoro bela puna boja; providnost i blur iz demoa se na telefonu ne prenose (vidi theme.ts).
 export function Card({ children, variant = 'glass', onPress, style }: CardProps) {
   const look = [styles.card, styles[variant], style];
   if (!onPress) return <View style={look}>{children}</View>;

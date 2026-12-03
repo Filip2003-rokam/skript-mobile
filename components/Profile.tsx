@@ -19,6 +19,7 @@ import { EditProfile } from './profile/EditProfile';
 import { EventCards } from './profile/EventCards';
 import { t } from '../lib/i18n';
 import { LanguageSetting } from './profile/LanguageSetting';
+import { roleLabel } from './people/personBits';
 import { SwapBadge } from './profile/SwapBadge';
 
 // Ja: nalog, eventi, profil za event, podešavanja. Kontakti su u Ljudi → Kontakti.
@@ -73,7 +74,7 @@ export function Profile() {
       .then(async (event) => (event ? getMyEventProfile(event.id) : null))
       .then((profile) => {
         if (!active) return;
-        const line = [profile?.role, profile?.company].filter(Boolean).join(' · ');
+        const line = [roleLabel(profile?.role ?? null), profile?.company].filter(Boolean).join(' · ');
         setNetwork(line);
         setNetworkError(null);
       })
