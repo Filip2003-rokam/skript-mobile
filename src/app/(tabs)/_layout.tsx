@@ -28,9 +28,9 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
-      <Tabs.Screen name="agenda" options={{ title: t('tabs.agenda') }} />
       <Tabs.Screen name="people" options={{ title: t('tabs.people') }} />
-      <Tabs.Screen name="profile" options={{ title: t('tabs.me') }} />
+      <Tabs.Screen name="notes" options={{ title: t('tabs.notes') }} />
+      <Tabs.Screen name="events" options={{ title: t('tabs.events') }} />
     </Tabs>
   );
 }

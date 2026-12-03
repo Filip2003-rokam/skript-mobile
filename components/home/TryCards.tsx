@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { Feather } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { colors, fontSize, fonts, pressScale, radius, size, space } from '../../constants/theme';
+import { eventAgendaHref, eventPeopleHref } from '../../lib/eventRoutes';
 import { t } from '../../lib/i18n';
 
 export type TryCard = {
@@ -14,7 +15,7 @@ export type TryCard = {
   onPress: () => void;
 };
 
-export function buildTryCards(liveTitle: string | null, nextTitle: string | null, suggestions: number, followUps: number, ended = false): TryCard[] {
+export function buildTryCards(slug: string, liveTitle: string | null, nextTitle: string | null, suggestions: number, followUps: number, ended = false): TryCard[] {
   return [
     {
       key: 'now',
@@ -23,7 +24,7 @@ export function buildTryCards(liveTitle: string | null, nextTitle: string | null
       live: Boolean(liveTitle) && !ended,
       title: ended ? t('home.endedTitle') : t('home.nowTitle'),
       detail: ended ? t('home.endedDetail') : (liveTitle ?? t('home.noLive')),
-      onPress: () => router.push('/agenda'),
+      onPress: () => router.push(eventAgendaHref(slug)),
     },
     {
       key: 'next',
@@ -31,7 +32,7 @@ export function buildTryCards(liveTitle: string | null, nextTitle: string | null
       icon: 'calendar',
       title: t('home.nextTitle'),
       detail: ended ? t('home.seeAgenda') : (nextTitle ?? t('home.noNext')),
-      onPress: () => router.push('/agenda'),
+      onPress: () => router.push(eventAgendaHref(slug)),
     },
     {
       key: 'people',
@@ -39,7 +40,7 @@ export function buildTryCards(liveTitle: string | null, nextTitle: string | null
       icon: 'users',
       title: t('home.meetTitle'),
       detail: suggestions === 0 ? t('home.noSuggestions') : t('home.suggestionCount', { count: suggestions }),
-      onPress: () => router.push({ pathname: '/people', params: { view: 'suggestions' } }),
+      onPress: () => router.push(eventPeopleHref(slug)),
     },
     {
       key: 'swap',
@@ -55,7 +56,8 @@ export function buildTryCards(liveTitle: string | null, nextTitle: string | null
       icon: 'book',
       title: t('home.followUpsTitle'),
       detail: followUps === 0 ? t('home.noneDue') : t('home.dueCount', { count: followUps }),
-      onPress: () => router.push({ pathname: '/people', params: { view: 'contacts', due: followUps > 0 ? '1' : '' } }),
+      // Kontakti su sa svih eventa, pa su u tabu Ljudi.
+      onPress: () => router.push({ pathname: '/people', params: { due: followUps > 0 ? '1' : '' } }),
     },
   ];
 }

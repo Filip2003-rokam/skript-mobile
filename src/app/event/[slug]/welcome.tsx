@@ -16,6 +16,7 @@ import {
   getMyAttendance,
   type EventRow,
 } from '../../../../lib/services/eventService';
+import { eventHref } from '../../../../lib/eventRoutes';
 import { t } from '../../../../lib/i18n';
 
 export default function EventWelcomeScreen() {
@@ -72,7 +73,7 @@ export default function EventWelcomeScreen() {
       }
       await setSlug(event.slug);
       const attendance = await getMyAttendance(event.id);
-      if (attendance) router.replace('/');
+      if (attendance) router.replace(eventHref(event.slug));
       else router.replace({ pathname: '/event/[slug]/profile', params: { slug: event.slug } });
     } catch (cause) {
       setError(authErrorMessage(cause));

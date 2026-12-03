@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { colors, fontSize, fonts, size } from '../constants/theme';
 import { Button } from './ui/Button';
 import { EmptyState } from './ui/EmptyState';
@@ -13,27 +13,22 @@ import { Roster } from './people/Roster';
 import { Suggestions } from './people/Suggestions';
 import { usePeople } from './people/usePeople';
 import { t } from '../lib/i18n';
-import { useCallback, useState } from 'react';
-import { ContactList } from './contact/ContactList';
+import { useState } from 'react';
 import { MeetingBlock } from './meetings/MeetingBlock';
 import { ProposeMeetingSheet } from './meetings/ProposeMeetingSheet';
 import { useMeetings } from './meetings/useMeetings';
 
-// Sačuvani ljudi su ispod predloga, a kontakti (sa svih eventa) su četvrti deo.
-export type PeopleView = 'suggestions' | 'requests' | 'connected' | 'contacts';
+// Ljudi na jednom eventu. Sačuvani su ispod predloga; kontakti sa svih eventa su u tabu Ljudi.
+export type PeopleView = 'suggestions' | 'requests' | 'connected';
 
 type PeopleProps = {
   slug: string;
   view: PeopleView;
   onView: (view: PeopleView) => void;
-  due?: boolean;
-  notice?: string | null;
 };
 
-export function People({ slug, view, onView, due = false, notice = null }: PeopleProps) {
+export function People({ slug, view, onView }: PeopleProps) {
   const data = usePeople(slug);
-  const [contactsVersion, setContactsVersion] = useState(0);
-  useFocusEffect(useCallback(() => setContactsVersion((value) => value + 1), []));
   const meetings = useMeetings(data.event ?? null);
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
 
@@ -66,7 +61,6 @@ export function People({ slug, view, onView, due = false, notice = null }: Peopl
     { id: 'suggestions', label: t('people.suggestions') },
     { id: 'requests', label: t('people.requests'), count: pending > 0 ? pending : undefined },
     { id: 'connected', label: t('people.connected') },
-    { id: 'contacts', label: t('people.contacts') },
   ];
 
   const eventDays = data.event.days;
@@ -87,18 +81,15 @@ export function People({ slug, view, onView, due = false, notice = null }: Peopl
       tabBar
       scroll
       refreshing={data.pulling}
-      onRefresh={() => {
-        data.pull();
-        setContactsVersion((value) => value + 1);
-      }}
+      onRefresh={data.pull}
     >
       {data.error ? <InlineError text={data.error} onRetry={data.retry} /> : null}
-      <EventHero eventName={data.event.name} />
+      <EventHero eventName={data.event.name} slug={slug} />
       <Segmented
         value={view}
         options={tabs}
         onChange={(id) => {
-          if (id === 'suggestions' || id === 'requests' || id === 'connected' || id === 'contacts') onView(id);
+          if (id === 'suggestions' || id === 'requests' || id === 'connected') onView(id);
         }}
       />
       {view === 'suggestions' ? (
@@ -131,8 +122,6 @@ export function People({ slug, view, onView, due = false, notice = null }: Peopl
           footer={(person) => meetingLine(person.userId) ?? meetButton(person)}
         />
       ) : null}
-      {view === 'contacts' && notice ? <Text style={styles.notice}>{notice}</Text> : null}
-      {view === 'contacts' ? <ContactList key={due ? 'due' : 'all'} version={contactsVersion} initialDue={due} /> : null}
       {view === 'requests' ? (
         <Requests
           incoming={data.incoming}
@@ -177,11 +166,6 @@ const styles = StyleSheet.create({
   section: {
     fontFamily: fonts.bold,
     fontSize: fontSize.fs15,
-    color: colors.ink,
-  },
-  notice: {
-    fontFamily: fonts.semibold,
-    fontSize: fontSize.fs13,
     color: colors.ink,
   },
   linked: {

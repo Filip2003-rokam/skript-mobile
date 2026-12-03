@@ -141,7 +141,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
       >
         {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
         {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-        <EventHero eventName={event.name} />
+        <EventHero eventName={event.name} slug={slug} />
         <Segmented
           value={view}
           options={[

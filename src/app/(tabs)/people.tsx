@@ -1,25 +1,17 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { People, type PeopleView } from '../../../components/People';
+import { StyleSheet, Text } from 'react-native';
+import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ContactList } from '../../../components/contact/ContactList';
-import { EmptyState } from '../../../components/ui/EmptyState';
 import { Screen } from '../../../components/ui/Screen';
-import { ErrorState, LoadingState } from '../../../components/ui/State';
-import { colors, fontSize, fonts, size, space } from '../../../constants/theme';
-import { useLinkedSlug } from '../../../lib/useLinkedSlug';
+import { colors, fontSize, fonts, space, trackingTight } from '../../../constants/theme';
+import { useCurrentEvent } from '../../../lib/currentEvent';
+import { eventPeopleHref, type EventPeopleView } from '../../../lib/eventRoutes';
 import { t } from '../../../lib/i18n';
 
-const views: PeopleView[] = ['suggestions', 'requests', 'connected', 'contacts'];
+const eventViews: EventPeopleView[] = ['suggestions', 'requests', 'connected'];
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function selectedView(value: string | string[] | undefined): PeopleView {
-  const raw = first(value);
-  return views.includes(raw as PeopleView) ? (raw as PeopleView) : 'suggestions';
 }
 
 // Poruka posle čuvanja ili brisanja kontakta. Getteri, da tekst prati izabrani jezik.
@@ -28,63 +20,40 @@ const notices: Record<string, string> = {
   get deleted() { return t('common.deleted'); },
 };
 
+// Ljudi: svi kontakti sa svih eventa. Predlozi i zahtevi jednog eventa su u Eventi → event → Ljudi na eventu.
 export default function PeopleScreen() {
   const params = useLocalSearchParams<{ view?: string; slug?: string; due?: string; notice?: string }>();
-  const view = selectedView(params.view);
-  const { slug, ready, error, reload } = useLinkedSlug('/people', params.slug, view);
-  const due = first(params.due) === '1';
-  const notice = notices[first(params.notice) ?? ''] ?? null;
+  const { slug: current } = useCurrentEvent();
   const [version, setVersion] = useState(0);
+  const [pulling, setPulling] = useState(false);
   useFocusEffect(useCallback(() => setVersion((value) => value + 1), []));
 
-  if (!ready && !slug) {
-    return (
-      <Screen tabBar>
-        <LoadingState />
-      </Screen>
-    );
-  }
+  // Stara adresa iz push obaveštenja (/people?view=requests&slug=...) vodi na ljude tog eventa.
+  const view = first(params.view) as EventPeopleView | undefined;
+  const linkedSlug = first(params.slug) || current;
+  if (view && eventViews.includes(view) && linkedSlug) return <Redirect href={eventPeopleHref(linkedSlug, view)} />;
 
-  if (error && !slug) {
-    return (
-      <Screen tabBar>
-        <ErrorState text={error} onRetry={reload} />
-      </Screen>
-    );
-  }
-
-  // Bez eventa nema predloga ni zahteva, ali kontakti sa ranijih eventa ostaju dostupni.
-  if (!slug) {
-    return (
-      <Screen tabBar scroll>
-        <View style={styles.top}>
-          <EmptyState
-            icon={<Feather name="users" size={size.iconMd} color={colors.ink} />}
-            text={t('empty.noEventPeople')}
-            action={t('common.scan')}
-            onAction={() => router.push('/scan')}
-          />
-        </View>
-        <Text style={styles.section}>{t('people.contacts')}</Text>
-        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-        <ContactList version={version} initialDue={due} />
-      </Screen>
-    );
-  }
+  const due = first(params.due) === '1';
+  const notice = notices[first(params.notice) ?? ''] ?? null;
 
   return (
-    <People
-      slug={slug}
-      view={view}
-      due={due}
-      notice={notice}
-      onView={(next) => router.setParams({ view: next, due: '', notice: '' })}
-    />
+    <Screen
+      tabBar
+      scroll
+      refreshing={pulling}
+      onRefresh={() => {
+        setPulling(true);
+        setVersion((value) => value + 1);
+      }}
+    >
+      <Text accessibilityRole="header" style={styles.title}>{t('tabs.people')}</Text>
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      <ContactList key={due ? 'due' : 'all'} version={version} initialDue={due} onSettled={() => setPulling(false)} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { paddingVertical: space.edge },
-  section: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
+  title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
 });

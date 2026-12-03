@@ -7,6 +7,7 @@ import { InlineError, LoadingState } from '../ui/State';
 import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
 import { authErrorMessage } from '../../lib/services/authService';
 import { inboxTarget, inboxText, listInbox, markInboxRead, type InboxItem } from '../../lib/services/inboxService';
+import { eventAgendaHref, eventPeopleHref } from '../../lib/eventRoutes';
 import { appLocale, t } from '../../lib/i18n';
 
 // Zvonce na početnoj: zahtevi, nove veze i sastanci za ovaj event. Otvaranje ih označi kao pročitana.
@@ -19,7 +20,7 @@ function when(iso: string): string {
     : date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' });
 }
 
-export function InboxBell({ eventId }: { eventId: string }) {
+export function InboxBell({ eventId, slug }: { eventId: string; slug: string }) {
   const [items, setItems] = useState<InboxItem[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,8 +61,8 @@ export function InboxBell({ eventId }: { eventId: string }) {
   const go = (item: InboxItem) => {
     setOpen(false);
     const target = inboxTarget(item.kind);
-    if (target === 'myDay') router.push({ pathname: '/agenda', params: { view: 'myDay' } });
-    else router.push({ pathname: '/people', params: { view: target } });
+    if (target === 'myDay') router.push(eventAgendaHref(slug, 'myDay'));
+    else router.push(eventPeopleHref(slug, target));
   };
 
   return (

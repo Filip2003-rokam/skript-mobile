@@ -34,7 +34,7 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Na serveru privremeno skloni ili pokvari `GEMINI_API_KEY`. 2. Na telefonu otvori Ljudi, tab Predlozi. 3. Pritisni „Napravi predloge“. 4. Vrati ključ na server. | Lista se ipak pojavi. Razlog je lokalni tekst, na primer „Praviš softver ↔ Treba im razvojni tim“, a ne „Predlozi trenutno nisu dostupni“. | |
+| 1. Na serveru privremeno skloni ili pokvari `GEMINI_API_KEY`. 2. Na telefonu otvori Eventi → event → Ljudi na eventu, Predlozi. 3. Pritisni „Napravi predloge“. 4. Vrati ključ na server. | Lista se ipak pojavi. Razlog je lokalni tekst, na primer „Praviš softver ↔ Treba im razvojni tim“, a ne „Predlozi trenutno nisu dostupni“. | |
 
 ## 6. Interesovanje
 
@@ -46,7 +46,7 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Drugi nalog na predlogu prvog pritisne „Zainteresovan“. 2. Oba otvore Ljudi → Povezani i Ljudi → Kontakti. | Oba vide osobu pod Povezani. U kontaktima su mejl ili telefon. Nema kartice zahteva sa porukom. | |
+| 1. Drugi nalog na predlogu prvog pritisne „Zainteresovan“. 2. Oba otvore Ljude na eventu → Povezani, pa tab Ljudi. | Oba vide osobu pod Povezani. U kontaktima su mejl ili telefon. Nema kartice zahteva sa porukom. | |
 
 ## 8. Preskok, povlačenje i šesto interesovanje
 
@@ -64,7 +64,13 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Otvori Ljudi → Kontakti. 2. Pored pretrage pritisni plus. 3. Unesi ime i pritisni „Sačuvaj“. | Vraća se Ljudi → Kontakti sa porukom „Sačuvano“. Kontakt je u listi, u grupi trenutnog eventa ili „Bez eventa“. | |
+| 1. Otvori tab Ljudi. 2. Pored pretrage pritisni plus. 3. Unesi ime i pritisni „Sačuvaj“. | Vraća se tab Ljudi sa porukom „Sačuvano“. Kontakt je u listi, u grupi trenutnog eventa ili „Bez eventa“. | |
+
+## 9a. Moj Skript i Beleške
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Sa nalogom koji ima kontakte i belešku otvori aplikaciju. 2. Pogledaj Moj Skript. 3. Pritisni brojku Beleške. 4. Dok event traje (pomeren na danas), vrati se na Moj Skript. | Moj Skript pokazuje brojke Ljudi, Beleške i Eventi i follow-up koji je na redu. Beleške pokazuju samo kontakte sa beleškom, grupisane po eventu. Dok event traje, na vrhu je kartica „Sada“ koja otvara taj event. | |
 
 ## 10a. Mikrofon na traci
 
@@ -77,14 +83,14 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Otvori Ljudi → Kontakti. 2. Pritisni ikonicu za deljenje pored plusa. 3. Izaberi Mejl ili Beleške. | Otvara se sistemski meni. Tekst počinje sa „Kontakti iz Skripta (N)“, a ispod su ime, uloga i firma, mejl i telefon, beleška i follow-up za svaki kontakt. Sa uključenim „Follow-up na redu“ dele se samo ti kontakti. | |
-| 1. Drugim nalogom pritisni „Zainteresovan“ na tvojoj kartici. 2. Na svom telefonu, na Ljudima, povuci ekran nadole. | Pojavi se krug, pa nestane kad podaci stignu. Nova veza je u Povezani bez izlaska iz taba. Isto radi na Početnoj i Agendi. | |
+| 1. Otvori tab Ljudi. 2. Pritisni ikonicu za deljenje pored plusa. 3. Izaberi Mejl ili Beleške. | Otvara se sistemski meni. Tekst počinje sa „Kontakti iz Skripta (N)“, a ispod su ime, uloga i firma, mejl i telefon, beleška i follow-up za svaki kontakt. Sa uključenim „Follow-up na redu“ dele se samo ti kontakti. | |
+| 1. Drugim nalogom pritisni „Zainteresovan“ na tvojoj kartici. 2. Na svom telefonu, na Ljudima na eventu, povuci ekran nadole. | Pojavi se krug, pa nestane kad podaci stignu. Nova veza je u Povezani bez izlaska iz taba. Isto radi na Moj Skript, ekranu eventa, Agendi, Ljudima, Beleškama i Eventima. | |
 
 ## 10c. Ovde sam
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Pomeri event na danas (`npx tsx scripts/move-event.ts GGGG-MM-DD` sa današnjim datumom). 2. Otvori početnu. 3. Pritisni „Ovde sam“. 4. Drugim nalogom na Ljudima pritisni dugme za nove predloge. | Prekidač se vidi samo dok event traje. Posle dodira postaje žut, a ispod piše da te drugi lakše nađu. Drugi nalog u novim predlozima vidi tvoj skor veći za 1 nego ranije, ali ne više od 10. Posle ponovnog otvaranja aplikacije prekidač je i dalje uključen. | |
+| 1. Pomeri event na danas (`npx tsx scripts/move-event.ts GGGG-MM-DD` sa današnjim datumom). 2. Otvori Eventi → event. 3. Pritisni „Ovde sam“. 4. Drugim nalogom na Ljudima pritisni dugme za nove predloge. | Prekidač se vidi samo dok event traje. Posle dodira postaje žut, a ispod piše da te drugi lakše nađu. Drugi nalog u novim predlozima vidi tvoj skor veći za 1 nego ranije, ali ne više od 10. Posle ponovnog otvaranja aplikacije prekidač je i dalje uključen. | |
 
 ## 11. Izmena kontakta
 
@@ -96,7 +102,7 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Na otvorenom kontaktu pritisni „Obriši“. 2. U dijalogu pritisni „Obriši“. | Vraća se Ljudi → Kontakti sa porukom „Obrisano“. Kontakta nema u listi. | |
+| 1. Na otvorenom kontaktu pritisni „Obriši“. 2. U dijalogu pritisni „Obriši“. | Vraća se tab Ljudi sa porukom „Obrisano“. Kontakta nema u listi. | |
 
 ## 13. Follow-up označen kao poslat
 
@@ -114,7 +120,7 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Otvori agendu, Moj dan i Ljudi → Kontakti dok ima mreže. 2. Isključi internet (avionski režim). 3. Zatvori aplikaciju i otvori je ponovo. 4. Otvori agendu i kontakte. 5. Pokušaj da sačuvaš kontakt ili da napišeš follow-up. | Agenda, sastanci i kontakti se vide, uz traku „Nema mreže. Prikazujem sačuvano u HH:MM.“ Radnja koja traži mrežu napiše „Nema interneta. Proveri vezu i pokušaj ponovo.“ i ne briše listu. | |
+| 1. Otvori Agendu, Moj dan i tab Ljudi dok ima mreže. 2. Isključi internet (avionski režim). 3. Zatvori aplikaciju i otvori je ponovo. 4. Otvori agendu i kontakte. 5. Pokušaj da sačuvaš kontakt ili da napišeš follow-up. | Agenda, sastanci i kontakti se vide, uz traku „Nema mreže. Prikazujem sačuvano u HH:MM.“ Radnja koja traži mrežu napiše „Nema interneta. Proveri vezu i pokušaj ponovo.“ i ne briše listu. | |
 
 ## 16. Event pre prijave
 
@@ -132,19 +138,19 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Na telefonu podešenom na engleski otvori aplikaciju prvi put. 2. Otvori Ja, pa Jezik, i izaberi „Srpski“. 3. Zatvori i ponovo otvori aplikaciju. 4. Drugi nalog pošalje prvom zahtev ili predlog sastanka. | Prvo je sve na engleskom. Posle izbora tabovi su Početna, Agenda, Ljudi, Ja. Izbor ostaje i posle ponovnog pokretanja. Push za zahtev stiže na srpskom, jer je jezik sačuvan na nalogu. | |
+| 1. Na telefonu podešenom na engleski otvori aplikaciju prvi put. 2. Na Moj Skript pritisni zupčanik, pa Jezik, i izaberi „Srpski“. 3. Zatvori i ponovo otvori aplikaciju. 4. Drugi nalog pošalje prvom zahtev ili predlog sastanka. | Prvo je sve na engleskom. Posle izbora tabovi su Početna, Agenda, Ljudi, Ja. Izbor ostaje i posle ponovnog pokretanja. Push za zahtev stiže na srpskom, jer je jezik sačuvan na nalogu. | |
 
 ## 19. Navigacija
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Uđi na event. 2. Prođi kroz Početna, Agenda, Ljudi, Ja. 3. Pritisni okruglo dugme sa mikrofonom u sredini trake. 4. Na početnoj pritisni karticu za follow-up. | Svaki tab otvara svoj ekran, a aktivni je označen. Mikrofon otvara nov kontakt sa glasovnom beleškom. Početna nema dva puta isto dugme. Kartica za follow-up otvara Ljudi → Kontakti, sa uključenim filterom kad ima follow-up-a na redu. | |
+| 1. Uđi na event. 2. Prođi kroz Moj Skript, Ljudi, Beleške, Eventi. 3. U Eventima otvori event, pa Agendu i Ljude na eventu, pa strelicom nazad. 4. Pritisni okruglo dugme sa mikrofonom u sredini trake. 5. Na ekranu eventa pritisni karticu za follow-up. 6. Otvori push obaveštenje o zahtevu. | Svaki tab otvara svoj ekran, a aktivni je označen. Traka ostaje i unutar eventa. Strelica vraća na ekran eventa, pa na listu evenata. Mikrofon odmah snima. Kartica za follow-up otvara tab Ljudi, sa uključenim filterom kad ima follow-up-a na redu. Obaveštenje otvara Ljude na tom eventu, Zahtevi. | |
 
 ## 20. Sastanak
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. Na tabu Ljudi, Povezani, otvori osobu i pritisni „Predloži sastanak“. 2. Ostavi mesto prazno i pošalji. 3. Upiši vreme „11:30“ i mesto „Hol“ i pritisni „Pošalji predlog“. 4. Drugi nalog otvori zvonce na početnoj i predlog. 5. Pritisne „Prihvati“. 6. Prvi nalog pokuša da pošalje još jedan predlog istoj osobi dok prvi čeka. | Bez mesta piše „Upiši mesto.“ Posle slanja piše „Predlog je poslat.“, a kod prvog naloga stoji „Čeka potvrdu“. Drugi vidi „{ime} predlaže sastanak“. Posle prihvatanja oba vide „Sastanak zakazan“. Drugi otvoren predlog istoj osobi odbije poruka „Sa ovom osobom već imate otvoren predlog.“ | |
+| 1. Na Ljudima na eventu, Povezani, otvori osobu i pritisni „Predloži sastanak“. 2. Ostavi mesto prazno i pošalji. 3. Upiši vreme „11:30“ i mesto „Hol“ i pritisni „Pošalji predlog“. 4. Drugi nalog otvori zvonce na početnoj i predlog. 5. Pritisne „Prihvati“. 6. Prvi nalog pokuša da pošalje još jedan predlog istoj osobi dok prvi čeka. | Bez mesta piše „Upiši mesto.“ Posle slanja piše „Predlog je poslat.“, a kod prvog naloga stoji „Čeka potvrdu“. Drugi vidi „{ime} predlaže sastanak“. Posle prihvatanja oba vide „Sastanak zakazan“. Drugi otvoren predlog istoj osobi odbije poruka „Sa ovom osobom već imate otvoren predlog.“ | |
 
 ## 21. Moj dan
 
@@ -162,7 +168,7 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 
 | Koraci | Očekivano | Stvarni rezultat |
 | --- | --- | --- |
-| 1. U Ja, Podsetnici, proveri da je prekidač uključen. 2. Sačuvaj predavanje koje počinje za 15 do 20 minuta (na probnom eventu podesi vreme u bazi). 3. Isključi internet i zaključaj telefon. 4. Sačekaj. 5. Isključi prekidač Podsetnici i ponovi sa drugim predavanjem. | 10 minuta pre početka stigne „Za 10 min počinje“ sa naslovom i salom, i bez interneta. Dodir otvara Moj dan. Kad je prekidač isključen, podsetnik ne stiže. | |
+| 1. U Podešavanjima (zupčanik na Moj Skript), Podsetnici, proveri da je prekidač uključen. 2. Sačuvaj predavanje koje počinje za 15 do 20 minuta (na probnom eventu podesi vreme u bazi). 3. Isključi internet i zaključaj telefon. 4. Sačekaj. 5. Isključi prekidač Podsetnici i ponovi sa drugim predavanjem. | 10 minuta pre početka stigne „Za 10 min počinje“ sa naslovom i salom, i bez interneta. Dodir otvara Moj dan. Kad je prekidač isključen, podsetnik ne stiže. | |
 
 ## 24. Imenik telefona
 

@@ -125,7 +125,7 @@ export default function NewContactScreen() {
     setError(null);
     try {
       await createContact({ ...data, eventId });
-      router.replace({ pathname: '/people', params: { view: 'contacts', notice: 'saved' } });
+      router.replace({ pathname: '/people', params: { notice: 'saved' } });
     } catch (cause) {
       setError(authErrorMessage(cause));
       setSaving(false);
