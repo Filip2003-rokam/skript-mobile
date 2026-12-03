@@ -25,7 +25,7 @@ Ekrani (src/app/)
 
 - **Auth** pravi nalog, prijavu i sesiju. Sesija stoji na telefonu u AsyncStorage.
 - **Postgres** čuva evente, profile, interesovanja, veze, sastanke, kontakte, predloge i obaveštenja. RLS je uključen na svim tabelama. Tuđi privatni mejl i telefon korisnik vidi tek kad baza, posle obostranog pristanka, upiše kontakt u njegov red.
-- **Edge funkcije** rade ono što telefon ne sme: `match-attendees` računa predloge i zove Gemini, `voice-note` pretvara snimak u belešku i nacrt mejla, a `notify-connection` šalje push. Sve tri na serveru koriste service role ključ, koji nije u aplikaciji.
+- **Edge funkcije** rade ono što telefon ne sme: `match-attendees` računa predloge i zove Gemini, `voice-note` pretvara snimak u belešku o osobi i nacrt mejla, ili u belešku sa predavanja (sažetak i do tri stavke), a `notify-connection` šalje push. Sve tri na serveru koriste service role ključ, koji nije u aplikaciji.
 
 **Spoljni servisi:**
 
@@ -36,7 +36,7 @@ Ekrani (src/app/)
 
 Aplikacija je **Moj Skript**: lični CRM sa svim što si radio na svim eventima. Web (connectlog.app) služi za salu na dan eventa, a aplikacija čuva ljude, beleške i follow-up posle eventa i preko više eventa. Isto mesto za nalog predviđa i web plan „Moj Skript“ (krug 3B).
 
-Donja traka ima četiri taba i mikrofon u sredini: **Moj Skript, Ljudi, mikrofon, Beleške, Eventi**. Prva tri taba su sa svih eventa. Jedan event se otvara u tabu Eventi, i unutra su Agenda i Ljudi na eventu; traka ostaje, jer je Eventi stek unutar taba. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi. Adrese do eventa pravi `lib/eventRoutes.ts`.
+Donja traka ima četiri taba i mikrofon u sredini: **Moj Skript, Ljudi, mikrofon, Beleške, Eventi**. Prva tri taba su sa svih eventa. Jedan event se otvara u tabu Eventi, i unutra su Agenda i Ljudi na eventu; traka ostaje, jer je Eventi stek unutar taba. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ako u trenutnom eventu upravo traje predavanje, prvo pita „Šta snimaš?“: osobu ili to predavanje (`useLiveSessions` učita agendu unapred, pa pitanje stiže bez čekanja). Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi. Adrese do eventa pravi `lib/eventRoutes.ts`.
 
 | Ekran | Šta prikazuje | Servisi |
 | --- | --- | --- |
@@ -46,12 +46,13 @@ Donja traka ima četiri taba i mikrofon u sredini: **Moj Skript, Ljudi, mikrofon
 | `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
 | `(tabs)/index` | Moj Skript: event koji upravo traje (kartica „Sada“), brojke Ljudi, Beleške i Eventi, i follow-up koji je na redu sa svih eventa. Zupčanik vodi na Podešavanja. | `getMyEvents`, `listContacts` |
 | `(tabs)/people` | Svi kontakti sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Stara adresa iz push obaveštenja (`/people?view=requests&slug=…`) preusmerava na Ljude na tom eventu. | `listContacts`, `getContactsForShare` |
-| `(tabs)/notes` | Beleške o ljudima, grupisane po eventu (`lib/notesByEvent.ts`). Dodir otvara kontakt. | `listContacts` |
+| `(tabs)/notes` | Beleške po eventu (`lib/notesByEvent.ts`): prvo moje beleške sa predavanja (sažetak i stavke, brisanje uz potvrdu), pa beleške o ljudima. Dodir na osobu otvara kontakt. | `listMySessionNotes`, `deleteSessionNote`, `listContacts` |
 | `(tabs)/events/index` | Moji eventi sa brojem kontakata, veza i sačuvanih, i skeniranje drugog. | `listMyEventStats` |
 | `(tabs)/events/[slug]` | Ekran eventa (`EventHome`): strelica nazad, zvonce, status, prekidač „Ovde sam“ dok event traje (upisuje `event_attendees.in_room`, koji pravila skora nagrađuju sa +1), dugmad Agenda i Ljudi na eventu, jedan red kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledeća predavanja. Otvoren event postaje trenutni (`currentEvent`), da mikrofon i nov kontakt znaju za koji je event. | `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
 | `(tabs)/events/[slug]/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
 | `(tabs)/events/[slug]/people` | Ljudi na eventu: Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani. Na povezanoj osobi predlog sastanka. Povlačenje nadole osvežava ekran eventa, Agendu, Ljude na eventu i tabove. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting` |
 | `agenda` | Stara adresa iz push obaveštenja i podsetnika (`/agenda?view=myDay&slug=…`). Preusmerava na Agendu tog eventa, pa već objavljene funkcije ne treba menjati. | `currentEvent` |
+| `session/[id]/note` | Moja beleška sa predavanja: snimanje kreće odmah, AI vrati sažetak i do tri stavke, „Sačuvaj belešku“ upisuje i vodi na Beleške, „Snimi ponovo“ kreće iznova. Otvara se sa kartice predavanja (kad počne) i sa mikrofona dok predavanje traje. | `getSessionRow`, `transcribeSessionNote`, `saveSessionNote` |
 | `settings` | Podešavanja: nalog, profil za trenutni event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `signOut` |
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
@@ -82,7 +83,8 @@ Filteri u putanji su skraćeni. Pravi poziv doda `?select=...` i uslove, na prim
 | `inboxService` | `listInbox`, `markInboxRead`, `inboxText`, `inboxTarget` | `notifications`; telefon sme da menja samo `read_at` |
 | `savedService` | `list`, `save`, `unsave` | `saved_people` |
 | `contactService` | `listContacts`, `getContact`, `createContact`, `updateContact`, `deleteContact` | `contacts` (samo `owner_id = auth.uid()`) |
-| `voiceNoteService` | `transcribeVoiceNote`, `draftFollowUp` | `POST /functions/v1/voice-note` |
+| `voiceNoteService` | `transcribeVoiceNote`, `transcribeSessionNote` (`mode: 'session'`), `draftFollowUp` | `POST /functions/v1/voice-note` |
+| `sessionNoteService` | `listMySessionNotes`, `saveSessionNote`, `deleteSessionNote` | `session_notes` (samo svoje; upis i brisanje, bez izmene) |
 | `notificationService` | `registerForPush`, `unregisterPush`, `listenForNotificationOpens` | `push_tokens`; dodir na obaveštenje otvara `data.url` |
 | `reminderService` | `syncFollowUp`, `cancelFollowUp`, `remindersEnabled`, `setRemindersEnabled` | samo telefon: lokalna notifikacija za follow-up u 9:00 |
 | `agendaReminderService` | `syncAgendaReminders`, `clearAgendaReminders` | samo telefon: podsetnik 10 minuta pred sačuvano predavanje i dogovoren sastanak i poziv na ocenu kad sačuvano predavanje završi, najviše 20 po vrsti |
@@ -92,7 +94,7 @@ Keš bez mreže (`lib/offlineCache.ts`) obmotava čitanja agende, sastanaka i ko
 
 ## 4. Baza
 
-Šema je u `supabase/migrations/` (001 do 010), redom kojim je nastajala.
+Šema je u `supabase/migrations/` (001 do 011), redom kojim je nastajala.
 
 | Tabela | Ko vidi | Ko menja |
 | --- | --- | --- |
@@ -106,6 +108,7 @@ Keš bez mreže (`lib/offlineCache.ts`) obmotava čitanja agende, sastanaka i ko
 | `meetings` | predlagač i pozvani | predlog i odgovor po pravilima trigera `guard_meeting` |
 | `saved_sessions`, `saved_people`, `contacts`, `push_tokens` | samo svoji | samo svoji |
 | `session_ratings` | samo svoja ocena; organizator čita na serveru | upis i izmena svoje ocene, ne i brisanje; triger `guard_session_rating` pušta samo učesnika i tek kad predavanje počne |
+| `session_notes` | samo svoje beleške sa predavanja | upis i brisanje svoje beleške, ne i izmena; triger `guard_session_note` pušta samo učesnika eventa, tek kad predavanje počne, i sam upisuje `event_id` iz predavanja |
 | `notifications` | samo svoja | samo `read_at`; upisuju ih trigeri |
 | `match_suggestions` | samo svoji predlozi | niko sa telefona; upisuje `match-attendees` |
 | `match_runs`, `voice_note_runs` | niko sa telefona | niko sa telefona; brojači za dnevne limite |
@@ -167,6 +170,13 @@ Trigeri koji nose pravila:
 3. Aplikacija pokaže šta je razumela. Ako izgovoreno ime liči na kontakt koji već imaš (sve izgovorene reči postoje u imenu, bez obzira na kvačice), nudi „Dodaj belešku“ na taj kontakt, pa beleška ide ispod stare. Inače „Sačuvaj kontakt“ pravi nov i otvara ga.
 4. „Napiši follow-up“ napravi nacrt mejla iz beleške, kraći ili formalniji po želji. „Otvori u mejlu“ otvara poštu korisnika. Skript ništa ne šalje sam.
 
+### Beleška sa predavanja
+
+1. Na kartici predavanja koje je počelo „Moja beleška“, ili mikrofon na traci dok predavanje traje. Snimanje kreće odmah, do 30 sekundi, i radi sa zaključanim ekranom.
+2. `voice-note` sa `mode: 'session'` i naslovom predavanja vrati sažetak i do tri stavke (`session.ts`). Model piše samo ono što je učesnik izgovorio: aplikacija nema transkript sale, pa ne sme da izmišlja šta je govornik rekao. Isti dnevni limit od 20 obrada.
+3. „Sačuvaj belešku“ upisuje red u `session_notes` sa telefona (RLS, samo svoj red). Snimak se ne čuva, samo tekst.
+4. Beleška se vidi u tabu Beleške, uz event, iznad beleški o ljudima. Web pravi beleške iz snimka sale za sve; kad se baze spoje, i te beleške ulaze ovde (IDEJA, „Šta dalje“).
+
 ## 7. Podizanje projekta od nule
 
 Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
@@ -189,8 +199,9 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 
 | Komanda | Šta proverava |
 | --- | --- |
-| `npm test` | Jest, 52 testa: beleške po eventu, skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
-| `npm run test:db` | 37 testova nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost i ocene |
+| `npm test` | Jest, 53 testa: beleške po eventu, skor kandidata, poređenje izgovorenog imena sa kontaktima, tekst za deljenje kontakata, provera mejla i lozinke, prevodi (isti ključevi u oba jezika), podsetnici i poziv na ocenu, keš bez mreže, čitanje QR koda, datumi, predstojeća predavanja |
+| `npm run test:db` | 42 testa nad pravim Postgres-om (PGlite) sa svim migracijama: sastanci, privatnost, ocene i beleške sa predavanja |
+| `npx deno test supabase/functions/voice-note/session_test.ts` | Deno test za čitanje odgovora modela kod beleške sa predavanja (najviše tri stavke, prazna beleška je greška). `npx deno check` za tipove funkcije. |
 | `npx tsc --noEmit` | tipovi |
 | `npx expo lint` | ESLint sa pravilima za Expo i React hooks: 0 grešaka. Ostaju upozorenja da ekrani resetuju stanje u efektu kad se promeni event; to radi ispravno, a prepravka je za posle odbrane (obrazloženje u `eslint.config.js`). |
 

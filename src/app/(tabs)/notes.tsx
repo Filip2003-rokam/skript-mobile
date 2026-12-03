@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { Card } from '../../../components/ui/Card';
@@ -10,11 +10,14 @@ import { colors, fontSize, fonts, size, space, trackingTight, trackingWide } fro
 import { notesByEvent } from '../../../lib/notesByEvent';
 import { authErrorMessage } from '../../../lib/services/authService';
 import { listContacts, type ContactListItem } from '../../../lib/services/contactService';
+import { deleteSessionNote, listMySessionNotes, type SessionNote } from '../../../lib/services/sessionNoteService';
+import { SessionNoteCard } from '../../../components/notes/SessionNoteCard';
 import { t } from '../../../lib/i18n';
 
-// Beleške: šta si zapisao o ljudima, po eventu. Dodir otvara kontakt, gde se beleška menja.
+// Beleške: šta si zapisao o predavanjima i o ljudima, po eventu. Dodir na osobu otvara kontakt, gde se beleška menja.
 export default function NotesScreen() {
-  const [rows, setRows] = useState<ContactListItem[] | null>(null);
+  const [rows, setRows] = useState<{ contacts: ContactListItem[]; sessions: SessionNote[] } | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [pulling, setPulling] = useState(false);
@@ -22,10 +25,10 @@ export default function NotesScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      listContacts()
-        .then((list) => {
+      Promise.all([listContacts(), listMySessionNotes()])
+        .then(([contacts, sessions]) => {
           if (!active) return;
-          setRows(list);
+          setRows({ contacts, sessions });
           setError(null);
         })
         .catch((cause) => {
@@ -58,7 +61,20 @@ export default function NotesScreen() {
     );
   }
 
-  const groups = notesByEvent(rows);
+  const groups = notesByEvent(rows.contacts, rows.sessions);
+
+  async function remove(id: string) {
+    setDeleting(id);
+    setError(null);
+    try {
+      await deleteSessionNote(id);
+      setRows((current) => (current ? { ...current, sessions: current.sessions.filter((note) => note.id !== id) } : current));
+    } catch {
+      setError(t('sessionNote.deleteFailed'));
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   return (
     <Screen
@@ -84,7 +100,24 @@ export default function NotesScreen() {
       {groups.map((group) => (
         <View key={group.key} style={styles.group}>
           <Text style={styles.event}>{group.eventName ?? t('notes.noEvent')}</Text>
-          {group.items.map((contact) => (
+          {group.sessions.length > 0 && group.people.length > 0 ? <Text style={styles.part}>{t('notes.sessions')}</Text> : null}
+          {group.sessions.map((note) => (
+            <SessionNoteCard
+              key={note.id}
+              sessionTitle={note.sessionTitle}
+              summary={note.summary}
+              takeaways={note.takeaways}
+              deleting={deleting === note.id}
+              onDelete={() =>
+                Alert.alert(t('sessionNote.deleteTitle'), t('sessionNote.deleteBody'), [
+                  { text: t('common.notNow'), style: 'cancel' },
+                  { text: t('common.delete'), style: 'destructive', onPress: () => void remove(note.id) },
+                ])
+              }
+            />
+          ))}
+          {group.sessions.length > 0 && group.people.length > 0 ? <Text style={styles.part}>{t('notes.people')}</Text> : null}
+          {group.people.map((contact) => (
             <Card key={contact.id} variant="surface" style={styles.card} onPress={() => router.push({ pathname: '/contact/[id]', params: { id: contact.id } })}>
               <Text numberOfLines={1} style={styles.name}>{contact.fullName}</Text>
               {contact.company ? <Text numberOfLines={1} style={styles.company}>{contact.company}</Text> : null}
@@ -102,6 +135,7 @@ const styles = StyleSheet.create({
   lead: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   group: { gap: space.tight * 2 },
   event: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
+  part: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.text2 },
   card: { gap: space.tight },
   name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   company: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },

@@ -60,6 +60,19 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
               <Feather name="star" size={size.iconSm} color={colors.ink} />
             </Button>
           ) : null}
+          {mark !== 'upcoming' ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t('sessionNote.open')}
+              onPress={() => {
+                onClose();
+                router.push({ pathname: '/session/[id]/note', params: { id: session.id } });
+              }}
+            >
+              <Feather name="mic" size={size.iconSm} color={colors.ink} />
+            </Button>
+          ) : null}
         </View>
       ) : null}
     </Sheet>

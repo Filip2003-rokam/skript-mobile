@@ -87,6 +87,23 @@ export async function transcribeVoiceNote(audioBase64: string, mimeType: string)
   };
 }
 
+export type SessionNoteDraft = { summary: string; takeaways: string[]; transcript: string };
+
+// Beleška sa predavanja: isti snimač i ista funkcija, samo režim „session“ i naslov predavanja.
+export async function transcribeSessionNote(audioBase64: string, mimeType: string, title: string): Promise<SessionNoteDraft> {
+  const session = await getSession();
+  if (!session) throw new Error(t('errors.signedOutRetry'));
+  const { data, error } = await supabase.functions.invoke('voice-note', {
+    body: { audio_base64: audioBase64, mime_type: mimeType, lang: appLanguage(), mode: 'session', session_title: title },
+  });
+  if (error) throw new Error(await functionMessage(error));
+  const row = data as Record<string, unknown> | null;
+  const summary = text(row?.summary);
+  if (!summary) throw new Error(t('voice.notUnderstood'));
+  const takeaways = Array.isArray(row?.takeaways) ? row.takeaways.map(text).filter(Boolean).slice(0, 3) : [];
+  return { summary, takeaways, transcript: text(row?.transcript) };
+}
+
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }

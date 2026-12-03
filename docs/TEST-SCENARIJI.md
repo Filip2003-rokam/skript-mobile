@@ -72,6 +72,14 @@ Pre testiranja pomeri event na dan testa: `npx tsx scripts/move-event.ts GGGG-MM
 | --- | --- | --- |
 | 1. Sa nalogom koji ima kontakte i belešku otvori aplikaciju. 2. Pogledaj Moj Skript. 3. Pritisni brojku Beleške. 4. Dok event traje (pomeren na danas), vrati se na Moj Skript. | Moj Skript pokazuje brojke Ljudi, Beleške i Eventi i follow-up koji je na redu. Beleške pokazuju samo kontakte sa beleškom, grupisane po eventu. Dok event traje, na vrhu je kartica „Sada“ koja otvara taj event. | |
 
+## 9b. Beleška sa predavanja
+
+| Koraci | Očekivano | Stvarni rezultat |
+| --- | --- | --- |
+| 1. Pomeri event na danas (`npx tsx scripts/move-event.ts GGGG-MM-DD`). 2. U Agendi otvori predavanje koje je počelo i pritisni „Moja beleška“. 3. Reci „Najbitnije mi je da validaciju radim pre koda. Hoću da pozovem pet kupaca ove nedelje.“ 4. Zaustavi, pa „Sačuvaj belešku“. | Snimanje počne odmah. Posle obrade vidi se sažetak i stavke „Za zapamtiti“, bez izmišljenih detalja o govorniku. Posle čuvanja otvaraju se Beleške: beleška je uz event, pod naslovom predavanja. Brojka Beleške na Moj Skript je veća za 1. | |
+| 1. Dok predavanje traje, pritisni mikrofon na traci. 2. Izaberi „Predavanje: …“. 3. Ponovo mikrofon, pa „Osobu sa kojom sam pričao“. | Prvi put pita „Šta snimaš?“ i otvara belešku tog predavanja. Drugi put otvara nov kontakt. Kad ništa ne traje, mikrofon odmah snima osobu, bez pitanja. | |
+| 1. U Beleškama na belešci sa predavanja pritisni „Obriši“, pa u dijalogu „Obriši“. 2. Na predavanju koje još nije počelo otvori karticu. | Beleška nestaje. Na predavanju koje nije počelo nema dugmeta „Moja beleška“. | |
+
 ## 10a. Mikrofon na traci
 
 | Koraci | Očekivano | Stvarni rezultat |

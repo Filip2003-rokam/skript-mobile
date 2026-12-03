@@ -17,7 +17,7 @@ export type VoiceDraft = {
 export type Lang = 'sr' | 'en';
 
 // Jezik kojim model piše belešku i mejl.
-function writeIn(lang: Lang): string {
+export function writeIn(lang: Lang): string {
   return lang === 'en' ? 'Piši na engleskom.' : 'Piši na srpskom, latinica, na ti.';
 }
 
@@ -170,7 +170,7 @@ function parseDraft(raw: string): VoiceDraft | null {
   };
 }
 
-function clip(value: unknown, max: number): string {
+export function clip(value: unknown, max: number): string {
   if (typeof value !== 'string') return '';
   const text = value.trim();
   if (text.length <= max) return text;
@@ -185,7 +185,7 @@ function isoDate(value: unknown): string | null {
   return value;
 }
 
-async function geminiError(response: Response, key: string): Promise<string> {
+export async function geminiError(response: Response, key: string): Promise<string> {
   const raw = await response.text();
   let message = raw.slice(0, 500);
   try {
