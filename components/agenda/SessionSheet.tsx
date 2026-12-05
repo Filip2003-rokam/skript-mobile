@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { InlineError } from '../ui/State';
+import { Segmented } from '../ui/Segmented';
 import { Sheet } from '../ui/Sheet';
+import { SessionNoteTab } from './SessionNoteTab';
+import { SessionRateTab } from './SessionRateTab';
+import type { SessionNote } from '../../lib/services/sessionNoteService';
 import { colors, fontSize, fonts, radius, size, space, trackingTight } from '../../constants/theme';
 import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
 import type { CalendarDraft } from '../../lib/reminders';
@@ -20,9 +25,15 @@ type SessionSheetProps = {
   saveError?: string | null;
   onToggleSave?: () => void;
   calendar?: CalendarDraft | null;
+  slug?: string;
+  note?: SessionNote | null;
 };
 
-export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null }: SessionSheetProps) {
+export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null, slug, note = null }: SessionSheetProps) {
+  // Izbor kartice važi za otvoreno predavanje; novo predavanje uvek kreće od beleške.
+  const [choice, setChoice] = useState<{ id: string | null; tab: 'note' | 'rate' }>({ id: null, tab: 'note' });
+  const tab = choice.id === session?.id ? choice.tab : 'note';
+  const setTab = (next: 'note' | 'rate') => setChoice({ id: session?.id ?? null, tab: next });
   const time = session ? sessionClock(session.start_time) : '';
   const end = session ? sessionEndClock(session.start_time, session.duration_min) : '';
   const span = time && end ? `${time}–${end}` : time;
@@ -39,38 +50,64 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
               <Text style={styles.speakerName}>{name}</Text>
             </View>
           ))}
-          <Status mark={mark} />
-          {onToggleSave ? (
-            <Button size="sm" variant={saved ? 'secondary' : 'primary'} label={saved ? t('session.saved') : t('session.save')} onPress={onToggleSave}>
-              <Feather name={saved ? 'check' : 'bookmark'} size={size.iconSm} color={saved ? colors.ink : colors.onInk} />
-            </Button>
-          ) : null}
+          <View style={styles.badges}>
+            <Status mark={mark} />
+            {note ? (
+              <View style={styles.ready}>
+                <Feather name="file-text" size={size.iconSm} color={colors.ink} />
+                <Text style={styles.readyText}>{t('session.noteReady')}</Text>
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.row}>
+            {onToggleSave ? (
+              <Button size="sm" variant={saved ? 'secondary' : 'primary'} label={saved ? t('session.saved') : t('session.save')} onPress={onToggleSave}>
+                <Feather name={saved ? 'check' : 'bookmark'} size={size.iconSm} color={saved ? colors.ink : colors.onInk} />
+              </Button>
+            ) : null}
+            {mark !== 'ended' ? <CalendarButton item={calendar} /> : null}
+          </View>
           {saveError ? <InlineError text={saveError} /> : null}
-          {mark !== 'ended' ? <CalendarButton item={calendar} /> : null}
-          {mark !== 'upcoming' ? (
+          {mark === 'upcoming' ? (
+            <Text style={styles.upcoming}>{t('sessionNote.notStarted')}</Text>
+          ) : (
+            <>
+              <Segmented
+                value={tab}
+                options={[
+                  { id: 'note', label: t('session.tabNote') },
+                  { id: 'rate', label: t('session.tabRate') },
+                ]}
+                onChange={(id) => setTab(id === 'rate' ? 'rate' : 'note')}
+              />
+              {tab === 'note' ? (
+                <SessionNoteTab
+                  note={note}
+                  onRecord={() => {
+                    onClose();
+                    router.push({ pathname: '/session/[id]/note', params: { id: session.id } });
+                  }}
+                  onOpenNotes={() => {
+                    onClose();
+                    router.push('/notes');
+                  }}
+                />
+              ) : (
+                <SessionRateTab key={session.id} sessionId={session.id} />
+              )}
+            </>
+          )}
+          {slug ? (
             <Button
               size="sm"
-              variant="secondary"
-              label={t('session.rate')}
+              variant="ghost"
+              label={t('session.ask')}
               onPress={() => {
                 onClose();
-                router.push(`/session/${session.id}/rate` as Href);
+                router.push({ pathname: '/ask', params: { slug, q: t('session.askPrompt', { title: session.title }) } });
               }}
             >
-              <Feather name="star" size={size.iconSm} color={colors.ink} />
-            </Button>
-          ) : null}
-          {mark !== 'upcoming' ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              label={t('sessionNote.open')}
-              onPress={() => {
-                onClose();
-                router.push({ pathname: '/session/[id]/note', params: { id: session.id } });
-              }}
-            >
-              <Feather name="mic" size={size.iconSm} color={colors.ink} />
+              <Feather name="message-circle" size={size.iconSm} color={colors.ink} />
             </Button>
           ) : null}
         </View>
@@ -93,6 +130,18 @@ function Status({ mark }: { mark: SessionMark }) {
 
 const styles = StyleSheet.create({
   body: { gap: space.gap },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.tight * 2 },
+  ready: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.tight,
+    height: size.chipSm,
+    paddingHorizontal: space.gap,
+    borderRadius: radius.pill,
+    backgroundColor: colors.skriptYellow,
+  },
+  readyText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },
   meta: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2, fontVariant: ['tabular-nums'] },
   title: {
     fontFamily: fonts.bold,

@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { EmptyState } from '../ui/EmptyState';
-import { SessionCard } from '../ui/SessionCard';
+import { SessionCard, type SessionCardExtras } from '../ui/SessionCard';
 import { colors, fontSize, fonts, size, space } from '../../constants/theme';
 import { t } from '../../lib/i18n';
 import type { EventRow } from '../../lib/services/eventService';
@@ -17,13 +17,14 @@ type MyDayProps = {
   day: number;
   now: Date;
   onOpen: (session: SessionRow) => void;
+  extras?: (session: SessionRow) => SessionCardExtras;
   onMeetingChanged: () => void;
 };
 
 type Item = { time: string; kind: 'session'; session: SessionRow } | { time: string; kind: 'meeting'; meeting: Meeting };
 
 /** Moj dan, kao u demou: sačuvana predavanja i sastanci izabranog dana, po vremenu. */
-export function MyDay({ event, sessions, savedIds, meetings, day, now, onOpen, onMeetingChanged }: MyDayProps) {
+export function MyDay({ event, sessions, savedIds, meetings, day, now, onOpen, onMeetingChanged, extras }: MyDayProps) {
   const items: Item[] = [
     ...sessions
       .filter((session) => session.day === day && savedIds.has(session.id))
@@ -46,6 +47,7 @@ export function MyDay({ event, sessions, savedIds, meetings, day, now, onOpen, o
             session={item.session}
             mark={sessionMark(event.starts_on, event.days, item.session, now)}
             onPress={() => onOpen(item.session)}
+            {...extras?.(item.session)}
           />
         ) : (
           <View key={`m-${item.meeting.id}`} style={styles.meeting}>

@@ -18,6 +18,8 @@ import { t } from '../lib/i18n';
 import { MyDay } from './agenda/MyDay';
 import { Segmented } from './ui/Segmented';
 import { sessionCalendarDraft } from '../lib/reminders';
+import { cardExtras } from './agenda/cardExtras';
+import { useSessionNotes } from './agenda/useSessionNotes';
 import { useSavedSessions } from './agenda/useSavedSessions';
 import { withOfflineCache } from '../lib/offlineCache';
 import { OfflineNote } from './ui/OfflineNote';
@@ -46,6 +48,9 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const meetings = useMeetings(event);
   const tabInset = useTabBarInset();
   const { savedIds, setSavedIds, saveError, toggleSaved } = useSavedSessions(event, sessions, ready);
+  const notes = useSessionNotes(event?.id ?? null);
+  const show = (session: SessionRow) => { setSelected(session); setOpen(true); };
+  const extras = cardExtras({ savedIds, toggleSaved, notes, show });
 
   useEffect(() => {
     if (loadedSlug.current !== slug) {
@@ -155,7 +160,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
         />
         <AgendaFilters days={days} day={day} onDay={setDay} rooms={view === 'agenda' ? rooms : []} room={room} onRoom={setRoom} />
         {view === 'agenda' ? (
-          <AgendaList event={event} sessions={sessions} day={day} room={room} now={now} onOpen={(session) => { setSelected(session); setOpen(true); }} />
+          <AgendaList event={event} sessions={sessions} day={day} room={room} now={now} onOpen={show} extras={extras} />
         ) : (
           <MyDay
             event={event}
@@ -164,7 +169,8 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
             meetings={meetings.meetings}
             day={day}
             now={now}
-            onOpen={(session) => { setSelected(session); setOpen(true); }}
+            onOpen={show}
+            extras={extras}
             onMeetingChanged={() => void meetings.reload()}
           />
         )}
@@ -178,6 +184,8 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
         saveError={saveError}
         onToggleSave={selected ? () => void toggleSaved(selected) : undefined}
         calendar={selected ? sessionCalendarDraft(event, selected) : null}
+        slug={slug}
+        note={selected ? (notes.get(selected.id) ?? null) : null}
       />
     </Screen>
   );

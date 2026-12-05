@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { EmptyState } from '../ui/EmptyState';
-import { SessionCard } from '../ui/SessionCard';
+import { SessionCard, type SessionCardExtras } from '../ui/SessionCard';
 import { colors, fontSize, fonts, size, space } from '../../constants/theme';
 import { sessionClock, sessionMark, type SessionRow } from '../../lib/services/sessionService';
 import type { EventRow } from '../../lib/services/eventService';
@@ -14,9 +14,10 @@ type AgendaListProps = {
   room: string | null;
   now: Date;
   onOpen: (session: SessionRow) => void;
+  extras?: (session: SessionRow) => SessionCardExtras;
 };
 
-export function AgendaList({ event, sessions, day, room, now, onOpen }: AgendaListProps) {
+export function AgendaList({ event, sessions, day, room, now, onOpen, extras }: AgendaListProps) {
   const visible = sessions.filter((session) => session.day === day && (room === null || session.room === room));
   const live = visible.filter((session) => sessionMark(event.starts_on, event.days, session, now) === 'live');
   const liveIds = new Set(live.map((session) => session.id));
@@ -38,7 +39,7 @@ export function AgendaList({ event, sessions, day, room, now, onOpen }: AgendaLi
             <Text style={styles.liveTitle}>{t('agenda.happeningNow')}</Text>
           </View>
           {live.map((session) => (
-            <SessionCard key={session.id} session={session} mark="live" onPress={() => onOpen(session)} />
+            <SessionCard key={session.id} session={session} mark="live" onPress={() => onOpen(session)} {...extras?.(session)} />
           ))}
         </View>
       ) : null}
@@ -51,6 +52,7 @@ export function AgendaList({ event, sessions, day, room, now, onOpen }: AgendaLi
               session={session}
               mark={sessionMark(event.starts_on, event.days, session, now)}
               onPress={() => onOpen(session)}
+              {...extras?.(session)}
             />
           ))}
         </View>
