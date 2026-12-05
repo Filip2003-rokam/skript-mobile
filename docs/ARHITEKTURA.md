@@ -25,10 +25,11 @@ Ekrani (src/app/)
 
 - **Auth** pravi nalog, prijavu i sesiju. Sesija stoji na telefonu u AsyncStorage.
 - **Postgres** čuva evente, profile, interesovanja, veze, sastanke, kontakte, predloge i obaveštenja. RLS je uključen na svim tabelama. Tuđi privatni mejl i telefon korisnik vidi tek kad baza, posle obostranog pristanka, upiše kontakt u njegov red.
-- **Edge funkcije** rade ono što telefon ne sme: `match-attendees` računa predloge i zove Gemini, `voice-note` pretvara snimak u belešku o osobi i nacrt mejla, ili u belešku sa predavanja (sažetak i do tri stavke), a `notify-connection` šalje push. Sve tri na serveru koriste service role ključ, koji nije u aplikaciji.
+- **Edge funkcije** rade ono što telefon ne sme: `match-attendees` računa predloge i zove Gemini, `voice-note` pretvara snimak u belešku o osobi i nacrt mejla, ili u belešku sa predavanja (sažetak i do tri stavke), `ask-event` odgovara na pitanja u „Pitaj Skript“, a `notify-connection` šalje push. Sve četiri na serveru koriste service role ključ, koji nije u aplikaciji.
 
 **Spoljni servisi:**
 
+- **Pitaj Skript.** Na Početnoj eventa je polje za pitanje. Funkcija `ask-event` proveri da je korisnik učesnik eventa, sastavi podatke (event, agenda, njegov profil, njegovi predlozi, sastanci i kontakti sa tog eventa, bez tuđih mejlova i telefona) i pošalje ih Gemini-ju sa uputstvom da odgovara samo iz tih podataka. Model uz odgovor sme da predloži najviše dva ekrana iz zatvorene liste (Agenda, Moj dan, Predlozi, Razmena, Beleške). Razgovor se ne čuva; u `ask_runs` ide samo vreme poziva, zbog limita od 40 pitanja dnevno.
 - **Gemini** piše rečenicu „zašto da se upoznate“ i dve prve poruke, prepisuje glasovnu belešku i piše nacrt follow-up mejla. Ključ `GEMINI_API_KEY` čita samo Edge funkcija. Ako Gemini ne odgovori, predlozi se ipak sačuvaju sa lokalnim tekstom iz `score.ts`.
 - **Expo Push.** Telefon traži dozvolu, dobije Expo token i upiše ga u `push_tokens`. Slanje ide sa servera (`POST https://exp.host/--/api/v2/push/send`). `notify-connection` čeka webhook-ove na tabelama `connections` i `meetings` i proverava zaglavlje `x-webhook-secret`. Webhook-ovi nisu u SQL migracijama, pa se uključuju u Supabase projektu.
 
@@ -184,14 +185,15 @@ Sve komande su iz foldera `skript-mobile`. Vrednosti tajni se ne pišu u repo.
 1. **Migracije.** `npx supabase db push --remote` pošalje fajlove iz `supabase/migrations` na povezani projekat. `npx supabase migration list --remote` treba da pokaže iste brojeve u kolonama Local i Remote.
 2. **Seed.** Kopiraj `scripts/.env.example` u `scripts/.env` i popuni ga. `npx tsx scripts/seed-test-users.ts` pravi dvanaest test naloga. `npx tsx scripts/seed-my-demo.ts` doda demo interesovanja, vezu, sačuvane ljude i kontakte nalogu iz `MY_EMAIL`.
 3. **Datum eventa.** Seed stavlja evente u oktobar 2026, a aplikacija računa „uživo“, „sledeće“, podsetnike i Moj dan prema pravom datumu. Pred probu ili odbranu `npx tsx scripts/move-event.ts 2027-01-20` pomeri summit da počne tog dana. Datum je obavezan, da se ne pogreši oko ponoći. Treći argument je slug drugog eventa.
-4. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees` i `voice-note`) i `WEBHOOK_SECRET` (čita `notify-connection`).
+4. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL` (čitaju `match-attendees`, `voice-note` i `ask-event`) i `WEBHOOK_SECRET` (čita `notify-connection`).
 5. **Funkcije.**
    ```bash
    npx supabase functions deploy match-attendees
    npx supabase functions deploy voice-note
+   npx supabase functions deploy ask-event
    npx supabase functions deploy notify-connection --no-verify-jwt
    ```
-   Treća nema proveru JWT-a jer je zove webhook, a tajnu nosi zaglavlje.
+   Poslednja nema proveru JWT-a jer je zove webhook, a tajnu nosi zaglavlje.
 6. **Webhook-ovi.** U Database Webhooks dva webhook-a ka `notify-connection`, oba sa zaglavljem `x-webhook-secret`: tabela `connections` (Insert, Update) i tabela `meetings` (Insert, Update).
 7. **EAS build.** Profil `preview` u `eas.json` ima `"environment": "preview"`. Za to okruženje u EAS-u podesi `EXPO_PUBLIC_SUPABASE_URL` i `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Service role i Gemini ključ ne idu u EAS.
 

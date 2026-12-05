@@ -25,6 +25,28 @@ export const sr = {
     allow: "Dozvoli kameru",
     openSettings: "Otvori podešavanja",
   },
+  ask: {
+    title: "Pitaj Skript",
+    lead: "Pitaj bilo šta o ovom eventu.",
+    placeholder: "Pitaj o agendi, ljudima ili follow-up-u…",
+    send: "Pošalji pitanje",
+    thinking: "Razmišljam…",
+    failed: "Odgovor nije stigao. Pokušaj ponovo.",
+    footnote: "Odgovara iz agende i tvojih podataka. Razgovor se ne čuva.",
+    starter: {
+      now: "Šta se dešava sada?",
+      next: "Šta je sledeće na agendi?",
+      meet: "Koga vredi da upoznam?",
+      followUp: "Kome treba da se javim?",
+    },
+    action: {
+      agenda: "Agenda",
+      myDay: "Moj dan",
+      people: "Predlozi",
+      swap: "Razmeni kontakt",
+      notes: "Beleške i kontakti",
+    },
+  },
   common: {
     back: "Nazad",
     cancel: "Otkaži",

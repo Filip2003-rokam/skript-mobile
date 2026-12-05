@@ -29,6 +29,28 @@ export const en: WithoutFew<Dictionary> = {
     allow: "Allow camera",
     openSettings: "Open settings",
   },
+  ask: {
+    title: "Ask Skript",
+    lead: "Ask anything about this event.",
+    placeholder: "Ask about the agenda, people or follow-ups…",
+    send: "Send question",
+    thinking: "Thinking…",
+    failed: "The answer did not arrive. Try again.",
+    footnote: "Answers from the agenda and your data. The chat is not saved.",
+    starter: {
+      now: "What's happening now?",
+      next: "What's next on the agenda?",
+      meet: "Who should I meet?",
+      followUp: "Who should I follow up with?",
+    },
+    action: {
+      agenda: "Agenda",
+      myDay: "My day",
+      people: "Suggestions",
+      swap: "Swap contacts",
+      notes: "Notes and contacts",
+    },
+  },
   common: {
     back: "Back",
     cancel: "Cancel",

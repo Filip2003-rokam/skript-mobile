@@ -6,6 +6,7 @@ import { emptyFacts, loadFacts, type HomeFacts } from './home/loadHome';
 import { HomeMark } from './home/HomeMark';
 import { InboxBell } from './home/InboxBell';
 import { Section } from './home/HomeSections';
+import { AskBar } from './home/AskBar';
 import { StatusPills } from './home/StatusPills';
 import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
@@ -123,6 +124,7 @@ export function EventHome({ slug }: { slug: string }) {
         </View>
         <HomeMark />
         <Text style={styles.question}>{t('home.question')}</Text>
+        <AskBar slug={slug} />
         <StatusPills live={live.length} linksToday={facts.linksToday} />
         {phase === 'during' ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
       </View>
