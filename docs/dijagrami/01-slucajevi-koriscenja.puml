@@ -1,0 +1,60 @@
+@startuml slucajevi-koriscenja
+title Slučajevi korišćenja aplikacije Skript
+skinparam shadowing false
+skinparam dpi 140
+skinparam nodesep 8
+skinparam ranksep 10
+
+actor "Učesnik" as user
+
+rectangle "Skript" {
+  usecase "Prijava i registracija" as UC_auth
+  usecase "Skeniranje QR koda" as UC_scan
+  usecase "Ulazak na event" as UC_join
+  usecase "Profil za event" as UC_profile
+  usecase "Agenda i Moj dan" as UC_agenda
+  usecase "Beleška sa predavanja" as UC_note
+  usecase "Ocena predavanja" as UC_rate
+  usecase "Predlozi za upoznavanje" as UC_match
+  usecase "Interesovanje" as UC_interest
+  usecase "Razmena kontakta uživo" as UC_swap
+  usecase "Dogovor sastanka" as UC_meet
+  usecase "Glasovna beleška" as UC_voice
+  usecase "Follow-up i podsetnik" as UC_follow
+  usecase "Pitaj Skript" as UC_ask
+  usecase "Zvonce i push" as UC_bell
+
+  UC_auth -[hidden]down- UC_scan
+  UC_scan -[hidden]down- UC_join
+  UC_join -[hidden]down- UC_profile
+  UC_profile -[hidden]down- UC_agenda
+  UC_agenda -[hidden]down- UC_note
+  UC_note -[hidden]down- UC_rate
+  UC_rate -[hidden]down- UC_match
+  UC_match -[hidden]down- UC_interest
+  UC_interest -[hidden]down- UC_swap
+  UC_swap -[hidden]down- UC_meet
+  UC_meet -[hidden]down- UC_voice
+  UC_voice -[hidden]down- UC_follow
+  UC_follow -[hidden]down- UC_ask
+  UC_ask -[hidden]down- UC_bell
+}
+
+user --> UC_auth
+user --> UC_scan
+user --> UC_join
+user --> UC_agenda
+user --> UC_match
+user --> UC_swap
+user --> UC_voice
+user --> UC_meet
+user --> UC_ask
+user --> UC_bell
+
+UC_join ..> UC_scan : <<include>>
+UC_join ..> UC_profile : <<include>>
+UC_note ..> UC_agenda : <<extend>>
+UC_rate ..> UC_agenda : <<extend>>
+UC_interest ..> UC_match : <<extend>>
+UC_follow ..> UC_voice : <<extend>>
+@enduml

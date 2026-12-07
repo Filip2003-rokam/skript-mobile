@@ -1,0 +1,25 @@
+@startuml ulazak-na-event
+title Ulazak na event
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Aplikacija" as app
+participant "Supabase Auth" as auth
+database "Postgres" as db
+
+Učesnik -> app : skenira QR (/e/slug)
+app -> db : events po slug-u
+db --> app : naziv, slika, datum
+app --> Učesnik : kartica dobrodošlice
+
+Učesnik -> app : Uđi
+alt nema sesije
+  app -> auth : prijava ili registracija
+  auth -> db : triger handle_new_user\nprofiles i profile_private
+end
+app --> Učesnik : profil u četiri koraka
+Učesnik -> app : uloga, firma, nudi, traži
+app -> db : upsert event_attendees
+app --> Učesnik : Početna eventa
+@enduml

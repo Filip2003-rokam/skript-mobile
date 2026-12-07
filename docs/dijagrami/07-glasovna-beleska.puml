@@ -1,0 +1,23 @@
+@startuml glasovna-beleska
+title Glasovna beleška i follow-up
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Aplikacija" as app
+participant "voice-note" as fn
+participant "Gemini" as gemini
+database "Postgres" as db
+
+Učesnik -> app : mikrofon, do 30 sekundi
+app -> fn : snimak i jezik
+fn -> db : voice_note_runs, dnevni limit
+fn -> gemini : prepis i nacrt follow-up mejla
+gemini --> fn : ime, beleška, nacrt
+fn --> app : prepoznati podaci
+app --> Učesnik : Ovo sam razumeo
+Učesnik -> app : Sačuvaj
+app -> db : insert contacts\nnote, follow_up_date, follow_up_draft
+app -> app : lokalni podsetnik za follow-up
+caption Snimak se ne čuva. Mejl se ne šalje sam: korisnik ga otvara u svojoj pošti.
+@enduml

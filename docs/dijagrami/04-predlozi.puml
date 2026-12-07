@@ -1,0 +1,30 @@
+@startuml predlozi
+title Predlozi za upoznavanje
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Aplikacija" as app
+participant "match-attendees" as fn
+participant "Gemini" as gemini
+database "Postgres" as db
+
+Učesnik -> app : otvori Predlozi
+app -> db : match_suggestions za ovog učesnika
+db --> app : sačuvani predlozi
+app --> Učesnik : kartice sa razlogom i uvodnim rečenicama
+
+Učesnik -> app : Osveži predloge
+app -> fn : POST, jezik telefona
+fn -> db : da li je učesnik i koliko je match_runs danas
+alt preko dnevnog limita
+  fn --> app : poruka da je limit dostignut
+else sme da osveži
+  fn -> db : upis match_runs
+  fn -> db : profili učesnika, bez tuđih mejlova i telefona
+  fn -> gemini : zašto da se upoznaju i dve uvodne rečenice
+  gemini --> fn : tekst, ili prazno ako ne odgovori
+  fn -> db : upis match_suggestions
+  fn --> app : novi predlozi
+end
+@enduml

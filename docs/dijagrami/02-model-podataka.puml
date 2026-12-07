@@ -1,0 +1,236 @@
+@startuml model-podataka
+title Model podataka (migracije 001–012, 20 tabela)
+skinparam shadowing false
+skinparam dpi 130
+skinparam nodesep 12
+skinparam ranksep 18
+
+entity "auth.users" as auth <<Supabase Auth>> {
+  * id : uuid
+}
+
+entity "profiles" as profiles {
+  * id : uuid <<PK, FK>>
+  --
+  full_name
+  avatar_url
+  language : sr | en
+}
+
+entity "profile_private" as private {
+  * user_id : uuid <<PK, FK>>
+  --
+  email
+  phone
+  linkedin_url
+}
+
+entity "events" as events {
+  * id : uuid <<PK>>
+  --
+  slug <<unique>>
+  name
+  city
+  starts_on
+  days
+  rooms
+  color
+  cover_url
+  logo_url
+  matching_enabled
+}
+
+entity "event_sessions" as sessions {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  title
+  room
+  day
+  start_time
+  duration_min
+  speakers
+}
+
+entity "event_attendees" as attendees {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  user_id <<FK>>
+  why
+  role
+  company
+  offers
+  needs
+  in_room
+}
+
+entity "saved_people" as saved_people {
+  * user_id <<PK, FK>>
+  * event_id <<PK, FK>>
+  * saved_user_id <<PK, FK>>
+}
+
+entity "interests" as interests {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  user_id <<FK>>
+  target_user_id <<FK>>
+  kind : interested | skipped
+}
+
+entity "connections" as connections {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  requester_id <<FK>>
+  receiver_id <<FK>>
+  status : pending | accepted | declined
+  source : match | qr
+  message
+}
+
+entity "contacts" as contacts {
+  * id : uuid <<PK>>
+  --
+  owner_id <<FK>>
+  contact_user_id <<FK>>
+  event_id <<FK>>
+  full_name
+  email
+  phone
+  note
+  follow_up_date
+  follow_up_done
+  follow_up_draft
+}
+
+entity "match_suggestions" as suggestions {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  user_id <<FK>>
+  suggested_user_id <<FK>>
+  score : 1–10
+  why
+  openers
+}
+
+entity "match_runs" as match_runs {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  user_id <<FK>>
+  created_at
+}
+
+entity "swap_tokens" as swap_tokens {
+  * id : uuid <<PK>>
+  --
+  owner_id <<FK>>
+  event_id <<FK>>
+  token <<unique>>
+  expires_at
+  used_at
+}
+
+entity "meetings" as meetings {
+  * id : uuid <<PK>>
+  --
+  event_id <<FK>>
+  proposer_id <<FK>>
+  invitee_id <<FK>>
+  day
+  start_time
+  place
+  status
+}
+
+entity "saved_sessions" as saved_sessions {
+  * user_id <<PK, FK>>
+  * session_id <<PK, FK>>
+}
+
+entity "session_notes" as notes {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  session_id <<FK>>
+  event_id <<FK>>
+  summary
+  takeaways
+  transcript
+}
+
+entity "session_ratings" as ratings {
+  * user_id <<PK, FK>>
+  * session_id <<PK, FK>>
+  --
+  stars : 1–5
+  comment
+}
+
+entity "notifications" as notifications {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  event_id <<FK>>
+  actor_id <<FK>>
+  kind
+  ref_id
+  read_at
+}
+
+entity "push_tokens" as tokens {
+  * token <<PK>>
+  --
+  user_id <<FK>>
+  platform
+}
+
+entity "voice_note_runs" as voice_runs {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  created_at
+}
+
+entity "ask_runs" as ask_runs {
+  * id : uuid <<PK>>
+  --
+  user_id <<FK>>
+  created_at
+}
+
+auth ||--|| profiles
+auth ||--|| private
+auth ||--o{ attendees
+auth ||--o{ tokens
+auth ||--o{ voice_runs
+auth ||--o{ ask_runs
+
+events ||--o{ sessions
+events ||--o{ attendees
+events ||--o{ saved_people
+events ||--o{ interests
+events ||--o{ connections
+events ||--o{ contacts
+events ||--o{ suggestions
+events ||--o{ match_runs
+events ||--o{ swap_tokens
+events ||--o{ meetings
+events ||--o{ notes
+events ||--o{ notifications
+
+sessions ||--o{ saved_sessions
+sessions ||--o{ notes
+sessions ||--o{ ratings
+
+note as N
+  Telefon ne vidi voice_note_runs i ask_runs.
+  Tu se čuva samo vreme poziva, zbog dnevnog limita.
+  Tuđi email i telefon iz profile_private ne idu u Pitaj Skript.
+  Kolona dates_label je uklonjena migracijom 002.
+end note
+@enduml

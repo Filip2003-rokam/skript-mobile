@@ -1,0 +1,30 @@
+@startuml pitaj-skript
+title Pitaj Skript
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Aplikacija" as app
+participant "ask-event" as fn
+participant "Gemini" as gemini
+database "Postgres" as db
+
+Učesnik -> app : pitanje o eventu
+app -> fn : slug, poslednjih do 10 poruka, jezik
+fn -> db : broj ask_runs u poslednja 24 časa
+alt 40 ili više
+  fn --> app : limit za danas
+else ispod limita
+  fn -> db : učesnik, agenda, sopstveni profil,\npredlozi, sastanci, kontakti\n(bez tuđih mejlova i telefona)
+  alt nije učesnik eventa
+    fn --> app : prvo uđi na event
+  else
+    fn -> db : insert ask_runs (samo vreme)
+    fn -> gemini : odgovori samo iz ovog konteksta
+    gemini --> fn : tekst i najviše dve prečice
+    fn --> app : odgovor
+    app --> Učesnik : tekst i prečice ka ekranima
+  end
+end
+caption Razgovor se ne upisuje u bazu. U ask_runs stoji samo vreme poziva.
+@enduml

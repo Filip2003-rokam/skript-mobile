@@ -1,0 +1,26 @@
+@startuml razmena-uzivo
+title Razmena kontakta uživo
+skinparam shadowing false
+skinparam dpi 140
+
+actor "Učesnik A" as a
+actor "Učesnik B" as b
+participant "Aplikacija" as app
+database "Postgres" as db
+
+a -> app : otvori Razmenu
+app -> db : insert swap_tokens
+db -> db : stamp_swap_token\nvlasnik je auth.uid, važi 5 minuta
+app --> a : QR kod
+
+b -> app : skenira QR učesnika A
+app -> db : razmena tokenom
+alt token važi i oba su na istom eventu
+  db -> db : connections accepted, source qr
+  db -> db : on_connection_accepted\nkontakti za oboje
+  app --> b : kontakt je sačuvan
+  app --> b : ponuda za glasovnu belešku
+else token je istekao, iskorišćen ili sa drugog eventa
+  app --> b : razmena nije uspela
+end
+@enduml

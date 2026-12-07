@@ -1,0 +1,29 @@
+@startuml notifikacije
+title Obaveštenja: zvonce i push
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Aplikacija" as app
+database "Postgres" as db
+participant "notify-connection" as fn
+participant "Expo Push" as expo
+
+== Zvonce, iz migracija ==
+db -> db : connections_notify ili meetings_notify
+db -> db : insert notifications\nveza ili sastanak
+
+== Push, iz webhook-a ==
+db -> fn : webhook notify-connection\nili notify-meetings
+fn -> fn : provera x-webhook-secret
+fn -> db : push_tokens i jezik primaoca
+fn -> expo : POST /push/send
+expo --> Učesnik : obaveštenje na telefonu
+
+== Čitanje ==
+Učesnik -> app : otvori zvonce
+app -> db : notifications za auth.uid
+Učesnik -> app : označi pročitano
+app -> db : update read_at
+db -> db : notifications_guard\ndozvoljen je samo read_at
+@enduml
