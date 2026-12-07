@@ -12,7 +12,7 @@ participant "Expo Push" as expo
 a -> app : Zainteresovan
 app -> db : insert interests (kind = interested)
 db -> db : interests_limit, najviše 5 otvorenih
-db -> db : match_mutual_interest
+db -> db : triger interests_mutual\n(funkcija match_mutual_interest)
 alt druga strana još nije zainteresovana
   db --> app : samo red interesovanja
   app --> a : čeka se uzvrat
@@ -21,8 +21,7 @@ else oboje su zainteresovani i veze još nema
   db -> db : on_connection_accepted\npo jedan contacts red za obe strane
   db -> db : connections_notify\nred u notifications
   db -> push : webhook notify-connection
-  push -> db : push_tokens primaoca
-  push -> expo : push poruka
+  push -> expo : „Povezali ste se“ obojici
   app --> a : veza i kontakt
 end
 @enduml
