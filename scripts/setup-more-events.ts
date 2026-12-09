@@ -31,9 +31,6 @@ type DemoEvent = {
   rooms: string[];
   color: string;
   gradientTo: string;
-  title: string[];
-  kicker: string;
-  line: string;
   talks: Talk[];
   /** Ti si prijavljen i skripta puni tvoje podatke. Vojvodina ostaje prazna zbog QR ulaska. */
   mine: boolean;
@@ -85,9 +82,6 @@ const events: DemoEvent[] = [
     rooms: ['Sala Dunav', 'Sala Tisa'],
     color: '#0B3D5C',
     gradientTo: '#1A7A8C',
-    title: ['Dunav Fintech', 'Forum 2026'],
-    kicker: 'Novi Sad · 15. oktobar 2026.',
-    line: 'Plaćanja, otvoreno bankarstvo i pravila koja banke tek uče.',
     talks: dunavTalks,
     mine: true,
   },
@@ -100,9 +94,6 @@ const events: DemoEvent[] = [
     rooms: ['Hala', 'Atelje'],
     color: '#8C2F1B',
     gradientTo: '#E08A45',
-    title: ['Balkan Retail &', 'Ecommerce Days 2027'],
-    kicker: 'Beograd · 18–19. februar 2027.',
-    line: 'Prodavnica, dostava i kupac koji kupuje sa telefona.',
     talks: balkanTalks,
     mine: true,
   },
@@ -115,9 +106,6 @@ const events: DemoEvent[] = [
     rooms: ['Scena', 'Radionica'],
     color: '#1B4D32',
     gradientTo: '#3E8F62',
-    title: ['Vojvodina', 'Startup Week 2027'],
-    kicker: 'Novi Sad · 14–16. april 2027.',
-    line: 'Prvi kupac, prvi ugovor, prvi krug.',
     talks: vojvodinaTalks,
     mine: false,
   },
@@ -524,13 +512,11 @@ async function main() {
 
   const chosen = resetSlug ? events.filter((event) => event.slug === resetSlug) : events;
   const profile = await profileForMe(supabase, me);
+  const coverVersion = Date.now();
 
   for (const event of chosen) {
     await writeCover({
       file: `${event.slug}.jpg`,
-      title: event.title,
-      kicker: event.kicker,
-      line: event.line,
       from: event.color,
       to: event.gradientTo,
     });
@@ -548,7 +534,7 @@ async function main() {
           days: event.days,
           rooms: event.rooms,
           color: event.color,
-          cover_url: cover,
+          cover_url: `${cover}?v=${coverVersion}`,
           matching_enabled: true,
         },
         { onConflict: 'slug' },
