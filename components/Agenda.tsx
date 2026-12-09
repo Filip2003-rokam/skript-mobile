@@ -140,7 +140,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const openMark = selected ? sessionMark(event.starts_on, event.days, selected, now) : 'upcoming';
 
   return (
-    <Screen tabBar>
+    <Screen tabBar flush>
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.list, { paddingBottom: tabInset }]} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }} tintColor={colors.ink} colors={[colors.ink]} />}
       >

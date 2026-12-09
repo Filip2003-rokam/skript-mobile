@@ -15,6 +15,7 @@ import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from
 import type { CalendarDraft } from '../../lib/reminders';
 import { CalendarButton } from '../device/CalendarButton';
 import { t } from '../../lib/i18n';
+import { eventHref } from '../../lib/eventRoutes';
 
 type SessionSheetProps = {
   session: SessionRow | null;
@@ -104,7 +105,7 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
               label={t('session.ask')}
               onPress={() => {
                 onClose();
-                router.push({ pathname: '/ask', params: { slug, q: t('session.askPrompt', { title: session.title }) } });
+                router.dismissTo(eventHref(slug, t('session.askPrompt', { title: session.title })));
               }}
             >
               <Feather name="message-circle" size={size.iconSm} color={colors.ink} />

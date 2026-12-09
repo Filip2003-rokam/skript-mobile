@@ -9,6 +9,8 @@ export type EventRow = {
   color: string | null;
   cover_url: string | null;
   logo_url: string | null;
+  /** Organizator može da isključi predloge ljudi za event. */
+  matching_enabled?: boolean;
 };
 
 export type InterestKind = 'interested' | 'skipped';

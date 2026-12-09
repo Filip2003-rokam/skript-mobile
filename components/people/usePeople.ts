@@ -8,7 +8,11 @@ import { getSuggestions, refreshSuggestions, type Suggestion } from '../../lib/s
 import { list, save, unsave, type SavedPerson } from '../../lib/services/savedService';
 import { actionError } from './personBits';
 
-export function usePeople(slug: string) {
+// Predlozi se prave sami prvi put kad otvoriš Ljude na eventu (ili posle izmene profila),
+// da korisnik ne mora da zna za dugme. Posle toga samo na „Osveži“, jer je dnevni limit pet.
+const autoMatched = new Set<string>();
+
+export function usePeople(slug: string, rematch = false) {
   const [event, setEvent] = useState<EventRow | null>(null);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [saved, setSaved] = useState<SavedPerson[]>([]);
@@ -44,6 +48,25 @@ export function usePeople(slug: string) {
     setError(null);
   }, [slug, attempt]);
 
+  async function refresh() {
+    if (event) await runMatch(event.id);
+  }
+
+  async function runMatch(eventId: string) {
+    if (refreshLock.current) return;
+    refreshLock.current = true;
+    setRefreshing(true);
+    setRefreshError(null);
+    try {
+      setSuggestions(await refreshSuggestions(eventId));
+    } catch (cause) {
+      setRefreshError(actionError(cause));
+    } finally {
+      refreshLock.current = false;
+      setRefreshing(false);
+    }
+  }
+
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -74,6 +97,11 @@ export function usePeople(slug: string) {
           setSkipped(nextInterests.skipped);
           setMissing(false);
           setError(null);
+          const key = `${row.id}:${rematch ? 'profile' : 'first'}`;
+          if (row.matching_enabled !== false && (rematch || nextSuggestions.length === 0) && !autoMatched.has(key)) {
+            autoMatched.add(key);
+            void runMatch(row.id);
+          }
         })
         .catch((cause) => {
           if (active) setError(authErrorMessage(cause));
@@ -86,23 +114,9 @@ export function usePeople(slug: string) {
       return () => {
         active = false;
       };
-    }, [slug, attempt]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [slug, attempt, rematch]),
   );
-
-  async function refresh() {
-    if (!event || refreshLock.current) return;
-    refreshLock.current = true;
-    setRefreshing(true);
-    setRefreshError(null);
-    try {
-      setSuggestions(await refreshSuggestions(event.id));
-    } catch (cause) {
-      setRefreshError(actionError(cause));
-    } finally {
-      refreshLock.current = false;
-      setRefreshing(false);
-    }
-  }
 
   async function reloadInterests(eventId: string) {
     const [nextInterests, nextConnected] = await Promise.all([listMine(eventId), getConnected(eventId)]);

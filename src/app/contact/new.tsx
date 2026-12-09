@@ -7,6 +7,7 @@ import { Screen } from '../../../components/ui/Screen';
 import { ErrorState, LoadingState } from '../../../components/ui/State';
 import { VoiceNote } from '../../../components/voice/VoiceNote';
 import { VoiceResult } from '../../../components/voice/VoiceResult';
+import { VoiceFirst } from '../../../components/voice/VoiceFirst';
 import { similarContacts } from '../../../lib/contactMatch';
 import { colors, fontSize, fonts, space } from '../../../constants/theme';
 import { useCurrentEvent } from '../../../lib/currentEvent';
@@ -146,6 +147,26 @@ export default function NewContactScreen() {
         <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
         <ErrorState text={loadError} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
+    );
+  }
+
+  // Sa mikrofona: ceo ekran je snimač. Tek posle snimka se vidi šta je rečeno i za koga, pa jedan dodir čuva kontakt.
+  if (voiceFirst && !showForm) {
+    return (
+      <VoiceFirst
+        draft={draft}
+        matches={matches}
+        saving={saving}
+        error={error}
+        recordKey={recordKey}
+        autoRecord={autoRecord}
+        onResult={onVoice}
+        onSave={(value) => void saveDraft(value)}
+        onAddTo={(value, id) => void addTo(value, id)}
+        onEdit={edit}
+        onAgain={again}
+        onType={() => setShowForm(true)}
+      />
     );
   }
 

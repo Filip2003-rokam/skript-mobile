@@ -2,7 +2,6 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { Feather } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { colors, fontSize, fonts, pressScale, radius, size, space } from '../../constants/theme';
-import { eventAgendaHref, eventPeopleHref } from '../../lib/eventRoutes';
 import { t } from '../../lib/i18n';
 
 export type TryCard = {
@@ -12,10 +11,20 @@ export type TryCard = {
   live?: boolean;
   title: string;
   detail: string | null;
+  /** Kartica sa pitanjem šalje pitanje Pitaj Skript, a ostale otvaraju ekran. */
+  asks?: boolean;
   onPress: () => void;
 };
 
-export function buildTryCards(slug: string, liveTitle: string | null, nextTitle: string | null, suggestions: number, followUps: number, ended = false): TryCard[] {
+// Prve kartice su pitanja: dodir pita Skript na istom ekranu, a odgovor nudi prečice na Agendu ili Ljude.
+export function buildTryCards(
+  onAsk: (question: string) => void,
+  liveTitle: string | null,
+  nextTitle: string | null,
+  suggestions: number,
+  followUps: number,
+  ended = false,
+): TryCard[] {
   return [
     {
       key: 'now',
@@ -24,7 +33,8 @@ export function buildTryCards(slug: string, liveTitle: string | null, nextTitle:
       live: Boolean(liveTitle) && !ended,
       title: ended ? t('home.endedTitle') : t('home.nowTitle'),
       detail: ended ? t('home.endedDetail') : (liveTitle ?? t('home.noLive')),
-      onPress: () => router.push(eventAgendaHref(slug)),
+      asks: true,
+      onPress: () => onAsk(ended ? t('ask.starter.recap') : t('ask.starter.now')),
     },
     {
       key: 'next',
@@ -32,7 +42,8 @@ export function buildTryCards(slug: string, liveTitle: string | null, nextTitle:
       icon: 'calendar',
       title: t('home.nextTitle'),
       detail: ended ? t('home.seeAgenda') : (nextTitle ?? t('home.noNext')),
-      onPress: () => router.push(eventAgendaHref(slug)),
+      asks: true,
+      onPress: () => onAsk(t('ask.starter.next')),
     },
     {
       key: 'people',
@@ -40,7 +51,8 @@ export function buildTryCards(slug: string, liveTitle: string | null, nextTitle:
       icon: 'users',
       title: t('home.meetTitle'),
       detail: suggestions === 0 ? t('home.noSuggestions') : t('home.suggestionCount', { count: suggestions }),
-      onPress: () => router.push(eventPeopleHref(slug)),
+      asks: true,
+      onPress: () => onAsk(t('ask.starter.meet')),
     },
     {
       key: 'swap',
@@ -56,8 +68,8 @@ export function buildTryCards(slug: string, liveTitle: string | null, nextTitle:
       icon: 'book',
       title: t('home.followUpsTitle'),
       detail: followUps === 0 ? t('home.noneDue') : t('home.dueCount', { count: followUps }),
-      // Kontakti su sa svih eventa, pa su u tabu Ljudi.
-      onPress: () => router.push({ pathname: '/people', params: { due: followUps > 0 ? '1' : '' } }),
+      asks: true,
+      onPress: () => onAsk(t('ask.starter.followUp')),
     },
   ];
 }
@@ -88,7 +100,7 @@ export function TryCards({ cards }: { cards: TryCard[] }) {
               {card.live ? <View style={styles.dot} /> : <Feather name={card.icon} size={fontSize.fs12} color={colors.text2} />}
               <Text style={styles.tagText}>{card.tag}</Text>
             </View>
-            <Feather name="arrow-up-right" size={fontSize.fs12} color={colors.text3} />
+            <Feather name={card.asks ? 'zap' : 'arrow-up-right'} size={fontSize.fs12} color={card.asks ? colors.ink : colors.text3} />
           </View>
           <Text style={styles.title} numberOfLines={2}>
             {card.title}

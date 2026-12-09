@@ -19,6 +19,8 @@ export type Suggestion = {
   offers: string[];
   needs: string[];
   inRoom: boolean;
+  /** Kad je match-attendees napravio ovaj predlog. */
+  createdAt: string;
 };
 
 type SuggestionRow = {
@@ -29,6 +31,7 @@ type SuggestionRow = {
   matched_theirs: string | null;
   openers: string[] | null;
   suggested_user_id: string;
+  created_at: string;
 };
 
 type ProfileRow = { id: string; full_name: string | null; avatar_url: string | null };
@@ -88,7 +91,7 @@ export async function getSuggestions(eventId: string): Promise<Suggestion[]> {
 
   const { data, error } = await supabase
     .from('match_suggestions')
-    .select('id, score, why, matched_mine, matched_theirs, openers, suggested_user_id')
+    .select('id, score, why, matched_mine, matched_theirs, openers, suggested_user_id, created_at')
     .eq('event_id', eventId)
     .eq('user_id', session.user.id)
     .order('score', { ascending: false });
@@ -128,6 +131,7 @@ export async function getSuggestions(eventId: string): Promise<Suggestion[]> {
         offers: attendee?.offers ?? [],
         needs: attendee?.needs ?? [],
         inRoom: attendee?.in_room ?? false,
+        createdAt: row.created_at,
       };
     })
     .sort((a, b) => b.score - a.score || (a.name ?? '').localeCompare(b.name ?? '', appLocale()));

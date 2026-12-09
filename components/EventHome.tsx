@@ -6,7 +6,8 @@ import { emptyFacts, loadFacts, type HomeFacts } from './home/loadHome';
 import { HomeMark } from './home/HomeMark';
 import { InboxBell } from './home/InboxBell';
 import { Section } from './home/HomeSections';
-import { AskBar } from './home/AskBar';
+import { AskInline } from './ask/AskInline';
+import { useAskThread } from './ask/useAskThread';
 import { StatusPills } from './home/StatusPills';
 import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
@@ -22,7 +23,8 @@ import { sessionIsLive, upcomingSessions } from '../lib/services/sessionService'
 import { eventAgendaHref, eventPeopleHref } from '../lib/eventRoutes';
 import { t } from '../lib/i18n';
 
-export function EventHome({ slug }: { slug: string }) {
+// ask: pitanje koje je stiglo sa drugog ekrana (npr. „Pitaj o ovom predavanju“). Šalje se jednom.
+export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; onAsked?: () => void }) {
   const [event, setEvent] = useState<EventRow | null>(null);
   const [facts, setFacts] = useState<HomeFacts>(emptyFacts);
   const [ready, setReady] = useState(false);
@@ -31,6 +33,15 @@ export function EventHome({ slug }: { slug: string }) {
   // Povuci nadole: isto učitavanje, a krug nestaje tek kad stignu podaci.
   const [pulling, setPulling] = useState(false);
   const loadedSlug = useRef<string | null>(null);
+  const thread = useAskThread(slug);
+  const askedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!ask || askedRef.current === ask) return;
+    askedRef.current = ask;
+    void thread.send(ask);
+    onAsked?.();
+  }, [ask, thread, onAsked]);
 
   useEffect(() => {
     if (loadedSlug.current !== slug) {
@@ -124,7 +135,7 @@ export function EventHome({ slug }: { slug: string }) {
         </View>
         <HomeMark />
         <Text style={styles.question}>{t('home.question')}</Text>
-        <AskBar slug={slug} />
+        <AskInline slug={slug} thread={thread} />
         <StatusPills live={live.length} linksToday={facts.linksToday} />
         {phase === 'during' ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
       </View>
@@ -138,7 +149,7 @@ export function EventHome({ slug }: { slug: string }) {
       </View>
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <Section title={t('home.try')}>
-        <TryCards cards={buildTryCards(slug, live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
+        <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
       </Section>
       {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
     </Screen>

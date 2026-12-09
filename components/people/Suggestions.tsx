@@ -1,14 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { InlineError, LoadingState } from '../ui/State';
-import { colors, fontSize, fonts, size, space } from '../../constants/theme';
+import { colors, size, space } from '../../constants/theme';
 import type { InterestPerson } from '../../lib/services/interestService';
 import type { Suggestion } from '../../lib/services/matchService';
 import { PersonCard } from './PersonCard';
 import { PersonMatchCard } from './PersonMatchCard';
+import { MatchExplainer } from './MatchExplainer';
 import { Kicker } from './personBits';
 import { t } from '../../lib/i18n';
 
@@ -35,21 +36,13 @@ export function Suggestions(props: SuggestionsProps) {
 
   const showList = props.suggestions.length > 0;
 
+  const createdAt = props.suggestions[0]?.createdAt ?? null;
+
   return (
     <View style={styles.list}>
-      {showList ? <Text style={styles.note}>{t('suggestions.hint')}</Text> : null}
-      {showList ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          label={label}
-          onPress={() => {
-            if (!props.refreshing) props.onRefresh();
-          }}
-        />
-      ) : null}
-      {props.refreshing ? <LoadingState fill={false} /> : null}
+      <MatchExplainer createdAt={showList ? createdAt : null} searching={props.refreshing} />
       {props.refreshError ? <InlineError text={props.refreshError} onRetry={props.onRefresh} /> : null}
+      {props.refreshing && !showList ? <LoadingState fill={false} /> : null}
       {!props.refreshing && !props.refreshError && !showList ? (
         <EmptyState
           icon={<Feather name="users" size={size.iconMd} color={colors.ink} />}
@@ -80,6 +73,17 @@ export function Suggestions(props: SuggestionsProps) {
         />
       ))}
       {rest > 0 ? <Button size="sm" variant="secondary" label={t('suggestions.showMore', { count: rest })} onPress={() => setAll(true)} /> : null}
+      {showList ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          label={label}
+          disabled={props.refreshing}
+          onPress={props.onRefresh}
+        >
+          <Feather name="refresh-cw" size={size.iconSm} color={colors.ink} />
+        </Button>
+      ) : null}
       {props.skipped.length > 0 ? <Kicker text={t('suggestions.skipped')} /> : null}
       {props.skipped.map((person) => (
         <PersonCard
@@ -98,5 +102,4 @@ export function Suggestions(props: SuggestionsProps) {
 
 const styles = StyleSheet.create({
   list: { gap: space.gap },
-  note: { fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.text2 },
 });

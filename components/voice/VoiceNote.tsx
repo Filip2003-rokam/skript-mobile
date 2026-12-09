@@ -12,6 +12,7 @@ import {
 import { Button } from '../ui/Button';
 import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
 import { transcribeVoiceNote, type VoiceDraft } from '../../lib/services/voiceNoteService';
+import { VoiceStage, type VoicePhase } from './VoiceStage';
 import { t } from '../../lib/i18n';
 
 const limitSeconds = 30;
@@ -22,14 +23,16 @@ type VoiceNoteProps<T> = {
   process?: (audioBase64: string, mimeType: string) => Promise<T>;
   label?: string;
   autoStart?: boolean;
+  /** Ceo ekran je snimač (mikrofon na traci). Bez ovoga: mala traka unutar kartice. */
+  stage?: boolean;
 };
 
 // Samo snimač: snimi do 30 s, pošalje snimak funkciji voice-note i vrati rezultat roditelju.
 // Isti snimač služi za belešku o osobi i za belešku sa predavanja (process).
-export function VoiceNote<T = VoiceDraft>({ onResult, process, label, autoStart = false }: VoiceNoteProps<T>) {
+export function VoiceNote<T = VoiceDraft>({ onResult, process, label, autoStart = false, stage = false }: VoiceNoteProps<T>) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const state = useAudioRecorderState(recorder, 250);
-  const [phase, setPhase] = useState<'idle' | 'recording' | 'processing' | 'denied' | 'error'>('idle');
+  const [phase, setPhase] = useState<VoicePhase>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const recordingRef = useRef(false);
   const busyRef = useRef(false);
@@ -126,6 +129,10 @@ export function VoiceNote<T = VoiceDraft>({ onResult, process, label, autoStart 
   }
 
   const seconds = Math.min(limitSeconds, Math.max(0, Math.round(state.durationMillis / 1000)));
+
+  if (stage) {
+    return <VoiceStage phase={phase} seconds={seconds} limit={limitSeconds} message={message} onStart={() => void start()} onStop={() => void stop()} />;
+  }
 
   if (phase === 'recording') {
     return (

@@ -86,7 +86,7 @@ export default function EventProfileScreen() {
         offers,
         needs,
       });
-      router.replace(eventPeopleHref(slug));
+      router.replace(eventPeopleHref(slug, 'suggestions', true));
     } catch (cause) {
       setError(authErrorMessage(cause));
       setSaving(false);

@@ -11,27 +11,8 @@ type SessionClock = {
   duration_min: number | null;
 };
 
-export type EventPhase = 'before' | 'during' | 'after';
-
-// Datum iz baze je kalendarski dan, ne ponoć u UTC.
-function localDay(isoDate: string): Date {
-  const [year, month, day] = isoDate.split('-').map(Number);
-  return new Date(year, month - 1, day);
-}
-
-export function eventPhase(startsOn: string | null, days: number | null, now = new Date()): { phase: EventPhase; day: number } {
-  if (!startsOn || !days || days < 1) {
-    return { phase: 'before', day: 1 };
-  }
-  const start = localDay(startsOn);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(start);
-  end.setDate(end.getDate() + days);
-  if (today < start) return { phase: 'before', day: 1 };
-  if (today >= end) return { phase: 'after', day: days };
-  const day = Math.round((today.getTime() - start.getTime()) / 86400000) + 1;
-  return { phase: 'during', day };
-}
+export { eventPhase, localDay, type EventPhase } from '../eventPhase';
+import { eventPhase, localDay } from '../eventPhase';
 
 export function formatStartDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
@@ -86,7 +67,7 @@ async function userId(): Promise<string> {
 export async function getEventBySlug(slug: string): Promise<EventRow | null> {
   const { data, error } = await supabase
     .from('events')
-    .select('id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url')
+    .select('id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, matching_enabled')
     .eq('slug', slug)
     .maybeSingle();
   if (error) throw error;
@@ -97,7 +78,7 @@ export async function getMyEvents(): Promise<EventRow[]> {
   const id = await userId();
   const { data, error } = await supabase
     .from('event_attendees')
-    .select('events(id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url)')
+    .select('events(id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, matching_enabled)')
     .eq('user_id', id);
   if (error) throw error;
   return (data ?? []).flatMap((row) => {

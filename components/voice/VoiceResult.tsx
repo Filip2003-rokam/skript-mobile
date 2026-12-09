@@ -29,11 +29,16 @@ export function VoiceResult({ draft, matches, busy, error, onSave, onAddTo, onEd
 
   return (
     <Card variant="surface" style={styles.card}>
-      <Text style={styles.kicker}>{t('voice.understood')}</Text>
+      <Text style={styles.kicker}>{t('voice.whoLabel')}</Text>
       {name ? <Text style={styles.name}>{name}</Text> : <Text style={styles.missing}>{t('voice.noName')}</Text>}
       {work ? <Text style={styles.meta}>{work}</Text> : null}
       {reach ? <Text style={styles.meta}>{reach}</Text> : null}
-      {draft.note.trim() ? <Text style={styles.note}>{draft.note.trim()}</Text> : null}
+      {draft.note.trim() ? (
+        <View style={styles.said}>
+          <Text style={styles.kicker}>{t('voice.whatLabel')}</Text>
+          <Text style={styles.note}>{draft.note.trim()}</Text>
+        </View>
+      ) : null}
       {draft.topic.trim() ? <Text style={styles.meta}>{`${t('voice.topicPrefix')}: ${draft.topic.trim()}`}</Text> : null}
       {date ? <Text style={styles.meta}>{t('voice.followUpOn', { date })}</Text> : null}
 
@@ -66,6 +71,7 @@ export function VoiceResult({ draft, matches, busy, error, onSave, onAddTo, onEd
 
 const styles = StyleSheet.create({
   card: { gap: space.tight * 2 },
+  said: { gap: space.tight, marginTop: space.gap },
   kicker: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
   name: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink },
   missing: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },

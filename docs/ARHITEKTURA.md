@@ -29,7 +29,7 @@ Ekrani (src/app/)
 
 **Spoljni servisi:**
 
-- **Pitaj Skript.** Na Početnoj eventa je polje za pitanje. Funkcija `ask-event` proveri da je korisnik učesnik eventa, sastavi podatke (event, agenda, njegov profil, njegovi predlozi, sastanci i kontakti sa tog eventa, bez tuđih mejlova i telefona) i pošalje ih Gemini-ju sa uputstvom da odgovara samo iz tih podataka. Model uz odgovor sme da predloži najviše dva ekrana iz zatvorene liste (Agenda, Moj dan, Predlozi, Razmena, Beleške). Razgovor se ne čuva; u `ask_runs` ide samo vreme poziva, zbog limita od 40 pitanja dnevno.
+- **Pitaj Skript.** Razgovor je na samom ekranu eventa: polje za pitanje, a odgovori odmah ispod. Kartice „Probaj“ (šta je sada, šta je sledeće, koga da upoznam, kome da se javim) šalju to pitanje. „Pitaj o ovom predavanju“ iz agende vraća na ekran eventa sa pitanjem. Funkcija `ask-event` proveri da je korisnik učesnik eventa, sastavi podatke (event, agenda, njegov profil, njegovi predlozi, sastanci i kontakti sa tog eventa, bez tuđih mejlova i telefona) i pošalje ih Gemini-ju sa uputstvom da odgovara samo iz tih podataka. Model uz odgovor sme da predloži najviše dva ekrana iz zatvorene liste (Agenda, Moj dan, Predlozi, Razmena, Beleške). Razgovor se ne čuva; u `ask_runs` ide samo vreme poziva, zbog limita od 40 pitanja dnevno.
 - **Gemini** piše rečenicu „zašto da se upoznate“ i dve prve poruke, prepisuje glasovnu belešku i piše nacrt follow-up mejla. Ključ `GEMINI_API_KEY` čita samo Edge funkcija. Ako Gemini ne odgovori, predlozi se ipak sačuvaju sa lokalnim tekstom iz `score.ts`.
 - **Expo Push.** Telefon traži dozvolu, dobije Expo token i upiše ga u `push_tokens`. Slanje ide sa servera (`POST https://exp.host/--/api/v2/push/send`). `notify-connection` čeka webhook-ove na tabelama `connections` i `meetings` i proverava zaglavlje `x-webhook-secret`. Webhook-ovi nisu u SQL migracijama, pa se uključuju u Supabase projektu.
 
@@ -147,7 +147,7 @@ Trigeri koji nose pravila:
 
 ### Predlozi i slepo interesovanje
 
-1. „Napravi predloge“ zove `match-attendees`. Funkcija proveri da je korisnik na eventu i da danas nije bilo pet pokretanja (`match_runs`, zona Europe/Belgrade).
+1. Predlozi se prave sami: prvi put kad otvoriš Ljude na eventu i odmah posle čuvanja profila za event. Posle toga samo na „Osveži predloge“. Na vrhu predloga kartica „Kako Skript bira ljude“ kaže kad su napravljeni i po kojim pravilima. Poziv ide na `match-attendees`. Funkcija proveri da je korisnik na eventu i da danas nije bilo pet pokretanja (`match_runs`, zona Europe/Belgrade).
 2. Iz kandidata izbaci postojeće veze, kontakte i ljude iz `interests`. `scoreCandidate` u `score.ts` da skor od 4 do 10 ili odbaci par. Ostane najviše deset.
 3. Gemini napiše razlog i dve poruke. Ako ne odgovori za 20 sekundi, ostaje lokalni tekst.
 4. „Zainteresovan“ upiše red u `interests`, koji druga strana ne može da pročita. Kad su oboje zainteresovani, `match_mutual_interest` upiše vezu, a `handle_connection_accepted` kontakte za oboje.

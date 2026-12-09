@@ -24,11 +24,12 @@ export type PeopleView = 'suggestions' | 'requests' | 'connected';
 type PeopleProps = {
   slug: string;
   view: PeopleView;
+  rematch?: boolean;
   onView: (view: PeopleView) => void;
 };
 
-export function People({ slug, view, onView }: PeopleProps) {
-  const data = usePeople(slug);
+export function People({ slug, view, rematch = false, onView }: PeopleProps) {
+  const data = usePeople(slug, rematch);
   const meetings = useMeetings(data.event ?? null);
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
 
