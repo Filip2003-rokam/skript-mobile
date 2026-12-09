@@ -5,64 +5,24 @@
 // pa klik na Zainteresovan kod njih odmah pravi vezu. Može da se pokrene više puta.
 // Novi snimak od nule: dodaj --reset, pa se brišu tvoj ulazak, interesovanja, veze, sastanci i kontakti sa ovog eventa.
 // Slike: scripts/showcase/cover.jpg (obavezna) i scripts/showcase/logo.png (ako postoji).
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { adminClient, ensureEventMediaBucket, resetMyEventData, uploadShowcase, usersByEmail } from './lib/admin.ts';
+import { loadEnv } from './lib/env.ts';
 
-const scriptDir = dirname(fileURLToPath(import.meta.url));
 const sourceSlug = 'startup-revolution-ai-summit';
 const slug = 'prodigi-business-summit';
-const bucket = 'event-media';
 const fans = ['marko', 'tom', 'sofia'];
-
-function loadEnv(path: string): Record<string, string> {
-  if (!existsSync(path)) throw new Error('Nema scripts/.env. Kopiraj scripts/.env.example i popuni ga.');
-  const env: Record<string, string> = {};
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    const trimmed = line.trim();
-    const eq = trimmed.indexOf('=');
-    if (!trimmed || trimmed.startsWith('#') || eq < 0) continue;
-    env[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
-  }
-  return env;
-}
-
-async function upload(supabase: SupabaseClient, file: string, path: string, contentType: string): Promise<string | null> {
-  const local = join(scriptDir, 'showcase', file);
-  if (!existsSync(local)) return null;
-  const { error } = await supabase.storage.from(bucket).upload(path, readFileSync(local), { contentType, upsert: true });
-  if (error) throw new Error(`Slika ${file} nije otpremljena: ${error.message}`);
-  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-}
-
-async function usersByEmail(supabase: SupabaseClient): Promise<Map<string, string>> {
-  const byEmail = new Map<string, string>();
-  for (let page = 1; ; page += 1) {
-    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
-    if (error) throw new Error(error.message);
-    for (const user of data.users) if (user.email) byEmail.set(user.email.toLowerCase(), user.id);
-    if (data.users.length < 200) return byEmail;
-  }
-}
 
 async function main() {
   const date = process.argv[2] ?? '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Napiši datum početka, npr. npx tsx scripts/setup-showcase.ts 2026-12-10');
 
-  const env = loadEnv(join(scriptDir, '.env'));
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('U scripts/.env nedostaje SUPABASE_URL ili SUPABASE_SERVICE_ROLE_KEY.');
-  const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const env = loadEnv();
+  const supabase = adminClient(env);
 
-  // Javni folder za slike eventa. Slike nisu tajne: vidi ih svako ko otvori event.
-  const { data: buckets } = await supabase.storage.listBuckets();
-  if (!buckets?.some((item) => item.name === bucket)) {
-    const { error } = await supabase.storage.createBucket(bucket, { public: true });
-    if (error) throw new Error(`Folder za slike nije napravljen: ${error.message}`);
-  }
-  const cover = await upload(supabase, 'cover.jpg', `${slug}/cover.jpg`, 'image/jpeg');
+  await ensureEventMediaBucket(supabase);
+  const cover = await uploadShowcase(supabase, 'cover.jpg', `${slug}/cover.jpg`, 'image/jpeg');
   if (!cover) throw new Error('Nema scripts/showcase/cover.jpg.');
-  const logo = await upload(supabase, 'logo.png', `${slug}/logo.png`, 'image/png');
+  const logo = await uploadShowcase(supabase, 'logo.png', `${slug}/logo.png`, 'image/png');
 
   const { data: source, error: sourceError } = await supabase.from('events').select('id').eq('slug', sourceSlug).maybeSingle();
   if (sourceError || !source) throw new Error(`Izvorni event ${sourceSlug} nije u bazi.`);
@@ -90,17 +50,7 @@ async function main() {
   if (attendeeError) throw new Error(attendeeError.message);
 
   if (me && process.argv.includes('--reset')) {
-    for (const [table, filter] of [
-      ['contacts', `owner_id.eq.${me},contact_user_id.eq.${me}`],
-      ['connections', `requester_id.eq.${me},receiver_id.eq.${me}`],
-      ['meetings', `proposer_id.eq.${me},invitee_id.eq.${me}`],
-      ['interests', `user_id.eq.${me},target_user_id.eq.${me}`],
-      ['match_suggestions', `user_id.eq.${me},suggested_user_id.eq.${me}`],
-    ] as const) {
-      const { error } = await supabase.from(table).delete().eq('event_id', event.id).or(filter);
-      if (error) throw new Error(`${table}: ${error.message}`);
-    }
-    await supabase.from('event_attendees').delete().eq('event_id', event.id).eq('user_id', me);
+    await resetMyEventData(supabase, event.id, me);
     console.log('Tvoji podaci sa ovog eventa su obrisani. Na telefonu se odjavi sa eventa ili ponovo otvori aplikaciju.');
   }
 

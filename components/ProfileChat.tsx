@@ -1,22 +1,24 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Chip } from './ui/Chip';
 import type { Choice } from '../constants/options';
-import { colors, fontSize, fonts, radius, size, space, trackingWide } from '../constants/theme';
+import { colors, fontSize, fonts, space } from '../constants/theme';
+import { t } from '../lib/i18n';
 
 export function choiceLabels(options: Choice[], keys: string[]) {
   return options.filter((option) => keys.includes(option.key)).map((option) => option.label).join(', ');
 }
 
-export function Ask({ text }: { text: string }) {
-  return <Text style={styles.askText}>{text}</Text>;
-}
-
-export function Mine({ text }: { text: string }) {
+export function StepHeading({ current, total, title }: { current: number; total: number; title: string }) {
   return (
-    <View style={styles.mine}>
-      <Text style={styles.mineText}>{text}</Text>
+    <View style={styles.heading}>
+      <Text style={styles.count}>{t('eventProfile.step', { current, total })}</Text>
+      <Text style={styles.title}>{title}</Text>
     </View>
   );
+}
+
+export function QuietLine({ text }: { text: string }) {
+  return <Text style={styles.quiet}>{text}</Text>;
 }
 
 export function ChoiceChips({ options, selected, onPress }: { options: Choice[]; selected: string[]; onPress: (key: string) => void }) {
@@ -34,35 +36,10 @@ export function StepLabel({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  askText: {
-    fontFamily: fonts.regular,
-    fontSize: fontSize.fs15,
-    lineHeight: fontSize.fs22 + size.ring,
-    color: colors.ink,
-  },
-  mine: {
-    alignSelf: 'flex-end',
-    maxWidth: '80%',
-    borderRadius: radius.card,
-    paddingHorizontal: space.card,
-    paddingVertical: space.chip - size.ring,
-    backgroundColor: colors.ink,
-  },
-  mineText: {
-    fontFamily: fonts.regular,
-    fontSize: fontSize.fs15,
-    color: colors.onInk,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space.tight * 2,
-  },
-  group: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.fs11,
-    letterSpacing: trackingWide,
-    textTransform: 'uppercase',
-    color: colors.text2,
-  },
+  heading: { gap: space.tight },
+  count: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.text2 },
+  title: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink },
+  quiet: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
+  group: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
 });
