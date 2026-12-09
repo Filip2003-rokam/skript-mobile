@@ -9,15 +9,25 @@ import { TextField } from '../../../../components/ui/TextField';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { needOptions, offerOptions, roleOptions, whyOptions } from '../../../../constants/options';
 import { colors, size, space } from '../../../../constants/theme';
-import { Ask, ChoiceChips, Mine, StepLabel, choiceLabels } from '../../../../components/ProfileChat';
-import { authErrorMessage } from '../../../../lib/services/authService';
+import { ChoiceChips, QuietLine, StepHeading, StepLabel, choiceLabels } from '../../../../components/ProfileChat';
 import { getMyEventProfile, saveMyEventProfile } from '../../../../lib/services/attendeeService';
 import { getEventBySlug } from '../../../../lib/services/eventService';
 import { eventPeopleHref } from '../../../../lib/eventRoutes';
 import { t } from '../../../../lib/i18n';
 
+const steps = 4;
+
 function toggle(list: string[], key: string) {
   return list.includes(key) ? list.filter((item) => item !== key) : [...list, key];
+}
+
+function saveMessage(error: unknown): string {
+  const value = typeof error === 'object' && error !== null ? (error as { message?: string; code?: string }) : {};
+  const text = `${value.code ?? ''} ${value.message ?? ''}`.toLowerCase();
+  if (text.includes('23514') || text.includes('check constraint') || text.includes('violates check')) return t('eventProfile.choiceRejected');
+  if (text.includes('42501') || text.includes('row-level') || text.includes('permission')) return t('eventProfile.saveDenied');
+  if (text.includes('network') || text.includes('fetch') || text.includes('offline') || text.includes('timeout')) return t('errors.offline');
+  return t('eventProfile.saveFailed');
 }
 
 export default function EventProfileScreen() {
@@ -26,7 +36,8 @@ export default function EventProfileScreen() {
   const [eventId, setEventId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [missing, setMissing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const seen = useRef<string | null>(null);
   const [step, setStep] = useState(0);
@@ -43,15 +54,16 @@ export default function EventProfileScreen() {
       seen.current = code;
       setEventId(null);
       setReady(false);
+      setStep(0);
     }
     setMissing(false);
-    setError(null);
+    setLoadFailed(false);
+    setSaveError(null);
     getEventBySlug(code)
       .then(async (event) => {
         if (!active) return;
         if (!event) {
           setMissing(true);
-          setReady(true);
           return;
         }
         setEventId(event.id);
@@ -63,8 +75,8 @@ export default function EventProfileScreen() {
         setOffers(profile.offers);
         setNeeds(profile.needs);
       })
-      .catch((cause) => {
-        if (active) setError(authErrorMessage(cause));
+      .catch(() => {
+        if (active) setLoadFailed(true);
       })
       .finally(() => {
         if (active) setReady(true);
@@ -77,18 +89,12 @@ export default function EventProfileScreen() {
   async function finish() {
     if (!eventId) return;
     setSaving(true);
-    setError(null);
+    setSaveError(null);
     try {
-      await saveMyEventProfile(eventId, {
-        why,
-        role,
-        company: company.trim() || null,
-        offers,
-        needs,
-      });
+      await saveMyEventProfile(eventId, { why, role, company: company.trim() || null, offers, needs });
       router.replace(eventPeopleHref(slug));
     } catch (cause) {
-      setError(authErrorMessage(cause));
+      setSaveError(saveMessage(cause));
       setSaving(false);
     }
   }
@@ -101,12 +107,12 @@ export default function EventProfileScreen() {
     );
   }
 
-  if (!eventId && (missing || error)) {
+  if (missing || loadFailed || !eventId) {
     return (
       <Screen>
         <EmptyState
           icon={<Feather name={missing ? 'camera' : 'alert-circle'} size={size.iconMd} color={colors.ink} />}
-          text={missing ? t('errors.eventMissingCode') : (error ?? t('errors.profileLoad'))}
+          text={missing ? t('errors.eventMissingCode') : t('errors.profileLoad')}
           action={missing ? t('common.back') : t('common.retry')}
           onAction={() => (missing ? router.back() : setAttempt((value) => value + 1))}
         />
@@ -114,63 +120,48 @@ export default function EventProfileScreen() {
     );
   }
 
-  const companyAnswer = company.trim() || t('eventProfile.skipped');
+  const previous = step === 1 ? choiceLabels(whyOptions, why) : step === 2 ? choiceLabels(roleOptions, role ? [role] : []) : step === 3 ? (company.trim() || t('eventProfile.skipped')) : '';
+  const titles = [t('eventProfile.intro'), t('eventProfile.whatDoYouDo'), t('eventProfile.company'), t('eventProfile.offersNeeds')];
 
   return (
     <Screen scroll>
-      {error ? <InlineError text={error} /> : null}
       <View style={styles.thread}>
-      <Ask text={t('eventProfile.intro')} />
-      {step === 0 ? (
-        <>
-          <ChoiceChips options={whyOptions} selected={why} onPress={(key) => setWhy((list) => toggle(list, key))} />
-          <Button label={t('common.continue')} size="sm" disabled={why.length === 0} onPress={() => setStep(1)} />
-        </>
-      ) : (
-        <Mine text={choiceLabels(whyOptions, why)} />
-      )}
-      {step >= 1 ? (
-        <>
-          <Ask text={t('eventProfile.whatDoYouDo')} />
-          {step === 1 ? (
-            <ChoiceChips options={roleOptions} selected={role ? [role] : []} onPress={(key) => { setRole(key); setStep(2); }} />
-          ) : (
-            <Mine text={choiceLabels(roleOptions, role ? [role] : [])} />
-          )}
-        </>
-      ) : null}
-      {step >= 2 ? (
-        <>
-          <Ask text={t('eventProfile.company')} />
-          {step === 2 ? (
-            <>
-              <TextField hideLabel label={t('fields.company')} placeholder={t('eventProfile.companyPlaceholder')} value={company} onChangeText={setCompany} autoCapitalize="words" />
-              <View style={styles.row}>
-                <Button label={t('common.continue')} size="sm" disabled={!company.trim()} onPress={() => setStep(3)} />
-                <Button label={t('common.skip')} size="sm" variant="secondary" onPress={() => { setCompany(''); setStep(3); }} />
-              </View>
-            </>
-          ) : (
-            <Mine text={companyAnswer} />
-          )}
-        </>
-      ) : null}
-      {step >= 3 ? (
-        <>
-          <Ask text={t('eventProfile.offersNeeds')} />
-          <StepLabel text={t('eventProfile.offer')} />
-          <ChoiceChips options={offerOptions} selected={offers} onPress={(key) => setOffers((list) => toggle(list, key))} />
-          <StepLabel text={t('eventProfile.need')} />
-          <ChoiceChips options={needOptions} selected={needs} onPress={(key) => setNeeds((list) => toggle(list, key))} />
-          <Button label={t('common.done')} size="sm" loading={saving} disabled={offers.length === 0 && needs.length === 0} onPress={finish} />
-        </>
-      ) : null}
+        <StepHeading current={step + 1} total={steps} title={titles[step]} />
+        {previous ? <QuietLine text={t('eventProfile.previous', { answer: previous })} /> : null}
+        {step === 0 ? (
+          <>
+            <ChoiceChips options={whyOptions} selected={why} onPress={(key) => setWhy((list) => toggle(list, key))} />
+            <Button label={t('common.continue')} disabled={why.length === 0} onPress={() => setStep(1)} />
+          </>
+        ) : null}
+        {step === 1 ? (
+          <ChoiceChips options={roleOptions} selected={role ? [role] : []} onPress={(key) => { setRole(key); setStep(2); }} />
+        ) : null}
+        {step === 2 ? (
+          <>
+            <TextField label={t('fields.company')} placeholder={t('eventProfile.companyPlaceholder')} value={company} onChangeText={setCompany} autoCapitalize="words" />
+            <View style={styles.row}>
+              <Button label={t('common.continue')} disabled={!company.trim()} onPress={() => setStep(3)} />
+              <Button label={t('common.skip')} variant="secondary" onPress={() => { setCompany(''); setStep(3); }} />
+            </View>
+          </>
+        ) : null}
+        {step === 3 ? (
+          <>
+            <StepLabel text={t('eventProfile.offer')} />
+            <ChoiceChips options={offerOptions} selected={offers} onPress={(key) => setOffers((list) => toggle(list, key))} />
+            <StepLabel text={t('eventProfile.need')} />
+            <ChoiceChips options={needOptions} selected={needs} onPress={(key) => setNeeds((list) => toggle(list, key))} />
+            {saveError ? <InlineError text={saveError} /> : null}
+            <Button label={t('common.done')} loading={saving} disabled={offers.length === 0 && needs.length === 0} onPress={() => void finish()} />
+          </>
+        ) : null}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  thread: { gap: space.edge },
-  row: { flexDirection: 'row', gap: space.tight * 2 },
+  thread: { gap: space.gap },
+  row: { flexDirection: 'row', gap: space.gap },
 });

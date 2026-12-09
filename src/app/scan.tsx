@@ -58,21 +58,22 @@ export default function ScanScreen() {
   return (
     <Screen scroll>
       <Text style={styles.title}>{t('scan.title')}</Text>
+      <Text style={styles.lead}>{t('scan.lead')}</Text>
       {!permission ? (
         <ActivityIndicator color={colors.ink} />
       ) : permission.granted ? (
-        <CameraView
-          style={styles.camera}
-          facing="back"
-          barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-          onBarcodeScanned={locked ? undefined : ({ data }) => onScan(data)}
-        />
+        <View style={styles.frame}>
+          <CameraView
+            style={styles.camera}
+            facing="back"
+            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+            onBarcodeScanned={locked ? undefined : ({ data }) => onScan(data)}
+          />
+        </View>
       ) : (
         <View style={styles.denied}>
           <Text style={styles.body}>
-            {permission.canAskAgain
-              ? t('scan.cameraNeeded')
-              : t('scan.cameraDenied')}
+            {permission.canAskAgain ? t('scan.cameraNeeded') : t('scan.cameraDenied')}
           </Text>
           <Button
             label={permission.canAskAgain ? t('camera.allow') : t('camera.openSettings')}
@@ -80,17 +81,33 @@ export default function ScanScreen() {
           />
         </View>
       )}
+      {permission?.granted ? <Text style={styles.hint}>{t('scan.aim')}</Text> : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-      <TextField label={t('scan.eventCode')} value={code} onChangeText={setCode} error={codeError ?? undefined} autoCapitalize="none" />
-      <Button label={t('scan.enter')} onPress={enterByCode} />
+      <View style={styles.codeCard}>
+        <Text style={styles.section}>{t('scan.orType')}</Text>
+        <TextField label={t('scan.eventCode')} value={code} onChangeText={setCode} error={codeError ?? undefined} autoCapitalize="none" />
+        <Button label={t('scan.enter')} onPress={enterByCode} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink },
-  camera: { height: size.hero, borderRadius: radius.card, overflow: 'hidden' },
+  lead: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.text2 },
+  frame: { borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.ink },
+  camera: { height: size.hero },
+  hint: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   denied: { gap: space.gap },
   body: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.ink },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
+  codeCard: {
+    gap: space.gap,
+    padding: space.card,
+    borderRadius: radius.card,
+    backgroundColor: colors.surface,
+    borderWidth: size.border,
+    borderColor: colors.surfaceBorder,
+  },
+  section: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
 });
