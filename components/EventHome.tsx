@@ -20,7 +20,9 @@ import { InlineError, LoadingState } from './ui/State';
 import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
 import { eventPlaceLine, getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
-import { sessionIsLive, upcomingSessions } from '../lib/services/sessionService';
+import { sessionIsLive, sessionMark, upcomingSessions } from '../lib/services/sessionService';
+import { isFeatureEnabled } from '../lib/web/eventFeatures';
+import { SummaryFlow } from './summary/SummaryFlow';
 import { t } from '../lib/i18n';
 
 // ask: pitanje koje je stiglo sa drugog ekrana (npr. „Pitaj o ovom predavanju“). Šalje se jednom.
@@ -125,6 +127,13 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
         left={<EventExit />}
         right={<InboxBell eventId={event.id} slug={slug} />}
       />
+      {isFeatureEnabled(event.features, 'summaries', event.access_mode) && facts.sessions.some((session) => sessionMark(event.starts_on, event.days, session, now) === 'ended') ? (
+        <Section title={t('summary.ready')}>
+          {facts.sessions.filter((session) => sessionMark(event.starts_on, event.days, session, now) === 'ended').map((session) => (
+            <SummaryFlow key={session.id} sessionId={session.id} sessionTitle={session.title} />
+          ))}
+        </Section>
+      ) : null}
       <View style={styles.hero}>
         <HomeMark />
         <Text style={styles.question}>{t('home.question')}</Text>

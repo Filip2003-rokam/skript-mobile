@@ -1,5 +1,4 @@
 import { supabase } from '../supabase';
-import type { SessionNoteDraft } from './voiceNoteService';
 
 export type SessionNote = {
   id: string;
@@ -46,18 +45,3 @@ export async function listMySessionNotes(): Promise<SessionNote[]> {
   }));
 }
 
-// event_id popunjava triger iz predavanja; telefon šalje samo predavanje i tekst.
-export async function saveSessionNote(sessionId: string, draft: SessionNoteDraft): Promise<void> {
-  const { error } = await supabase.from('session_notes').insert({
-    session_id: sessionId,
-    summary: draft.summary,
-    takeaways: draft.takeaways,
-    transcript: draft.transcript || null,
-  });
-  if (error) throw error;
-}
-
-export async function deleteSessionNote(id: string): Promise<void> {
-  const { error } = await supabase.from('session_notes').delete().eq('id', id);
-  if (error) throw error;
-}

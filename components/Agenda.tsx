@@ -20,7 +20,7 @@ import { MyDay } from './agenda/MyDay';
 import { Segmented } from './ui/Segmented';
 import { sessionCalendarDraft } from '../lib/reminders';
 import { cardExtras } from './agenda/cardExtras';
-import { useSessionNotes } from './agenda/useSessionNotes';
+import { isFeatureEnabled } from '../lib/web/eventFeatures';
 import { useSavedSessions } from './agenda/useSavedSessions';
 import { withOfflineCache } from '../lib/offlineCache';
 import { OfflineNote } from './ui/OfflineNote';
@@ -50,9 +50,8 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const tabInset = useTabBarInset();
   const cover = useCoverCollapse();
   const { savedIds, setSavedIds, saveError, toggleSaved } = useSavedSessions(event, sessions, ready);
-  const notes = useSessionNotes(event?.id ?? null);
   const show = (session: SessionRow) => { setSelected(session); setOpen(true); };
-  const extras = cardExtras({ savedIds, toggleSaved, notes, show });
+  const extras = cardExtras({ savedIds, toggleSaved, show });
 
   useEffect(() => {
     if (loadedSlug.current !== slug) {
@@ -199,7 +198,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
         onToggleSave={selected ? () => void toggleSaved(selected) : undefined}
         calendar={selected ? sessionCalendarDraft(event, selected) : null}
         slug={slug}
-        note={selected ? (notes.get(selected.id) ?? null) : null}
+        summariesOn={isFeatureEnabled(event.features, 'summaries', event.access_mode)}
       />
     </Screen>
   );

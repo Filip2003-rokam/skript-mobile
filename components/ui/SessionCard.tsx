@@ -23,7 +23,7 @@ function initials(name: string) {
 }
 
 // Kartica predavanja kao u demou: vreme i sala u prvom redu, naslov, govornik, pločica desno.
-export function SessionCard({ session, mark = 'upcoming', onPress, saved = false, onToggleSave, noteReady = false, onNote }: SessionCardProps) {
+export function SessionCard({ session, mark = 'upcoming', onPress, saved = false, onToggleSave, onNote }: SessionCardProps) {
   const time = sessionClock(session.start_time);
   const end = sessionEndClock(session.start_time, session.duration_min);
   const when = session.duration_min != null ? `${session.duration_min} min · ${time}` : end ? `${time}–${end}` : time;
@@ -70,14 +70,14 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
             {who}
           </Text>
         ) : null}
-        {onNote && mark !== 'upcoming' ? (
+        {onNote && mark === 'ended' ? (
           <Pressable
             accessibilityRole="button"
             onPress={onNote}
-            style={({ pressed }) => [styles.notePill, noteReady && styles.noteReady, pressed && { transform: [{ scale: pressScale }] }]}
+            style={({ pressed }) => [styles.notePill, pressed && { transform: [{ scale: pressScale }] }]}
           >
-            <Feather name={noteReady ? 'file-text' : 'mic'} size={size.iconSm} color={colors.ink} />
-            <Text style={styles.noteText}>{noteReady ? t('session.noteReady') : t('session.recordNote')}</Text>
+            <Feather name="file-text" size={size.iconSm} color={colors.ink} />
+            <Text style={styles.noteText}>{t('summary.take')}</Text>
             <Feather name="arrow-right" size={size.iconSm} color={colors.ink} />
           </Pressable>
         ) : null}

@@ -7,9 +7,8 @@ import { Button } from '../ui/Button';
 import { InlineError } from '../ui/State';
 import { Segmented } from '../ui/Segmented';
 import { Sheet } from '../ui/Sheet';
-import { SessionNoteTab } from './SessionNoteTab';
+import { SummaryFlow } from '../summary/SummaryFlow';
 import { SessionRateTab } from './SessionRateTab';
-import type { SessionNote } from '../../lib/services/sessionNoteService';
 import { colors, fontSize, fonts, radius, size, space, trackingTight } from '../../constants/theme';
 import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
 import type { CalendarDraft } from '../../lib/reminders';
@@ -27,10 +26,10 @@ type SessionSheetProps = {
   onToggleSave?: () => void;
   calendar?: CalendarDraft | null;
   slug?: string;
-  note?: SessionNote | null;
+  summariesOn?: boolean;
 };
 
-export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null, slug, note = null }: SessionSheetProps) {
+export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null, slug, summariesOn = false }: SessionSheetProps) {
   // Izbor kartice važi za otvoreno predavanje; novo predavanje uvek kreće od beleške.
   const [choice, setChoice] = useState<{ id: string | null; tab: 'note' | 'rate' }>({ id: null, tab: 'note' });
   const tab = choice.id === session?.id ? choice.tab : 'note';
@@ -53,10 +52,10 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
           ))}
           <View style={styles.badges}>
             <Status mark={mark} />
-            {note ? (
+            {summariesOn && mark === 'ended' ? (
               <View style={styles.ready}>
                 <Feather name="file-text" size={size.iconSm} color={colors.ink} />
-                <Text style={styles.readyText}>{t('session.noteReady')}</Text>
+                <Text style={styles.readyText}>{t('summary.ready')}</Text>
               </View>
             ) : null}
           </View>
@@ -69,31 +68,21 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
             {mark !== 'ended' ? <CalendarButton item={calendar} /> : null}
           </View>
           {saveError ? <InlineError text={saveError} /> : null}
-          {mark === 'upcoming' ? (
-            <Text style={styles.upcoming}>{t('sessionNote.notStarted')}</Text>
-          ) : (
+          {mark === 'ended' && summariesOn ? (
             <>
               <Segmented
                 value={tab}
                 options={[
-                  { id: 'note', label: t('session.tabNote') },
+                  { id: 'note', label: t('summary.take') },
                   { id: 'rate', label: t('session.tabRate') },
                 ]}
                 onChange={(id) => setTab(id === 'rate' ? 'rate' : 'note')}
               />
-              {tab === 'note' ? (
-                <SessionNoteTab
-                  note={note}
-                  onRecord={() => {
-                    onClose();
-                    router.push({ pathname: '/session/[id]/note', params: { id: session.id } });
-                  }}
-                />
-              ) : (
-                <SessionRateTab key={session.id} sessionId={session.id} />
-              )}
+              {tab === 'note' ? <SummaryFlow sessionId={session.id} sessionTitle={session.title} /> : <SessionRateTab key={session.id} sessionId={session.id} />}
             </>
-          )}
+          ) : mark !== 'upcoming' ? (
+            <SessionRateTab key={session.id} sessionId={session.id} />
+          ) : null}
           {slug ? (
             <Button
               size="sm"

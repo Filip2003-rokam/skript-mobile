@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { EventExit } from '../../../../components/event/EventExit';
 import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
-import { SessionCard } from '../../../../components/ui/SessionCard';
+import { SummaryFlow } from '../../../../components/summary/SummaryFlow';
+import { SessionRateTab } from '../../../../components/agenda/SessionRateTab';
+import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, fontSize, fonts, size, space, trackingTight } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
@@ -14,7 +16,7 @@ import { getEventBySlug, eventPlaceLine, type EventRow } from '../../../../lib/s
 import { listSessions, sessionMark, type SessionRow } from '../../../../lib/services/sessionService';
 import { t } from '../../../../lib/i18n';
 
-// Privremeno, do faze 6: završena predavanja i ocena. Prava sadržina (beleške) dolazi kasnije.
+// Završena predavanja po danu: lične beleške i ocena.
 export default function FinishedScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const [sessions, setSessions] = useState<SessionRow[] | null>(null);
@@ -72,20 +74,39 @@ export default function FinishedScreen() {
         <EmptyState icon={<Feather name="check-circle" size={size.iconMd} color={colors.ink} />} text={t('eventNav.noneFinished')} />
       ) : null}
       <View style={styles.list}>
-        {ended.map((session) => (
-          <SessionCard
-            key={session.id}
-            session={session}
-            mark="ended"
-            onPress={() => router.push({ pathname: '/session/[id]/rate', params: { id: session.id } })}
-          />
+        {groupByDay(ended).map((group) => (
+          <View key={group.day} style={styles.day}>
+            <Text style={styles.dayTitle}>{t('agenda.dayN', { day: group.day })}</Text>
+            {group.sessions.map((session) => (
+              <View key={session.id} style={styles.talk}>
+                <Text style={styles.talkTitle}>{session.title}</Text>
+                {event && isFeatureEnabled(event.features, 'summaries', event.access_mode) ? (
+                  <SummaryFlow sessionId={session.id} sessionTitle={session.title} />
+                ) : null}
+                <SessionRateTab sessionId={session.id} />
+              </View>
+            ))}
+          </View>
         ))}
       </View>
     </Screen>
   );
 }
 
+function groupByDay(sessions: SessionRow[]): { day: number; sessions: SessionRow[] }[] {
+  const days = new Map<number, SessionRow[]>();
+  for (const session of sessions) {
+    const day = session.day ?? 1;
+    days.set(day, [...(days.get(day) ?? []), session]);
+  }
+  return [...days.entries()].sort((a, b) => a[0] - b[0]).map(([day, list]) => ({ day, sessions: list }));
+}
+
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
-  list: { gap: space.gap },
+  list: { gap: space.card },
+  day: { gap: space.gap },
+  dayTitle: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
+  talk: { gap: space.gap },
+  talkTitle: { fontFamily: fonts.display, fontSize: fontSize.fs19, color: colors.ink },
 });
