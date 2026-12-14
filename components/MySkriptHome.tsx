@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
+import { SaveEmail } from './auth/SaveEmail';
 import { Button } from './ui/Button';
 import { ConferenceList } from './home/ConferenceList';
 import { Card } from './ui/Card';
@@ -90,6 +91,7 @@ export function MySkriptHome() {
       </View>
       <Text accessibilityRole="header" style={styles.title}>{t('tabs.conferences')}</Text>
       {error ? <InlineError text={error} onRetry={retry} /> : null}
+      <SaveEmail />
 
       {empty ? (
         <EmptyState

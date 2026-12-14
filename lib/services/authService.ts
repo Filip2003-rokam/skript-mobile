@@ -26,6 +26,38 @@ export async function signIn(email: string, password: string) {
   return data.session;
 }
 
+// Supabase Auth, vodič Anonymous sign-ins (1.12.2026): signInAnonymously pravi authenticated nalog bez mejla.
+// Ime ide u raw_user_meta_data, a triger handle_new_user ga prepiše u profiles. Sesija ostaje u AsyncStorage (Expo vodič Using Supabase).
+export async function signInAnonymously(fullName: string) {
+  const { data, error } = await supabase.auth.signInAnonymously({
+    options: { data: { full_name: fullName.trim() } },
+  });
+  if (error) throw error;
+  return data.session;
+}
+
+// Convert an anonymous user: updateUser šalje kod, nalog još nije vezan dok se kod ne potvrdi.
+export async function sendEmailLink(email: string) {
+  const { data, error } = await supabase.auth.updateUser({ email: email.trim() });
+  if (error) throw error;
+  return data.user;
+}
+
+// auth-js 2.119: type email_change je OTP poslat na novi mejl posle updateUser. Posle toga refreshSession, jer stari token i dalje kaže is_anonymous.
+export async function confirmEmailLink(email: string, token: string) {
+  const address = email.trim();
+  const { data, error } = await supabase.auth.verifyOtp({ email: address, token: token.trim(), type: 'email_change' });
+  if (error) throw error;
+  const refreshed = await supabase.auth.refreshSession();
+  if (refreshed.error) throw refreshed.error;
+  const userId = refreshed.data.session?.user.id ?? data.user?.id;
+  if (userId) {
+    const { error: saveError } = await supabase.from('profile_private').update({ email: address }).eq('user_id', userId);
+    if (saveError) throw saveError;
+  }
+  return refreshed.data.session ?? data.session;
+}
+
 export async function signOut() {
   try {
     await unregisterPush();

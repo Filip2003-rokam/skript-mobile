@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { SaveEmail } from '../../../components/auth/SaveEmail';
 import { ContactList } from '../../../components/contact/ContactList';
 import { Button } from '../../../components/ui/Button';
 import { Screen } from '../../../components/ui/Screen';
@@ -53,6 +54,7 @@ export default function PeopleScreen() {
         <Feather name="mic" size={size.iconSm} color={colors.ink} />
       </Button>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {first(params.notice) === 'saved' ? <SaveEmail /> : null}
       <ContactList key={due ? 'due' : 'all'} version={version} initialDue={due} onSettled={() => setPulling(false)} />
     </Screen>
   );

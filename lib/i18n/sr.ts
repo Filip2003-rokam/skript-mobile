@@ -17,7 +17,7 @@ export const sr = {
     haveAccount: "Već imaš nalog? Prijavi se",
     joinHint: "Još jedan korak: napravi nalog, pa ulaziš na event. Kontakti i beleške ostaju ti i za sledeći event.",
     scanEvent: "Skeniraj QR eventa",
-    startBody: "Skeniraj QR kod eventa sa bine, ulaznice ili bedža. Nalog praviš posle, u jednom koraku.",
+    startBody: "Skeniraj QR kod eventa sa bine, ulaznice ili bedža. Ime je dovoljno da uđeš. Mejl vežeš kad hoćeš da sačuvaš podatke.",
     startTitle: "Upoznaj prave ljude na eventu",
     signIn: "Prijavi se",
   },
@@ -164,6 +164,12 @@ export const sr = {
     skipped: "Preskočeno",
     step: "{{current}} od {{total}}",
     whatDoYouDo: "Čime se baviš?",
+  },
+  entry: {
+    nameTitle: "Kako se zoveš?",
+    nameHint: "Jedno ime je dovoljno. Nema registracije ni lozinke.",
+    nameRequired: "Upiši ime.",
+    goIn: "Uđi na event",
   },
   fields: {
     company: "Firma",
@@ -364,6 +370,15 @@ export const sr = {
     statConnections: "Veze",
     statContacts: "Kontakti",
     statSaved: "Sačuvani",
+  },
+  saveEmail: {
+    title: "Sačuvaj na mejl",
+    body: "Kod na mejl veže ovaj nalog. Kontakti i beleške ostaju na njemu.",
+    send: "Pošalji kod",
+    code: "Kod iz mejla",
+    confirm: "Veži nalog",
+    sent: "Kod je poslat. Upiši ga ovde.",
+    done: "Mejl je vezan. Isti podaci su na nalogu.",
   },
   rating: {
     comment: "Komentar (nije obavezno)",

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -14,8 +15,10 @@ import { Roster } from './people/Roster';
 import { Suggestions } from './people/Suggestions';
 import { usePeople } from './people/usePeople';
 import { t } from '../lib/i18n';
+import { markNetworkAsked, networkWasAsked } from '../lib/networkAsked';
 import { eventPlaceLine } from '../lib/services/eventService';
-import { useState } from 'react';
+import { getMyEventProfile } from '../lib/services/attendeeService';
+import { guestMatchingOn } from '../lib/web/eventFeatures';
 import { MeetingBlock } from './meetings/MeetingBlock';
 import { ProposeMeetingSheet } from './meetings/ProposeMeetingSheet';
 import { useMeetings } from './meetings/useMeetings';
@@ -35,6 +38,21 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
   const meetings = useMeetings(data.event ?? null);
   const cover = useCoverCollapse();
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
+  const asked = useRef(false);
+
+  useEffect(() => {
+    const event = data.event;
+    if (!event || !data.ready || asked.current) return;
+    if (!guestMatchingOn(event.features, event.access_mode)) return;
+    asked.current = true;
+    void (async () => {
+      if (await networkWasAsked(event.id)) return;
+      const profile = await getMyEventProfile(event.id).catch(() => null);
+      const filled = Boolean(profile && (profile.role || profile.why.length || profile.offers.length || profile.needs.length));
+      await markNetworkAsked(event.id);
+      if (!filled) router.push({ pathname: '/event/[slug]/profile', params: { slug } });
+    })();
+  }, [data.event, data.ready, slug]);
 
   if (!data.event && !data.ready) {
     return (

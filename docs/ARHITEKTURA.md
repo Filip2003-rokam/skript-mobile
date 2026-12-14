@@ -46,7 +46,7 @@ Traka eventa (`/e/[slug]`) dolazi iz `guestNavTabs` (`lib/web/brandedNav.ts`). D
 | `_layout.tsx` | Čeka font i sesiju, pa otvara stek. Prijavljenom korisniku registruje push, prati dodir na obaveštenje i čuva jezik aplikacije na nalogu. | `getSession`, `registerForPush`, `listenForNotificationOpens`, `saveMyLanguage` |
 | `+native-intent.tsx` | Prevodi spoljni link: `skript://event/…` na karticu eventa, `https://…/e/slug` i `skript://e/slug` na `/e/[slug]`. | `getSession` |
 | `(auth)/start` | Prvi ekran bez naloga: „Skeniraj QR eventa“ i „Već imaš nalog? Prijavi se“. | — |
-| `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
+| `(auth)/login`, `(auth)/register` | Prijava lozinkom i nov nalog za one koji već tako ulaze. Ulaz na event ih ne traži. | `signIn`, `signUp` |
 | `(tabs)/index` | Konferencije: postojeći Moj Skript (event koji traje, brojke, follow-up na redu) i lista mojih eventa. Zupčanik vodi na Podešavanja. Tap na event otvara `/e/[slug]`. | `getMyEvents`, `listContacts`, `listMyEventStats` |
 | `(tabs)/people` | Svi kontakti sa svih eventa: pretraga, filter za follow-up, deljenje, plus i glasovna beleška. Stara adresa (`/people?view=requests&slug=…`) preusmerava na Ljude tog eventa. | `listContacts`, `getContactsForShare` |
 | `(tabs)/reminders` | Podsetnici: follow-up koji je na redu, sačuvana predavanja koja dolaze i sastanci koji dolaze, sa svih eventa. | `listContacts`, `getMyEvents`, `listSessions`, `listSavedSessionIds`, `listMeetings` |
@@ -63,7 +63,8 @@ Traka eventa (`/e/[slug]`) dolazi iz `guestNavTabs` (`lib/web/brandedNav.ts`). D
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |
 | `event/[slug]/welcome` | Kartica eventa (radi i pre prijave), dugme „Uđi“. | `getEventBySlug`, `getMyAttendance`, `getSession` |
-| `event/[slug]/profile` | Četiri koraka profila za event. | `getMyEventProfile`, `saveMyEventProfile` |
+| `event/[slug]/name` | Drugo pitanje ulaza: „Kako se zoveš?“. Anonimna prijava ako nema sesije, pa upis u `profiles` i `event_attendees`. | `enterWithName`, `signInAnonymously` |
+| `event/[slug]/profile` | Četiri koraka profila za mreženje. Otvara se prvi put na tabu Ljudi, i samo ako je matching uključen. | `getMyEventProfile`, `saveMyEventProfile` |
 | `contact/new` | Nov kontakt, ručno ili glasovnom beleškom. Sa mikrofona (`?voice=1`) snimanje kreće odmah, a rezultat je kartica „Ovo sam razumeo“: čuvanje jednim dodirom, Izmeni (forma) ili Snimi ponovo. Ako ime liči na postojeći kontakt, nudi se beleška na njemu umesto duplikata (`lib/contactMatch.ts`). | `createContact`, `createContactFromVoice`, `addVoiceToContact`, `listContacts`, `transcribeVoiceNote` |
 | `session/[id]/rate` | Ocena predavanja od 1 do 5 i komentar. Otvara se iz kartice predavanja i iz podsetnika posle predavanja. | `getSessionRow`, `getMyRating`, `saveMyRating` |
 | `contact/[id]` | Kontakt: izmena, brisanje, follow-up, nacrt mejla, čuvanje u imenik. | `getContact`, `updateContact`, `deleteContact`, `draftFollowUp`, `saveToPhoneContacts` (servis kontakata sam zakaže ili otkaže podsetnik za follow-up) |
@@ -74,7 +75,7 @@ Filteri u putanji su skraćeni. Pravi poziv doda `?select=...` i uslove, na prim
 
 | Servis | Funkcije | Kuda ide |
 | --- | --- | --- |
-| `authService` | `signUp`, `signIn`, `signOut`, `getSession`, `onAuthChange`, `authErrorMessage` | `/auth/v1/…`. Posle registracije triger `handle_new_user` upiše `profiles` i `profile_private`. Odjava prvo briše push token. |
+| `authService` | `signUp`, `signIn`, `signInAnonymously`, `sendEmailLink`, `confirmEmailLink`, `signOut`, `getSession`, `onAuthChange`, `authErrorMessage` | `/auth/v1/…`. Posle novog naloga triger `handle_new_user` upiše `profiles` i `profile_private`. Anonimni nalog nema mejl dok `updateUser({ email })` i `verifyOtp` (`email_change`) ne vežu isti `user id`. Odjava prvo briše push token. |
 | `eventService` | `getEventBySlug`, `getMyEvents`, `getMyAttendance`, `countLiveSessions` i račun datuma | `events`, `event_attendees`, `event_sessions` |
 | `sessionService` | `listSessions`, `upcomingSessions`, `sessionIsLive` i račun vremena | `event_sessions` |
 | `mySessionsService` | `listSavedSessionIds`, `setSessionSaved` | `saved_sessions` (samo svoji redovi) |
@@ -147,8 +148,13 @@ Trigeri koji nose pravila:
 
 1. Na „Skeniraj“ kamera pročita QR. `readSkriptQr` prepozna `skript://event/{slug}` ili link `/e/{slug}`. Kod osobe dobije poruku da se on skenira u Razmeni kontakt. Običan QR dobije poruku da to nije Skript kod.
 2. Otvara se `/event/{slug}/welcome`. Kartica se vidi i pre prijave, jer `events` i `event_sessions` smeju da čitaju i neprijavljeni (migracija 008).
-3. Bez naloga „Uđi“ zapamti event i otvori nov nalog. Posle registracije `_layout.tsx` uzme zapamćen event i nastavi ulazak, bez ponovnog skeniranja.
-4. Na „Uđi“ se slug čuva na telefonu, da mikrofon i nov kontakt znaju koji je event otvoren. Ako profil za event ne postoji, idu četiri koraka, a posle njih Ljudi na eventu; inače ekran eventa.
+3. „Uđi“ vodi na „Kako se zoveš?“. Ako nema sesije, `signInAnonymously` napravi nalog, triger upiše ime u `profiles`, a telefon upiše `event_attendees`. Posle toga je `/e/{slug}`. Nema registracije ni lozinke na ulazu. Ko već ima nalog sa lozinkom i već je na eventu, preskače ime i ulazi odmah.
+4. Na „Uđi“ se slug čuva na telefonu, da mikrofon i nov kontakt znaju koji je event otvoren. Četiri koraka profila za mreženje nisu na ulazu. Otvaraju se prvi put kad korisnik uđe u tab Ljudi, i samo ako je `guestMatchingOn`.
+5. Moj Skript, Podešavanja i čuvanje kontakta nude „Sačuvaj na mejl“. Kod veže anonimni nalog (`updateUser` + `verifyOtp`), a `user id` ostaje isti, pa kontakti i beleške ostaju. Prijava lozinkom ostaje za naloge koji je već imaju.
+
+Ovo je isti put kao `guest_token` na webu: gost uđe bez lozinke, a podaci pripadaju jednom identitetu koji se kasnije veže za mejl. Na webu je to token na redu učesnika i `claim_event_attendee`. Na telefonu je to `auth.uid()` anonimnog korisnika, pa postojeća RLS pravila rade bez posebnog tokena. `auth.jwt()->>'is_anonymous'` je `true` dok mejl nije vezan. Anonimni korisnik ima ulogu `authenticated`, isto kao nalog sa lozinkom.
+
+**Podešavanja koja se rade ručno u Supabase dashboardu, nisu u migraciji.** U Auth uključiti Anonymous sign-ins i Manual linking (bez ovog drugog mejl se ne veže za isti nalog). Uz to uključiti captcha (invisible CAPTCHA ili Cloudflare Turnstile) ili smanjiti limit po IP-u. Podrazumevani limit anonimnih prijava je 30 po IP adresi na sat. Posle vezivanja mejla klijent zove `refreshSession`, jer stari token i dalje nosi `is_anonymous: true`.
 
 ### Predlozi i slepo interesovanje
 

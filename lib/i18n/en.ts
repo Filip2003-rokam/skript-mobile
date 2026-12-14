@@ -21,7 +21,7 @@ export const en: WithoutFew<Dictionary> = {
     haveAccount: "Already have an account? Sign in",
     joinHint: "One more step: create an account and you're in. Your contacts and notes stay with you for the next event.",
     scanEvent: "Scan the event QR",
-    startBody: "Scan the event QR code from the stage, your ticket or your badge. You create an account afterwards, in one step.",
+    startBody: "Scan the event QR code from the stage, your ticket or your badge. Your name is enough to get in. Add an email when you want to keep the data.",
     startTitle: "Meet the right people at the event",
     signIn: "Sign in",
   },
@@ -167,6 +167,12 @@ export const en: WithoutFew<Dictionary> = {
     skipped: "Skipped",
     step: "{{current}} of {{total}}",
     whatDoYouDo: "What do you do?",
+  },
+  entry: {
+    nameTitle: "What's your name?",
+    nameHint: "A name is enough. No sign-up and no password.",
+    nameRequired: "Enter your name.",
+    goIn: "Enter the event",
   },
   fields: {
     company: "Company",
@@ -363,6 +369,15 @@ export const en: WithoutFew<Dictionary> = {
     statConnections: "Connections",
     statContacts: "Contacts",
     statSaved: "Saved",
+  },
+  saveEmail: {
+    title: "Save to email",
+    body: "A code sent to your email links this account. Contacts and notes stay on it.",
+    send: "Send code",
+    code: "Code from the email",
+    confirm: "Link account",
+    sent: "The code is on its way. Enter it here.",
+    done: "Email linked. The same data is on the account.",
   },
   rating: {
     comment: "Comment (optional)",

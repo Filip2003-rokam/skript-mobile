@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { rememberEntry } from '../../../../lib/pendingEntry';
 import { WelcomeCard } from '../../../../components/event/WelcomeCard';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
@@ -64,17 +63,17 @@ export default function EventWelcomeScreen() {
     setEntering(true);
     setError(null);
     try {
-      const session = await getSession();
-      if (!session) {
-        await rememberEntry(event.slug);
-        router.push('/register');
-        setEntering(false);
-        return;
-      }
       await setSlug(event.slug);
-      const attendance = await getMyAttendance(event.id);
-      if (attendance) router.replace(eventHref(event.slug));
-      else router.replace({ pathname: '/event/[slug]/profile', params: { slug: event.slug } });
+      const session = await getSession();
+      if (session) {
+        const attendance = await getMyAttendance(event.id);
+        if (attendance) {
+          router.replace(eventHref(event.slug));
+          return;
+        }
+      }
+      setEntering(false);
+      router.push({ pathname: '/event/[slug]/name', params: { slug: event.slug } });
     } catch (cause) {
       setError(authErrorMessage(cause));
       setEntering(false);

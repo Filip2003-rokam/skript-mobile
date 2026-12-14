@@ -8,6 +8,7 @@ import { authErrorMessage, signOut } from '../lib/services/authService';
 import { getEventBySlug } from '../lib/services/eventService';
 import { getMyEventProfile } from '../lib/services/attendeeService';
 import { getMyProfile, updateMyProfile, type MyProfile } from '../lib/services/profileService';
+import { SaveEmail } from './auth/SaveEmail';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
 import { Screen } from './ui/Screen';
@@ -134,6 +135,7 @@ export function Profile() {
         </Button>
         <Text accessibilityRole="header" style={styles.title}>{t('mySkript.settings')}</Text>
       </View>
+      <SaveEmail />
       {message ? <Text style={styles.notice}>{message}</Text> : null}
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <View style={styles.header}>
