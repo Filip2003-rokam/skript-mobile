@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { getConnected, getIncoming, getOutgoing, respond, type ConnectionPerson } from '../../lib/services/connectionService';
 import { getEventBySlug, type EventRow } from '../../lib/services/eventService';
+import { guestMatchingOn } from '../../lib/web/eventFeatures';
 import { authErrorMessage } from '../../lib/services/authService';
 import { expressInterest, listMine, removeInterest, skipPerson, type InterestPerson } from '../../lib/services/interestService';
 import { getSuggestions, refreshSuggestions, type Suggestion } from '../../lib/services/matchService';
@@ -98,7 +99,7 @@ export function usePeople(slug: string, rematch = false) {
           setMissing(false);
           setError(null);
           const key = `${row.id}:${rematch ? 'profile' : 'first'}`;
-          if (row.matching_enabled !== false && (rematch || nextSuggestions.length === 0) && !autoMatched.has(key)) {
+          if (guestMatchingOn(row.features, row.access_mode) && (rematch || nextSuggestions.length === 0) && !autoMatched.has(key)) {
             autoMatched.add(key);
             void runMatch(row.id);
           }

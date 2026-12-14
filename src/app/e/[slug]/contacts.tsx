@@ -9,7 +9,8 @@ import { Screen } from '../../../../components/ui/Screen';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, fontSize, fonts, size, trackingTight } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
-import { getEventBySlug } from '../../../../lib/services/eventService';
+import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
+import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
 import { t } from '../../../../lib/i18n';
 
 const recordPerson = () => router.push({ pathname: '/contact/new', params: { voice: '1' } });
@@ -17,7 +18,7 @@ const recordPerson = () => router.push({ pathname: '/contact/new', params: { voi
 // Kontakti samo ovog eventa. Glasovna beleška ide na isti ekran kao u Moj Skriptu.
 export default function EventContactsScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const [eventId, setEventId] = useState<string | null>(null);
+  const [event, setEvent] = useState<EventRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [pulling, setPulling] = useState(false);
@@ -29,7 +30,7 @@ export default function EventContactsScreen() {
       getEventBySlug(slug)
         .then((row) => {
           if (!active) return;
-          setEventId(row?.id ?? null);
+          setEvent(row);
           setError(row ? null : t('errors.eventMissingRescan'));
         })
         .catch((cause) => {
@@ -53,11 +54,13 @@ export default function EventContactsScreen() {
     >
       <EventExit />
       <Text accessibilityRole="header" style={styles.title}>{t('tabs.me')}</Text>
-      <Button label={t('voice.record')} variant="secondary" onPress={recordPerson}>
-        <Feather name="mic" size={size.iconSm} color={colors.ink} />
-      </Button>
+      {event && isFeatureEnabled(event.features, 'voice_notes', event.access_mode) ? (
+        <Button label={t('voice.record')} variant="secondary" onPress={recordPerson}>
+          <Feather name="mic" size={size.iconSm} color={colors.ink} />
+        </Button>
+      ) : null}
       {error ? <InlineError text={error} onRetry={() => setVersion((value) => value + 1)} /> : null}
-      {eventId ? <ContactList version={version} eventId={eventId} onSettled={() => setPulling(false)} /> : <LoadingState fill={false} />}
+      {event ? <ContactList version={version} eventId={event.id} onSettled={() => setPulling(false)} /> : <LoadingState fill={false} />}
     </Screen>
   );
 }

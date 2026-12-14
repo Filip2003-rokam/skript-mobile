@@ -1,7 +1,7 @@
 // Prepisano iz connectlog-5d7cd8eb/src/lib/brandedNav.ts @ f602c5eb5d4375cf51f6876bf287823943eb21b3
 // Uvoz isFeatureEnabled je lokalni (lib/web/eventFeatures.ts), isti uslovi.
 
-import { isFeatureEnabled, type EventFeatures } from "./eventFeatures";
+import { isFeatureEnabled, isOpenAccess, parseEventFeatures, type EventFeatures } from "./eventFeatures";
 
 export type GuestNavKey = "home" | "recap" | "agenda" | "finished" | "people" | "contacts";
 
@@ -25,21 +25,24 @@ export function guestNavTabs(opts: {
   return tabs;
 }
 
-/** Dok faza 2 ne donese pravo polje features, traka eventa je puna. */
-export const phase1Nav = {
-  openAccess: false,
-  hasAgenda: true,
-  features: {
-    matching: true,
-    directory: true,
-    contacts: true,
-    summaries: true,
-    ratings: true,
-    voice_notes: true,
-  },
-  summariesOn: true,
-  ratingsOn: true,
-};
+/** Ulaz za guestNavTabs iz reda eventa. Agenda prati qa ili ratings (kao na webu, bez brojanja sesija). Završeno prati summaries i ratings. */
+export function eventNavInput(event: { features?: EventFeatures; access_mode?: string | null }): {
+  openAccess: boolean;
+  hasAgenda: boolean;
+  features: EventFeatures;
+  summariesOn: boolean;
+  ratingsOn: boolean;
+} {
+  const features = parseEventFeatures(event.features);
+  const access = event.access_mode ?? "networking";
+  return {
+    openAccess: isOpenAccess(event),
+    hasAgenda: isFeatureEnabled(features, "qa", access) || isFeatureEnabled(features, "ratings", access),
+    features,
+    summariesOn: isFeatureEnabled(features, "summaries", access),
+    ratingsOn: isFeatureEnabled(features, "ratings", access),
+  };
+}
 
 /** Aktivan tab gostujuće trake za putanju. Početna samo na /e/:slug. */
 export function guestTabActive(pathname: string, slug: string, key: GuestNavKey): boolean {

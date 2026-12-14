@@ -160,7 +160,7 @@ export default function ContactScreen() {
       <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <ContactFacts contact={contact} />
-      <NoteCard note={contact.note} onSave={(value: NoteSave) => patch(value)} />
+      <NoteCard note={contact.note} eventId={contact.eventId} onSave={(value: NoteSave) => patch(value)} />
       <FollowUpCard
         note={contact.note}
         draft={contact.followUpDraft}

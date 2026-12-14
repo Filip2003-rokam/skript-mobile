@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { guestMatchingOn, parseEventFeatures } from '../../../lib/web/eventFeatures.ts';
 import {
   fallbackOpeners,
   fallbackWhy,
@@ -70,7 +71,7 @@ Deno.serve(async (request) => {
     const userId = await callerId(admin, request);
     if (!userId) return json({ error: m.signedOut }, 401);
 
-    const { data: event, error: eventError } = await admin.from('events').select('matching_enabled').eq('id', eventId).maybeSingle();
+    const { data: event, error: eventError } = await admin.from('events').select('features, access_mode').eq('id', eventId).maybeSingle();
     if (eventError) throw eventError;
     if (!event) return json({ error: m.off }, 400);
 
@@ -82,7 +83,7 @@ Deno.serve(async (request) => {
       .maybeSingle();
     if (mineError) throw mineError;
     if (!attendance) return json({ error: m.notAttendee }, 403);
-    if (!event.matching_enabled) return json({ error: m.off }, 400);
+    if (!guestMatchingOn(parseEventFeatures(event.features), event.access_mode)) return json({ error: m.off }, 400);
 
     const since = startOfZonedDay('Europe/Belgrade');
     const { data: runs, error: countError } = await admin

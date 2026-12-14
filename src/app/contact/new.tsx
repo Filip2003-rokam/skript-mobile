@@ -161,6 +161,7 @@ export default function NewContactScreen() {
         recordKey={recordKey}
         autoRecord={autoRecord}
         onResult={onVoice}
+        eventId={eventId}
         onSave={(value) => void saveDraft(value)}
         onAddTo={(value, id) => void addTo(value, id)}
         onEdit={edit}

@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Tabs, useLocalSearchParams } from 'expo-router';
 import { TabBar, type TabItem } from '../../../../components/ui/TabBar';
 import { colors, space } from '../../../../constants/theme';
 import { useCurrentEvent } from '../../../../lib/currentEvent';
 import { t } from '../../../../lib/i18n';
-import { guestNavTabs, guestPathForRoute, guestTabActive, phase1Nav, type GuestNavKey } from '../../../../lib/web/brandedNav';
+import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
+import { eventNavInput, guestNavTabs, guestPathForRoute, guestTabActive, type GuestNavKey } from '../../../../lib/web/brandedNav';
 
 const icons: Record<GuestNavKey, TabItem['icon']> = {
   home: 'home',
@@ -38,11 +39,32 @@ export default function EventModeLayout() {
   const { slug = '' } = useLocalSearchParams<{ slug: string }>();
   const { slug: current, setSlug } = useCurrentEvent();
 
+  const [event, setEvent] = useState<EventRow | null>(null);
+
   useEffect(() => {
     if (slug && slug !== current) setSlug(slug).catch(() => undefined);
   }, [slug, current, setSlug]);
 
-  const keys = guestNavTabs(phase1Nav);
+  useEffect(() => {
+    let active = true;
+    if (!slug) return;
+    getEventBySlug(slug)
+      .then((row) => {
+        if (active) setEvent(row);
+      })
+      .catch(() => {
+        if (active) setEvent(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  const keys = guestNavTabs(
+    event
+      ? eventNavInput(event)
+      : { openAccess: false, hasAgenda: false, features: {}, summariesOn: false, ratingsOn: false },
+  );
   const shown = new Set(keys.map((key) => routeName[key]));
 
   return (

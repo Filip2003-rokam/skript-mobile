@@ -100,13 +100,13 @@ Keš bez mreže (`lib/offlineCache.ts`) obmotava čitanja agende, sastanaka i ko
 
 ## 4. Baza
 
-Šema je u `supabase/migrations/` (001 do 011), redom kojim je nastajala.
+Šema je u `supabase/migrations/` (001 do 013), redom kojim je nastajala.
 
 | Tabela | Ko vidi | Ko menja |
 | --- | --- | --- |
 | `profiles` | ja i ljudi sa mog eventa (`shares_event`) | samo ja |
 | `profile_private` (mejl, telefon, LinkedIn) | samo ja | samo ja |
-| `events`, `event_sessions` | svi, i pre prijave | niko sa telefona |
+| `events`, `event_sessions` | svi, i pre prijave. `events` nosi `features` (jsonb), `access_mode` (`networking` ili `open`), `primary_color`, `description`, `end_date`, `recap_published`. Stari `matching_enabled` je `features.matching`. `event_sessions` ima `description`. | niko sa telefona: nema politike za upis, a `insert`/`update`/`delete` su oduzeti i od `authenticated` i od `anon` |
 | `event_attendees` | ljudi sa istog eventa | samo svoj red |
 | `interests` | samo moji klikovi | upis i brisanje svojih; šesti otvoreni odbija triger |
 | `connections` | samo veze u kojima učestvujem | primalac menja samo status; `accepted` iz telefona ne može da se upiše |
@@ -152,7 +152,7 @@ Trigeri koji nose pravila:
 
 ### Predlozi i slepo interesovanje
 
-1. Predlozi se prave sami: prvi put kad otvoriš Ljude na eventu i odmah posle čuvanja profila za event. Posle toga samo na „Osveži predloge“. Na vrhu predloga kartica „Kako Skript bira ljude“ kaže kad su napravljeni i po kojim pravilima. Poziv ide na `match-attendees`. Funkcija proveri da je korisnik na eventu i da danas nije bilo pet pokretanja (`match_runs`, zona Europe/Belgrade).
+1. Predlozi se prave sami: prvi put kad otvoriš Ljude na eventu i odmah posle čuvanja profila za event, ali samo ako je dodatak `matching` uključen (`guestMatchingOn`: ugašen je na `open` eventu i kad organizator isključi matching). Posle toga samo na „Osveži predloge“. Na vrhu predloga kartica „Kako Skript bira ljude“ kaže kad su napravljeni i po kojim pravilima. Poziv ide na `match-attendees`. Funkcija odbije event na kom taj dodatak nije uključen, pa proveri da je korisnik na eventu i da danas nije bilo pet pokretanja (`match_runs`, zona Europe/Belgrade).
 2. Iz kandidata izbaci postojeće veze, kontakte i ljude iz `interests`. `scoreCandidate` u `score.ts` da skor od 4 do 10 ili odbaci par. Ostane najviše deset.
 3. Gemini napiše razlog i dve poruke. Ako ne odgovori za 20 sekundi, ostaje lokalni tekst.
 4. „Zainteresovan“ upiše red u `interests`, koji druga strana ne može da pročita. Kad su oboje zainteresovani, `match_mutual_interest` upiše vezu, a `handle_connection_accepted` kontakte za oboje.
@@ -172,7 +172,7 @@ Trigeri koji nose pravila:
 ### Glasovna beleška i follow-up
 
 1. Mikrofon na traci, ili ponuda posle razmene, snima najviše 30 sekundi. Snimanje radi i kad se ekran zaključa.
-2. `voice-note` prepiše snimak i vrati belešku sa temom razgovora. Dnevni limit je 20 obrada (`voice_note_runs`).
+2. `voice-note` prepiše snimak i vrati belešku sa temom razgovora. Pre toga proveri `voice_notes` istim pravilom kao `isFeatureEnabled` (na `open` eventu je uvek ugašeno). Telefon šalje `event_id`. Dnevni limit je 20 obrada (`voice_note_runs`).
 3. Aplikacija pokaže šta je razumela. Ako izgovoreno ime liči na kontakt koji već imaš (sve izgovorene reči postoje u imenu, bez obzira na kvačice), nudi „Dodaj belešku“ na taj kontakt, pa beleška ide ispod stare. Inače „Sačuvaj kontakt“ pravi nov i otvara ga.
 4. „Napiši follow-up“ napravi nacrt mejla iz beleške, kraći ili formalniji po želji. „Otvori u mejlu“ otvara poštu korisnika. Skript ništa ne šalje sam.
 

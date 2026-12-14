@@ -14,6 +14,7 @@ export type NoteSave = { note: string | null; followUpDate?: string | null; foll
 
 type NoteCardProps = {
   note: string | null;
+  eventId?: string | null;
   startRecording?: boolean;
   onSave: (value: NoteSave) => Promise<void>;
 };
@@ -21,7 +22,7 @@ type NoteCardProps = {
 type Mode = 'view' | 'write' | 'record' | 'review';
 
 // Jedno mesto za belešku: pregled, pisanje i snimanje, sa ispravkom pre čuvanja.
-export function NoteCard({ note, startRecording = false, onSave }: NoteCardProps) {
+export function NoteCard({ note, eventId, startRecording = false, onSave }: NoteCardProps) {
   const [mode, setMode] = useState<Mode>(startRecording ? 'record' : 'view');
   const [text, setText] = useState('');
   const [voice, setVoice] = useState<VoiceDraft | null>(null);
@@ -96,7 +97,7 @@ export function NoteCard({ note, startRecording = false, onSave }: NoteCardProps
           {current ? <Text style={styles.note}>{current}</Text> : <Text style={styles.empty}>{t('contact.notePlaceholder')}</Text>}
           {mode === 'record' ? (
             <View style={styles.record}>
-              <VoiceNote autoStart label={t('contact.record')} onResult={fromVoice} />
+              <VoiceNote autoStart eventId={eventId} label={t('contact.record')} onResult={fromVoice} />
               <Button label={t('common.cancel')} size="sm" variant="ghost" onPress={cancel} />
             </View>
           ) : (

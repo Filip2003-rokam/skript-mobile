@@ -1,10 +1,22 @@
-import { guestNavTabs, guestTabActive, phase1Nav } from './brandedNav';
+import { eventNavInput, guestNavTabs, guestTabActive } from './brandedNav';
 
 const base = { openAccess: false, hasAgenda: true, features: {}, summariesOn: true, ratingsOn: false };
 
 describe('guestNavTabs', () => {
-  it('faza 1, sve uključeno: početna, agenda, završeno, ljudi, kontakti', () => {
-    expect(guestNavTabs(phase1Nav)).toEqual(['home', 'agenda', 'finished', 'people', 'contacts']);
+  it('event A, networking sa svim dodacima: početna, agenda, završeno, ljudi, kontakti', () => {
+    const tabs = guestNavTabs(eventNavInput({
+      access_mode: 'networking',
+      features: { summaries: true, qa: true, ratings: true, directory: true, matching: true, contacts: true, voice_notes: true },
+    }));
+    expect(tabs).toEqual(['home', 'agenda', 'finished', 'people', 'contacts']);
+  });
+
+  it('event B, open samo sa beleškama, pitanjima i ocenama: početna, agenda, završeno', () => {
+    const tabs = guestNavTabs(eventNavInput({
+      access_mode: 'open',
+      features: { summaries: true, qa: true, ratings: true },
+    }));
+    expect(tabs).toEqual(['home', 'agenda', 'finished']);
   });
 
   it('sakrije Završeno kad su i beleške i ocene ugašene', () => {

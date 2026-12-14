@@ -17,6 +17,7 @@ type VoiceFirstProps = {
   error: string | null;
   recordKey: number;
   autoRecord: boolean;
+  eventId: string | null;
   onResult: (draft: VoiceDraft) => void;
   onSave: (draft: VoiceDraft) => void;
   onAddTo: (draft: VoiceDraft, contactId: string) => void;
@@ -50,7 +51,7 @@ export function VoiceFirst(props: VoiceFirstProps) {
         />
       ) : (
         <>
-          <VoiceNote key={props.recordKey} stage autoStart={props.autoRecord} onResult={props.onResult} />
+          <VoiceNote key={props.recordKey} stage autoStart={props.autoRecord} eventId={props.eventId} onResult={props.onResult} />
           <Button label={t('contact.typeInstead')} variant="ghost" onPress={props.onType}>
             <Feather name="edit-3" size={size.iconSm} color={colors.ink} />
           </Button>

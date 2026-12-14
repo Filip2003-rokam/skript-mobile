@@ -39,7 +39,7 @@ export function SavedSwap({ contact, onLater, onSave }: SavedSwapProps) {
         </>
       ) : (
         <>
-          <NoteCard note={contact.note} startRecording onSave={onSave} />
+          <NoteCard note={contact.note} eventId={contact.eventId} startRecording onSave={onSave} />
           <Button label={t('common.done')} variant="ghost" onPress={onLater} />
         </>
       )}

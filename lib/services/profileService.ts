@@ -68,7 +68,7 @@ export async function listMyEventStats(): Promise<EventStat[]> {
   const session = await getSession();
   if (!session) throw new Error(t('errors.signedOut'));
   const id = session.user.id;
-  const eventColumns = 'id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url';
+  const eventColumns = 'id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, features, access_mode, primary_color, description, end_date, recap_published';
   const [attended, contacts, connections, saved] = await Promise.all([
     supabase.from('event_attendees').select(`events(${eventColumns})`).eq('user_id', id),
     supabase.from('contacts').select('event_id').eq('owner_id', id),

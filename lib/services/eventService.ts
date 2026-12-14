@@ -1,7 +1,7 @@
 import { supabase } from '../supabase';
 import type { EventRow } from '../../types/database';
 import { getSession } from './authService';
-import { appLanguage, t } from '../i18n';
+import { parseEventFeatures } from '../web/eventFeatures';
 
 export type { EventRow };
 
@@ -13,6 +13,7 @@ type SessionClock = {
 
 export { eventPhase, localDay, type EventPhase } from '../eventPhase';
 import { eventPhase, localDay } from '../eventPhase';
+import { appLanguage, t } from '../i18n';
 
 export function formatStartDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
@@ -64,27 +65,32 @@ async function userId(): Promise<string> {
   return session.user.id;
 }
 
+const eventColumns = 'id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, features, access_mode, primary_color, description, end_date, recap_published';
+
+function asEvent(row: EventRow): EventRow {
+  return {
+    ...row,
+    features: parseEventFeatures(row.features),
+    access_mode: row.access_mode === 'open' ? 'open' : 'networking',
+    recap_published: row.recap_published === true,
+    rooms: row.rooms ?? [],
+  };
+}
+
 export async function getEventBySlug(slug: string): Promise<EventRow | null> {
-  const { data, error } = await supabase
-    .from('events')
-    .select('id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, matching_enabled')
-    .eq('slug', slug)
-    .maybeSingle();
+  const { data, error } = await supabase.from('events').select(eventColumns).eq('slug', slug).maybeSingle();
   if (error) throw error;
-  return data;
+  return data ? asEvent(data) : null;
 }
 
 export async function getMyEvents(): Promise<EventRow[]> {
   const id = await userId();
-  const { data, error } = await supabase
-    .from('event_attendees')
-    .select('events(id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, matching_enabled)')
-    .eq('user_id', id);
+  const { data, error } = await supabase.from('event_attendees').select(`events(${eventColumns})`).eq('user_id', id);
   if (error) throw error;
   return (data ?? []).flatMap((row) => {
     const event = row.events as EventRow | EventRow[] | null;
     if (!event) return [];
-    return Array.isArray(event) ? event : [event];
+    return (Array.isArray(event) ? event : [event]).map(asEvent);
   });
 }
 

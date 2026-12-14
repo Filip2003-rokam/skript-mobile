@@ -30,7 +30,7 @@ async function main() {
   const { data: event, error: eventError } = await supabase
     .from('events')
     .upsert(
-      { slug, name: 'Prodigi Business Summit 2026', city: 'Beograd', starts_on: date, days: 2, rooms: ['Main Stage', 'Startup Stage'], color: '#4b2a8c', cover_url: cover, logo_url: logo, matching_enabled: true },
+      { slug, name: 'Prodigi Business Summit 2026', city: 'Beograd', starts_on: date, days: 2, rooms: ['Main Stage', 'Startup Stage'], color: '#4b2a8c', primary_color: '#4b2a8c', cover_url: cover, logo_url: logo, access_mode: 'networking', description: 'Mreženje, beleške, pitanja i ocene.', features: { summaries: true, qa: true, ratings: true, directory: true, matching: true, contacts: true, voice_notes: true } },
       { onConflict: 'slug' },
     )
     .select('id')

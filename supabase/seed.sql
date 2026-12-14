@@ -66,3 +66,21 @@ join (
     ('founders-week-belgrade', 'The funding conversation', 'Founders Lounge', 1, '14:30', array['Theo Marković']::text[])
 ) as s(slug, title, room, day, start_time, speakers)
   on e.slug = s.slug;
+
+-- A: networking, svi dodaci. B: open, samo beleške, pitanja i ocene. Različite boje, logo i naslovna.
+update public.events set
+  access_mode = 'networking',
+  primary_color = '#4b2a8c',
+  description = 'Mreženje, beleške, pitanja i ocene.',
+  logo_url = 'https://demo.skript.events/__l5e/assets-v1/b79b84d6-f852-4194-ab39-134843e18dab/fwb.svg',
+  features = '{"summaries":true,"qa":true,"ratings":true,"directory":true,"matching":true,"contacts":true,"voice_notes":true}'::jsonb
+where slug = 'startup-revolution-ai-summit';
+
+update public.events set
+  access_mode = 'open',
+  primary_color = '#b94267',
+  description = 'Otvoren event: beleške, pitanja i ocene, bez mreženja.',
+  cover_url = 'https://demo.skript.events/__l5e/assets-v1/b79b84d6-f852-4194-ab39-134843e18dab/fwb.svg',
+  logo_url = 'https://demo.skript.events/__l5e/assets-v1/d528dae9-3805-431c-86f8-aaafd66ca61e/hall.webp',
+  features = '{"summaries":true,"qa":true,"ratings":true}'::jsonb
+where slug = 'the5';
