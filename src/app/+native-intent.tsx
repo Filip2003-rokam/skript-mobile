@@ -19,10 +19,23 @@ function eventWelcome(path: string): string | null {
   return `/event/${decodeURIComponent(match[1])}/welcome`;
 }
 
+// https://…/e/slug i skript://e/slug otvaraju event režim.
+function eventMode(path: string): string | null {
+  const value = path.trim();
+  const match = /^(?:https?:\/\/[^/?#]+)?(?:skript:\/\/e\/|\/e\/)([^/?#]+)(\/[^?#]*)?/.exec(value);
+  if (!match) return null;
+  const slug = decodeURIComponent(match[1]);
+  const rest = match[2] ?? '';
+  if (rest === '/agenda' || rest === '/finished' || rest === '/people' || rest === '/contacts') return `/e/${slug}${rest}`;
+  return `/e/${slug}`;
+}
+
 export async function redirectSystemPath({ path }: { path: string; initial: boolean }): Promise<string> {
   try {
     const welcome = eventWelcome(path);
     if (welcome) return welcome;
+    const mode = eventMode(path);
+    if (mode) return mode;
     if (!bareLaunch(path)) return path;
     const session = await getSession();
     return session ? '/' : '/start';

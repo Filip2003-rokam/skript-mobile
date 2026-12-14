@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { Button } from './ui/Button';
+import { ConferenceList } from './home/ConferenceList';
 import { Card } from './ui/Card';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
@@ -87,7 +88,7 @@ export function MySkriptHome() {
           <Feather name="settings" size={size.iconMd} color={colors.ink} />
         </Button>
       </View>
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.home')}</Text>
+      <Text accessibilityRole="header" style={styles.title}>{t('tabs.conferences')}</Text>
       {error ? <InlineError text={error} onRetry={retry} /> : null}
 
       {empty ? (
@@ -116,8 +117,8 @@ export function MySkriptHome() {
       {empty ? null : (
         <View style={styles.stats}>
           <Stat value={data.contacts.length} label={t('mySkript.statPeople')} onPress={() => router.push('/people')} />
-          <Stat value={notes} label={t('mySkript.statNotes')} onPress={() => router.push('/notes')} />
-          <Stat value={data.events.length} label={t('mySkript.statEvents')} onPress={() => router.push('/events')} />
+          <Stat value={notes} label={t('mySkript.statNotes')} />
+          <Stat value={data.events.length} label={t('mySkript.statEvents')} />
         </View>
       )}
 
@@ -141,11 +142,19 @@ export function MySkriptHome() {
           ) : null}
         </View>
       )}
+      <ConferenceList />
     </Screen>
   );
 }
 
-function Stat({ value, label, onPress }: { value: number; label: string; onPress: () => void }) {
+function Stat({ value, label, onPress }: { value: number; label: string; onPress?: () => void }) {
+  const body = (
+    <>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </>
+  );
+  if (!onPress) return <View style={styles.stat}>{body}</View>;
   return (
     <Pressable
       accessibilityRole="button"
@@ -153,8 +162,7 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
       onPress={onPress}
       style={({ pressed }) => [styles.stat, pressed && { transform: [{ scale: pressScale }] }]}
     >
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      {body}
     </Pressable>
   );
 }

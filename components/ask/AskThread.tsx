@@ -12,7 +12,7 @@ function actionHref(action: AskAction, slug: string): Href {
   if (action === 'myDay') return eventAgendaHref(slug, 'myDay');
   if (action === 'people') return eventPeopleHref(slug);
   if (action === 'swap') return '/swap';
-  return '/notes';
+  return '/';
 }
 
 // Jedna poruka: pitanje desno, odgovor levo, a ispod odgovora prečice na ekrane.

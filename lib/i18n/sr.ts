@@ -526,8 +526,23 @@ export const sr = {
     notes: "Beleške",
     agenda: "Agenda",
     home: "Moj Skript",
+    conferences: "Konferencije",
+    reminders: "Podsetnici",
     me: "Ja",
     people: "Ljudi",
+  },
+  eventNav: {
+    home: "Početna",
+    recap: "Rekap",
+    finished: "Završene",
+    noneFinished: "Još nema završenih predavanja.",
+  },
+  reminders: {
+    due: "Follow-up na redu",
+    empty: "Nema ničega na redu.",
+    meeting: "Sastanak",
+    meetings: "Sastanci",
+    sessions: "Sačuvana predavanja",
   },
   eventList: {
     after: "Bio si",

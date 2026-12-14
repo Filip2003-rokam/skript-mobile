@@ -8,7 +8,7 @@ import { t } from '../../lib/i18n';
 type SessionNoteTabProps = {
   note: SessionNote | null;
   onRecord: () => void;
-  onOpenNotes: () => void;
+  onOpenNotes?: () => void;
 };
 
 // Beleška sa predavanja u panelu: ako postoji, sažetak i stavke; ako ne, jedno veliko dugme za snimanje.
@@ -43,7 +43,7 @@ export function SessionNoteTab({ note, onRecord, onOpenNotes }: SessionNoteTabPr
         <Button label={t('session.newNote')} size="sm" variant="secondary" onPress={onRecord}>
           <Feather name="mic" size={size.iconSm} color={colors.ink} />
         </Button>
-        <Button label={t('session.allNotes')} size="sm" variant="ghost" onPress={onOpenNotes} />
+        {onOpenNotes ? <Button label={t('session.allNotes')} size="sm" variant="ghost" onPress={onOpenNotes} /> : null}
       </View>
     </View>
   );

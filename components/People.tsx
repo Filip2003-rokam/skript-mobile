@@ -3,6 +3,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { colors, fontSize, fonts, size } from '../constants/theme';
 import { Button } from './ui/Button';
+import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
 import { EventHero } from './ui/EventHero';
 import { Screen } from './ui/Screen';
@@ -36,6 +37,7 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
   if (!data.event && !data.ready) {
     return (
       <Screen tabBar>
+        <EventExit />
         <LoadingState />
       </Screen>
     );
@@ -44,6 +46,7 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
   if (!data.event) {
     return (
       <Screen tabBar>
+        <EventExit />
         <View style={styles.center}>
           <EmptyState
             icon={<Feather name={data.error ? 'alert-circle' : 'users'} size={size.iconMd} color={colors.ink} />}

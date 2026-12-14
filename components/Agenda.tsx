@@ -5,6 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { AgendaFilters } from './agenda/AgendaFilters';
 import { AgendaList } from './agenda/AgendaList';
 import { SessionSheet } from './agenda/SessionSheet';
+import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
 import { EventHero } from './ui/EventHero';
 import { useTabBarInset } from './ui/TabBar';
@@ -114,6 +115,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   if (!event && !ready) {
     return (
       <Screen tabBar>
+        <EventExit />
         <LoadingState />
       </Screen>
     );
@@ -122,6 +124,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   if (!event) {
     return (
       <Screen tabBar>
+        <EventExit />
         <View style={styles.center}>
           <EmptyState
             icon={<Feather name={error ? 'alert-circle' : 'calendar'} size={size.iconMd} color={colors.ink} />}

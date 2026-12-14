@@ -135,6 +135,7 @@ export default function RootLayout() {
         <Stack.Screen name="event/[slug]/welcome" />
         <Stack.Protected guard={session !== null}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="e/[slug]" />
           <Stack.Screen name="swap" />
           <Stack.Screen name="event/[slug]/profile" />
           <Stack.Screen name="contact/new" />

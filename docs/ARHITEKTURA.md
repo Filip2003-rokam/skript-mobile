@@ -35,25 +35,30 @@ Ekrani (src/app/)
 
 ## 2. Navigacija i ekrani
 
-Aplikacija je **Moj Skript**: lični CRM sa svim što si radio na svim eventima. Web (connectlog.app) služi za salu na dan eventa, a aplikacija čuva ljude, beleške i follow-up posle eventa i preko više eventa. Isto mesto za nalog predviđa i web plan „Moj Skript“ (krug 3B).
+Van eventa aplikacija je **Moj Skript**: lični pregled sa svih eventa. Otvoren event zauzima ceo ekran i ima svoju donju traku, kao gostujući web na `/e/:slug`.
 
-Donja traka ima četiri taba i mikrofon u sredini: **Moj Skript, Ljudi, mikrofon, Beleške, Eventi**. Prva tri taba su sa svih eventa. Jedan event se otvara u tabu Eventi, i unutra su Agenda i Ljudi na eventu; traka ostaje, jer je Eventi stek unutar taba. Mikrofon odmah počinje snimanje glasovne beleške za nov kontakt. Ako u trenutnom eventu upravo traje predavanje, prvo pita „Šta snimaš?“: osobu ili to predavanje (`useLiveSessions` učita agendu unapred, pa pitanje stiže bez čekanja). Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi. Adrese do eventa pravi `lib/eventRoutes.ts`.
+Donja traka Moj Skripta ima tri taba: **Konferencije, Ljudi, Podsetnici**. Zupčanik na Konferencijama vodi na Podešavanja. Mikrofon nije u traci. Glasovna beleška za osobu je dugme na tabu Ljudi i na tabu Kontakti u eventu. Snimanje predavanja ostaje samo iz kartice predavanja, do faze 6.
+
+Traka eventa (`/e/[slug]`) dolazi iz `guestNavTabs` (`lib/web/brandedNav.ts`). Dok faza 2 ne donese pravo polje, uključene su Početna, Agenda, Završene, Ljudi i Kontakti. Gore levo na svakom ekranu eventa je „Moj Skript“ (`router.replace('/')`). Ulazak u event postavlja `currentEvent`. Ruta je putanja fajla, a `(auth)` i `(tabs)` su grupe čije se zagrade ne vide u adresi. Adrese do eventa pravi `lib/eventRoutes.ts`. Stare adrese iz push obaveštenja (`/agenda?…`, `/people?…`, `/events/slug`) preusmeravaju na nove.
 
 | Ekran | Šta prikazuje | Servisi |
 | --- | --- | --- |
 | `_layout.tsx` | Čeka font i sesiju, pa otvara stek. Prijavljenom korisniku registruje push, prati dodir na obaveštenje i čuva jezik aplikacije na nalogu. | `getSession`, `registerForPush`, `listenForNotificationOpens`, `saveMyLanguage` |
-| `+native-intent.tsx` | Prevodi spoljni link (`skript://…`, `https://…/e/slug`) u rutu aplikacije. | `getSession` |
+| `+native-intent.tsx` | Prevodi spoljni link: `skript://event/…` na karticu eventa, `https://…/e/slug` i `skript://e/slug` na `/e/[slug]`. | `getSession` |
 | `(auth)/start` | Prvi ekran bez naloga: „Skeniraj QR eventa“ i „Već imaš nalog? Prijavi se“. | — |
 | `(auth)/login`, `(auth)/register` | Prijava i nov nalog. Ko dođe sa kartice eventa, ide pravo na nov nalog, a posle njega na taj event. | `signIn`, `signUp` |
-| `(tabs)/index` | Moj Skript: event koji upravo traje (kartica „Sada“), brojke Ljudi, Beleške i Eventi, i follow-up koji je na redu sa svih eventa. Zupčanik vodi na Podešavanja. | `getMyEvents`, `listContacts` |
-| `(tabs)/people` | Svi kontakti sa svih eventa: pretraga, filter za follow-up, deljenje prikazanog spiska kao teksta (sistemski meni, `contactsAsText`) i plus. Stara adresa iz push obaveštenja (`/people?view=requests&slug=…`) preusmerava na Ljude na tom eventu. | `listContacts`, `getContactsForShare` |
-| `(tabs)/notes` | Beleške po eventu (`lib/notesByEvent.ts`): prvo moje beleške sa predavanja (sažetak i stavke, brisanje uz potvrdu), pa beleške o ljudima. Dodir na osobu otvara kontakt. | `listMySessionNotes`, `deleteSessionNote`, `listContacts` |
-| `(tabs)/events/index` | Moji eventi sa brojem kontakata, veza i sačuvanih, i skeniranje drugog. | `listMyEventStats` |
-| `(tabs)/events/[slug]` | Ekran eventa (`EventHome`): strelica nazad, zvonce, status, prekidač „Ovde sam“ dok event traje (upisuje `event_attendees.in_room`, koji pravila skora nagrađuju sa +1), dugmad Agenda i Ljudi na eventu, jedan red kartica (uživo, sledeće, koga upoznati, razmena, follow-up) i sledeća predavanja. Otvoren event postaje trenutni (`currentEvent`), da mikrofon i nov kontakt znaju za koji je event. | `getEventBySlug`; `loadHome` čita predloge, interesovanja, veze, kontakte i sesije; zvonce `listInbox`, `markInboxRead` |
-| `(tabs)/events/[slug]/agenda` | Agenda po danima i salama, i Moj dan: sačuvana predavanja i sastanci po vremenu, sa dugmetom za kalendar. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
-| `(tabs)/events/[slug]/people` | Ljudi na eventu: Predlozi (sa sačuvanim ljudima ispod), Zahtevi, Povezani. Na povezanoj osobi predlog sastanka. Povlačenje nadole osvežava ekran eventa, Agendu, Ljude na eventu i tabove. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting` |
-| `agenda` | Stara adresa iz push obaveštenja i podsetnika (`/agenda?view=myDay&slug=…`). Preusmerava na Agendu tog eventa, pa već objavljene funkcije ne treba menjati. | `currentEvent` |
-| `session/[id]/note` | Moja beleška sa predavanja: snimanje kreće odmah, AI vrati sažetak i do tri stavke, „Sačuvaj belešku“ upisuje i vodi na Beleške, „Snimi ponovo“ kreće iznova. Otvara se sa kartice predavanja (kad počne) i sa mikrofona dok predavanje traje. | `getSessionRow`, `transcribeSessionNote`, `saveSessionNote` |
+| `(tabs)/index` | Konferencije: postojeći Moj Skript (event koji traje, brojke, follow-up na redu) i lista mojih eventa. Zupčanik vodi na Podešavanja. Tap na event otvara `/e/[slug]`. | `getMyEvents`, `listContacts`, `listMyEventStats` |
+| `(tabs)/people` | Svi kontakti sa svih eventa: pretraga, filter za follow-up, deljenje, plus i glasovna beleška. Stara adresa (`/people?view=requests&slug=…`) preusmerava na Ljude tog eventa. | `listContacts`, `getContactsForShare` |
+| `(tabs)/reminders` | Podsetnici: follow-up koji je na redu, sačuvana predavanja koja dolaze i sastanci koji dolaze, sa svih eventa. | `listContacts`, `getMyEvents`, `listSessions`, `listSavedSessionIds`, `listMeetings` |
+| `e/[slug]` | Režim eventa. `_layout` postavlja `currentEvent` i crta traku iz `guestNavTabs`. | `setSlug` |
+| `e/[slug]/index` | Početna eventa (`EventHome`): bez strelice i bez dugmadi Agenda/Ljudi. Zvonce, status, „Ovde sam“, kartice i sledeća predavanja. Gore levo „Moj Skript“. | `getEventBySlug`; `loadHome`; zvonce `listInbox`, `markInboxRead` |
+| `e/[slug]/agenda` | Agenda po danima i salama, i Moj dan. | `listSessions`, `listSavedSessionIds`, `setSessionSaved`, `listMeetings`, `syncAgendaReminders`, `addToCalendar` |
+| `e/[slug]/finished` | Privremeno: završena predavanja i ocena. Prava sadržina je faza 6. | `getEventBySlug`, `listSessions` |
+| `e/[slug]/people` | Ljudi na eventu: Predlozi, Zahtevi, Povezani. | `getSuggestions`, `refreshSuggestions`, `expressInterest`, `skipPerson`, `removeInterest`, `listMine`, `getIncoming`, `getOutgoing`, `getConnected`, `respond`, `proposeMeeting`, `answerMeeting` |
+| `e/[slug]/contacts` | Kontakti sa ovog eventa (`event_id`) i glasovna beleška. | `listContacts`, `getEventBySlug` |
+| `agenda` | Stara adresa (`/agenda?view=myDay&slug=…`). Preusmerava na `/e/[slug]/agenda`. | `currentEvent` |
+| `events`, `events/[slug]` | Stare adrese liste i eventa. Vode na Konferencije, odnosno na `/e/[slug]`. | — |
+| `session/[id]/note` | Beleška sa predavanja. Otvara se samo iz kartice predavanja. Posle čuvanja vraća se nazad. | `getSessionRow`, `transcribeSessionNote`, `saveSessionNote` |
 | `settings` | Podešavanja: nalog, profil za trenutni event, podsetnici, jezik, odjava. | `getMyProfile`, `updateMyProfile`, `saveMyLanguage`, `signOut` |
 | `scan` | Kamera i polje „Kod eventa“. Prepozna kod eventa, kod osobe i obične linkove. | `readSkriptQr` |
 | `swap` | Razmena uživo: moj QR (važi 5 minuta) i „Skeniraj njihov“. Posle razmene ponuda za glasovnu belešku. | `issueSwapToken`, `revokeSwapToken`, `swapContact`, `getContact`, `updateContact` |

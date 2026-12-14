@@ -1,0 +1,130 @@
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { Screen } from '../ui/Screen';
+import { EmptyState } from '../ui/EmptyState';
+import { ErrorState, InlineError, LoadingState } from '../ui/State';
+import { colors, fontSize, fonts, size, space } from '../../constants/theme';
+import { followUpIsDue } from '../../lib/contactDates';
+import { eventAgendaHref } from '../../lib/eventRoutes';
+import { authErrorMessage } from '../../lib/services/authService';
+import { listContacts, type ContactListItem } from '../../lib/services/contactService';
+import { eventPhase, getMyEvents, type EventRow } from '../../lib/services/eventService';
+import { listMeetings, type Meeting } from '../../lib/services/meetingService';
+import { listSavedSessionIds } from '../../lib/services/mySessionsService';
+import { listSessions, sessionMark, type SessionRow } from '../../lib/services/sessionService';
+import { t } from '../../lib/i18n';
+import { Feather } from '@expo/vector-icons';
+
+type SavedTalk = { event: EventRow; session: SessionRow };
+type Due = { contacts: ContactListItem[]; talks: SavedTalk[]; meetings: { event: EventRow; meeting: Meeting }[] };
+
+function meetingAhead(event: EventRow, meeting: Meeting, now: Date): boolean {
+  if (meeting.view === 'closed') return false;
+  const timing = eventPhase(event.starts_on, event.days, now);
+  if (timing.phase === 'after') return false;
+  if (timing.phase === 'before') return true;
+  return meeting.day >= timing.day;
+}
+
+// Follow-up koji je na redu, pa sačuvana predavanja i sastanci koji još nisu prošli.
+export function Reminders() {
+  const [data, setData] = useState<Due | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [pulling, setPulling] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const now = new Date();
+      Promise.all([listContacts(), getMyEvents()])
+        .then(async ([contacts, events]) => {
+          const blocks = await Promise.all(events.map(async (event) => {
+            const sessions = await listSessions(event.id);
+            const saved = await listSavedSessionIds(sessions.map((session) => session.id));
+            const meetings = await listMeetings(event.id);
+            return { event, sessions, saved, meetings };
+          }));
+          if (!active) return;
+          setData({
+            contacts: contacts.filter((contact) => followUpIsDue(contact.followUpDate, contact.followUpDone, now)),
+            talks: blocks.flatMap(({ event, sessions, saved }) =>
+              sessions
+                .filter((session) => saved.has(session.id) && sessionMark(event.starts_on, event.days, session, now) !== 'ended')
+                .map((session) => ({ event, session })),
+            ),
+            meetings: blocks.flatMap(({ event, meetings }) =>
+              meetings.filter((meeting) => meetingAhead(event, meeting, now)).map((meeting) => ({ event, meeting })),
+            ),
+          });
+          setError(null);
+        })
+        .catch((cause) => {
+          if (active) setError(authErrorMessage(cause));
+        })
+        .finally(() => {
+          if (active) setPulling(false);
+        });
+      return () => {
+        active = false;
+      };
+    }, [attempt]),
+  );
+
+  const retry = () => setAttempt((value) => value + 1);
+  if (!data && error) {
+    return <Screen tabBar><ErrorState text={error} onRetry={retry} /></Screen>;
+  }
+  if (!data) return <Screen tabBar><LoadingState /></Screen>;
+  const empty = data.contacts.length === 0 && data.talks.length === 0 && data.meetings.length === 0;
+
+  return (
+    <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); retry(); }}>
+      <Text accessibilityRole="header" style={styles.title}>{t('tabs.reminders')}</Text>
+      {error ? <InlineError text={error} onRetry={retry} /> : null}
+      {empty ? <EmptyState icon={<Feather name="bell" size={size.iconMd} color={colors.ink} />} text={t('reminders.empty')} /> : null}
+      <Section title={t('reminders.due')} rows={data.contacts.map((contact) => ({
+        key: contact.id,
+        label: contact.fullName,
+        onPress: () => router.push({ pathname: '/contact/[id]', params: { id: contact.id } }),
+      }))} />
+      <Section title={t('reminders.sessions')} rows={data.talks.map(({ event, session }) => ({
+        key: session.id,
+        label: session.title,
+        meta: event.name,
+        onPress: () => router.push(eventAgendaHref(event.slug)),
+      }))} />
+      <Section title={t('reminders.meetings')} rows={data.meetings.map(({ event, meeting }) => ({
+        key: meeting.id,
+        label: meeting.otherName ?? t('reminders.meeting'),
+        meta: event.name,
+        onPress: () => router.push(eventAgendaHref(event.slug, 'myDay')),
+      }))} />
+    </Screen>
+  );
+}
+
+function Section({ title, rows }: { title: string; rows: { key: string; label: string; meta?: string; onPress: () => void }[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <View style={styles.block}>
+      <Text style={styles.section}>{title}</Text>
+      {rows.map((row) => (
+        <Pressable key={row.key} accessibilityRole="button" accessibilityLabel={row.label} onPress={row.onPress} style={styles.row}>
+          <Text style={styles.name}>{row.label}</Text>
+          {row.meta ? <Text style={styles.meta}>{row.meta}</Text> : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink },
+  block: { gap: space.tight },
+  section: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
+  row: { gap: space.tight / 2, paddingVertical: space.tight },
+  name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
+  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
+});

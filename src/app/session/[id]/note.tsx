@@ -43,14 +43,15 @@ export default function SessionNoteScreen() {
     };
   }, [sessionId, attempt]);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   async function save(value: SessionNoteDraft) {
     setSaving(true);
     setError(null);
     try {
       await saveSessionNote(sessionId, value);
-      router.replace('/notes');
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
     } catch (cause) {
       setError(authErrorMessage(cause));
       setSaving(false);

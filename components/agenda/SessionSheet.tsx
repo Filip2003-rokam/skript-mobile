@@ -88,10 +88,6 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
                     onClose();
                     router.push({ pathname: '/session/[id]/note', params: { id: session.id } });
                   }}
-                  onOpenNotes={() => {
-                    onClose();
-                    router.push('/notes');
-                  }}
                 />
               ) : (
                 <SessionRateTab key={session.id} sessionId={session.id} />

@@ -8,6 +8,6 @@ export default function OldAgendaLink() {
   const { slug: current, ready } = useCurrentEvent();
   const slug = slugParam || current;
   if (!slug && !ready) return null;
-  if (!slug) return <Redirect href="/events" />;
+  if (!slug) return <Redirect href="/" />;
   return <Redirect href={eventAgendaHref(slug, view === 'myDay' ? 'myDay' : 'agenda')} />;
 }

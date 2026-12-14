@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { People, type PeopleView } from '../../../../../components/People';
+import { People, type PeopleView } from '../../../../components/People';
 
 const views: PeopleView[] = ['suggestions', 'requests', 'connected'];
 

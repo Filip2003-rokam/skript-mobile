@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ContactList } from '../../../components/contact/ContactList';
+import { Button } from '../../../components/ui/Button';
 import { Screen } from '../../../components/ui/Screen';
-import { colors, fontSize, fonts, space, trackingTight } from '../../../constants/theme';
+import { colors, fontSize, fonts, size, space, trackingTight } from '../../../constants/theme';
 import { useCurrentEvent } from '../../../lib/currentEvent';
 import { eventPeopleHref, type EventPeopleView } from '../../../lib/eventRoutes';
 import { t } from '../../../lib/i18n';
@@ -20,7 +22,7 @@ const notices: Record<string, string> = {
   get deleted() { return t('common.deleted'); },
 };
 
-// Ljudi: svi kontakti sa svih eventa. Predlozi i zahtevi jednog eventa su u Eventi → event → Ljudi na eventu.
+// Ljudi: svi kontakti sa svih eventa. Glasovna beleška za osobu je ovde, ne u traci.
 export default function PeopleScreen() {
   const params = useLocalSearchParams<{ view?: string; slug?: string; due?: string; notice?: string }>();
   const { slug: current } = useCurrentEvent();
@@ -47,6 +49,9 @@ export default function PeopleScreen() {
       }}
     >
       <Text accessibilityRole="header" style={styles.title}>{t('tabs.people')}</Text>
+      <Button label={t('voice.record')} variant="secondary" onPress={() => router.push({ pathname: '/contact/new', params: { voice: '1' } })}>
+        <Feather name="mic" size={size.iconSm} color={colors.ink} />
+      </Button>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <ContactList key={due ? 'due' : 'all'} version={version} initialDue={due} onSettled={() => setPulling(false)} />
     </Screen>

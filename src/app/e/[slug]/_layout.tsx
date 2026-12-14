@@ -1,0 +1,79 @@
+import { useEffect } from 'react';
+import { Tabs, useLocalSearchParams } from 'expo-router';
+import { TabBar, type TabItem } from '../../../../components/ui/TabBar';
+import { colors, space } from '../../../../constants/theme';
+import { useCurrentEvent } from '../../../../lib/currentEvent';
+import { t } from '../../../../lib/i18n';
+import { guestNavTabs, guestPathForRoute, guestTabActive, phase1Nav, type GuestNavKey } from '../../../../lib/web/brandedNav';
+
+const icons: Record<GuestNavKey, TabItem['icon']> = {
+  home: 'home',
+  recap: 'rotate-ccw',
+  agenda: 'calendar',
+  finished: 'check-circle',
+  people: 'users',
+  contacts: 'user',
+};
+
+const routeName: Record<GuestNavKey, string> = {
+  home: 'index',
+  recap: 'index',
+  agenda: 'agenda',
+  finished: 'finished',
+  people: 'people',
+  contacts: 'contacts',
+};
+
+function label(key: GuestNavKey): string {
+  if (key === 'home') return t('eventNav.home');
+  if (key === 'recap') return t('eventNav.recap');
+  if (key === 'agenda') return t('tabs.agenda');
+  if (key === 'finished') return t('eventNav.finished');
+  if (key === 'people') return t('tabs.people');
+  return t('tabs.me');
+}
+
+// Ulazak u /e/[slug] postavlja trenutni event. Traka prati guestNavTabs.
+export default function EventModeLayout() {
+  const { slug = '' } = useLocalSearchParams<{ slug: string }>();
+  const { slug: current, setSlug } = useCurrentEvent();
+
+  useEffect(() => {
+    if (slug && slug !== current) setSlug(slug).catch(() => undefined);
+  }, [slug, current, setSlug]);
+
+  const keys = guestNavTabs(phase1Nav);
+  const shown = new Set(keys.map((key) => routeName[key]));
+
+  return (
+    <Tabs
+      tabBar={(props) => {
+        const name = props.state.routes[props.state.index]?.name ?? 'index';
+        const path = guestPathForRoute(slug, name);
+        const items: TabItem[] = keys.map((key) => ({ key: routeName[key], label: label(key), icon: icons[key] }));
+        const active = items.find((item, index) => guestTabActive(path, slug, keys[index]))?.key ?? name;
+        return (
+          <TabBar
+            items={items}
+            activeKey={active}
+            bottom={Math.max(props.insets.bottom, space.gap)}
+            onPress={(key) => {
+              const route = props.state.routes.find((item) => item.name === key);
+              if (route) props.navigateToTab(route.key);
+            }}
+          />
+        );
+      }}
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: { backgroundColor: colors.appBg, borderTopWidth: 0, elevation: 0, shadowOpacity: 0 },
+      }}
+    >
+      <Tabs.Screen name="index" options={{ href: shown.has('index') ? undefined : null, title: t('eventNav.home') }} />
+      <Tabs.Screen name="agenda" options={{ href: shown.has('agenda') ? undefined : null, title: t('tabs.agenda') }} />
+      <Tabs.Screen name="finished" options={{ href: shown.has('finished') ? undefined : null, title: t('eventNav.finished') }} />
+      <Tabs.Screen name="people" options={{ href: shown.has('people') ? undefined : null, title: t('tabs.people') }} />
+      <Tabs.Screen name="contacts" options={{ href: shown.has('contacts') ? undefined : null, title: t('tabs.me') }} />
+    </Tabs>
+  );
+}

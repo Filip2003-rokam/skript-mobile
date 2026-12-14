@@ -39,7 +39,7 @@ async function loadContacts(search: string): Promise<{ list: ContactListItem[]; 
 
 // Svi kontakti, sa svih eventa. Pretraga, filter za follow-up i plus za nov kontakt.
 // onSettled javlja kad se učitavanje završi (uspeh ili greška), za krug povuci-nadole.
-export function ContactList({ version, initialDue = false, onSettled }: { version: number; initialDue?: boolean; onSettled?: () => void }) {
+export function ContactList({ version, initialDue = false, eventId, onSettled }: { version: number; initialDue?: boolean; eventId?: string; onSettled?: () => void }) {
   const [search, setSearch] = useState('');
   const [due, setDue] = useState(initialDue);
   const [rows, setRows] = useState<ContactListItem[]>([]);
@@ -77,7 +77,8 @@ export function ContactList({ version, initialDue = false, onSettled }: { versio
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, version, attempt]);
 
-  const shown = due ? rows.filter((row) => followUpIsDue(row.followUpDate, row.followUpDone)) : rows;
+  const mine = eventId ? rows.filter((row) => row.eventId === eventId) : rows;
+  const shown = due ? mine.filter((row) => followUpIsDue(row.followUpDate, row.followUpDone)) : mine;
   const groups = new Map<string, ContactListItem[]>();
   for (const row of shown) {
     const key = row.eventName ?? t('contacts.noEvent');
@@ -122,7 +123,7 @@ export function ContactList({ version, initialDue = false, onSettled }: { versio
       {loaded && shown.length === 0 && !error ? (
         <EmptyState
           icon={<Feather name="book" size={size.iconMd} color={colors.ink} />}
-          text={rows.length ? t('contacts.noResults') : t('contacts.none')}
+          text={mine.length ? t('contacts.noResults') : t('contacts.none')}
         />
       ) : null}
       {names.map((name) => (

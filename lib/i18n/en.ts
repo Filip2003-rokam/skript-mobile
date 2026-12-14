@@ -525,8 +525,23 @@ export const en: WithoutFew<Dictionary> = {
     notes: "Notes",
     agenda: "Agenda",
     home: "My Skript",
+    conferences: "Conferences",
+    reminders: "Follow-ups",
     me: "Me",
     people: "People",
+  },
+  eventNav: {
+    home: "Home",
+    recap: "Recap",
+    finished: "Ended",
+    noneFinished: "No talks have ended yet.",
+  },
+  reminders: {
+    due: "Due follow-up",
+    empty: "Nothing coming up.",
+    meeting: "Meeting",
+    meetings: "Meetings",
+    sessions: "Saved talks",
   },
   eventList: {
     after: "You were there",
