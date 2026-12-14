@@ -1,0 +1,27 @@
+---
+description: Event režim se prenosi sa weba; web repo se ne menja
+alwaysApply: true
+---
+
+# Event režim
+
+Web repo `../connectlog-5d7cd8eb` je samo za čitanje. Nikad ga ne menjaj.
+
+Logika se prenosi sa weba, ne izmišlja se. Čistu funkciju kopiraj u `lib/web/` sa komentarom odakle je (putanja i commit) i sa testom.
+
+```ts
+// Iz connectlog-5d7cd8eb/src/lib/eventFeatures.ts @ d7df1a1
+export function homeLayoutOf(...) { ... }
+```
+
+Nove tabele i kolone imaju ista imena i oblik kao na webu. Razlika je samo `user_id` (`auth.uid()`) umesto `guest_token`.
+
+Ne koristi ništa sa weba što ne radi u React Native-u (Tailwind, Radix, lucide-react, react-router). Prenosi se izgled, tekst i pravila.
+
+Svaki tekst ide u `lib/i18n/sr.ts` i `en.ts`. Ako isti tekst postoji na webu (`src/i18n/locales/*/branded.json`), uzmi njega.
+
+Boje, slova i razmaci samo iz `constants/theme.ts`.
+
+Pre PR-a: `npx tsc --noEmit`, `npx expo lint`, `npm test`, `npm run test:db`. Sve mora da prođe.
+
+Jedna faza = jedna grana od svežeg `main`. Ne diraj ono što faza ne pominje.
