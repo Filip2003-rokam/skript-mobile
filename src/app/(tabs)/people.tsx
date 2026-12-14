@@ -3,7 +3,8 @@ import { StyleSheet, Text } from 'react-native';
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ContactList } from '../../../components/contact/ContactList';
 import { Screen } from '../../../components/ui/Screen';
-import { colors, fontSize, fonts, space, trackingTight } from '../../../constants/theme';
+import { ScreenHeader } from '../../../components/ui/ScreenHeader';
+import { colors, fontSize, fonts } from '../../../constants/theme';
 import { useCurrentEvent } from '../../../lib/currentEvent';
 import { eventPeopleHref, type EventPeopleView } from '../../../lib/eventRoutes';
 import { t } from '../../../lib/i18n';
@@ -46,7 +47,7 @@ export default function PeopleScreen() {
         setVersion((value) => value + 1);
       }}
     >
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.people')}</Text>
+      <ScreenHeader variant="tab" title={t('tabs.people')} />
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <ContactList key={due ? 'due' : 'all'} version={version} initialDue={due} onSettled={() => setPulling(false)} />
     </Screen>
@@ -54,6 +55,5 @@ export default function PeopleScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
 });

@@ -6,9 +6,9 @@ import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
-import { SkriptMark } from './ui/SkriptMark';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from './ui/State';
-import { colors, fontSize, fonts, pressScale, radius, size, space, trackingTight, trackingWide } from '../constants/theme';
+import { colors, fontSize, fonts, pressScale, radius, size, space, trackingWide } from '../constants/theme';
 import { followUpIsDue, toDisplayDate } from '../lib/contactDates';
 import { eventHref } from '../lib/eventRoutes';
 import { authErrorMessage } from '../lib/services/authService';
@@ -81,13 +81,12 @@ export function MySkriptHome() {
         retry();
       }}
     >
-      <View style={styles.top}>
-        <SkriptMark size={fontSize.fs22} />
-        <Button variant="icon" accessibilityLabel={t('mySkript.settings')} onPress={() => router.push('/settings')}>
-          <Feather name="settings" size={size.iconMd} color={colors.ink} />
-        </Button>
-      </View>
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.home')}</Text>
+      <ScreenHeader
+        variant="tab"
+        mark
+        title={t('tabs.home')}
+        actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]}
+      />
       {error ? <InlineError text={error} onRetry={retry} /> : null}
 
       {empty ? (
@@ -160,8 +159,6 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.gap },
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   now: { gap: space.tight * 2 },
   nowHead: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
   liveDot: { width: size.liveDot, height: size.liveDot, borderRadius: radius.pill, backgroundColor: colors.live },
@@ -175,7 +172,7 @@ const styles = StyleSheet.create({
   block: { gap: space.tight * 2 },
   section: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
-  rowText: { flex: 1, minWidth: 0 },
+  rowText: { flex: 1, minWidth: space.none },
   name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
 });

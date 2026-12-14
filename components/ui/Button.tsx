@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fontSize, fonts, opacity, pressScale, radius, shadow, size, space } from '../../constants/theme';
+import { colors, fontSize, fonts, opacity, pressScale, radius, shadow, size, space, touchInset } from '../../constants/theme';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'icon';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -45,7 +45,7 @@ export function Button({
         styles[variant],
         {
           height: height[buttonSize],
-          paddingHorizontal: variant === 'icon' ? 0 : padX[buttonSize],
+          paddingHorizontal: variant === 'icon' ? space.none : padX[buttonSize],
           width: variant === 'icon' ? height[buttonSize] : undefined,
           opacity: off ? opacity.disabled : 1,
         },
@@ -54,6 +54,7 @@ export function Button({
         style,
       ]}
       {...props}
+      hitSlop={touchInset(height[buttonSize])}
     >
       {loading ? <ActivityIndicator color={labelColor[variant]} /> : children}
       {!loading && label && variant !== 'icon' ? (

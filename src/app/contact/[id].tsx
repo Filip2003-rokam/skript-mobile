@@ -10,6 +10,7 @@ import { ContactEditModal } from '../../../components/ContactEditModal';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Screen } from '../../../components/ui/Screen';
+import { leaveScreen, ScreenHeader } from '../../../components/ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from '../../../components/ui/State';
 import { colors, fontSize, fonts, size, space } from '../../../constants/theme';
 import { authErrorMessage } from '../../../lib/services/authService';
@@ -130,6 +131,7 @@ export default function ContactScreen() {
   if (!ready && !contact) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('tabs.people')} />
         <LoadingState />
       </Screen>
     );
@@ -137,7 +139,7 @@ export default function ContactScreen() {
   if (error && !contact) {
     return (
       <Screen>
-        <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+        <ScreenHeader variant="stack" title={t('tabs.people')} />
         <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
@@ -145,11 +147,12 @@ export default function ContactScreen() {
   if (missing || !contact) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('tabs.people')} />
         <EmptyState
           icon={<Feather name="user" size={size.iconMd} color={colors.ink} />}
           text={t('contact.notFound')}
           action={t('common.back')}
-          onAction={() => router.back()}
+          onAction={leaveScreen}
         />
       </Screen>
     );
@@ -157,7 +160,7 @@ export default function ContactScreen() {
 
   return (
     <Screen scroll>
-      <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+      <ScreenHeader variant="stack" title={contact.fullName} />
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <ContactFacts contact={contact} />
       <NoteCard note={contact.note} onSave={(value: NoteSave) => patch(value)} />

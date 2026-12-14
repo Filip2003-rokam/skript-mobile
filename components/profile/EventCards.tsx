@@ -138,10 +138,10 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.display, fontSize: fontSize.fs22, color: colors.onPhoto, letterSpacing: fontSize.fs22 * trackingTight },
   place: { marginTop: space.tight / 2, fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.onPhotoDim },
   body: { flexDirection: 'row', alignItems: 'center', gap: space.gap, paddingHorizontal: space.card, paddingVertical: space.gap },
-  stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.tight, minWidth: 0 },
+  stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.tight, minWidth: space.none },
   value: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
   label: { flexShrink: 1, fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.text2 },
-  muted: { color: colors.text3 },
+  muted: { color: colors.textMuted },
   go: {
     width: size.buttonSm,
     height: size.buttonSm,

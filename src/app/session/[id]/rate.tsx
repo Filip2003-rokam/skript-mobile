@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Button } from '../../../../components/ui/Button';
 import { Chip } from '../../../../components/ui/Chip';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
+import { leaveScreen, ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from '../../../../components/ui/State';
 import { TextField } from '../../../../components/ui/TextField';
 import { colors, fontSize, fonts, size, space, trackingTight } from '../../../../constants/theme';
@@ -66,11 +67,10 @@ export default function RateSessionScreen() {
     }
   }
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/agenda'));
-
   if (loadError && !session) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('rating.title')} />
         <ErrorState text={loadError} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
@@ -78,13 +78,15 @@ export default function RateSessionScreen() {
   if (missing) {
     return (
       <Screen>
-        <EmptyState icon={<Feather name="calendar" size={size.iconMd} color={colors.ink} />} text={t('rating.missing')} action={t('common.back')} onAction={close} />
+        <ScreenHeader variant="stack" title={t('rating.title')} />
+        <EmptyState icon={<Feather name="calendar" size={size.iconMd} color={colors.ink} />} text={t('rating.missing')} action={t('common.back')} onAction={leaveScreen} />
       </Screen>
     );
   }
   if (!session) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('rating.title')} />
         <LoadingState />
       </Screen>
     );
@@ -92,14 +94,15 @@ export default function RateSessionScreen() {
   if (done) {
     return (
       <Screen>
-        <EmptyState icon={<Feather name="check" size={size.iconMd} color={colors.ink} />} text={t('rating.thanks')} action={t('common.back')} onAction={close} />
+        <ScreenHeader variant="stack" title={t('rating.title')} />
+        <EmptyState icon={<Feather name="check" size={size.iconMd} color={colors.ink} />} text={t('rating.thanks')} action={t('common.back')} onAction={leaveScreen} />
       </Screen>
     );
   }
 
   return (
     <Screen scroll>
-      <Text style={styles.kicker}>{t('rating.title')}</Text>
+      <ScreenHeader variant="stack" title={t('rating.title')} />
       <Text style={styles.title}>{session.title}</Text>
       {session.speakers.length > 0 ? <Text style={styles.meta}>{session.speakers.join(', ')}</Text> : null}
       <View style={styles.stars}>
@@ -117,13 +120,11 @@ export default function RateSessionScreen() {
       <Text style={styles.meta}>{t('rating.private')}</Text>
       {error ? <InlineError text={error} /> : null}
       <Button label={t('rating.save')} loading={saving} onPress={() => void save()} />
-      <Button label={t('common.back')} variant="ghost" onPress={close} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  kicker: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.text2 },
   title: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   stars: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },

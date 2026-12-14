@@ -5,8 +5,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Screen } from '../../../components/ui/Screen';
+import { ScreenHeader } from '../../../components/ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from '../../../components/ui/State';
-import { colors, fontSize, fonts, size, space, trackingTight, trackingWide } from '../../../constants/theme';
+import { colors, fontSize, fonts, size, space, trackingWide } from '../../../constants/theme';
 import { notesByEvent } from '../../../lib/notesByEvent';
 import { authErrorMessage } from '../../../lib/services/authService';
 import { listContacts, type ContactListItem } from '../../../lib/services/contactService';
@@ -86,7 +87,7 @@ export default function NotesScreen() {
         retry();
       }}
     >
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.notes')}</Text>
+      <ScreenHeader variant="tab" title={t('tabs.notes')} />
       <Text style={styles.lead}>{t('notes.lead')}</Text>
       {error ? <InlineError text={error} onRetry={retry} /> : null}
       {groups.length === 0 ? (
@@ -131,7 +132,6 @@ export default function NotesScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   lead: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   group: { gap: space.tight * 2 },
   event: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },

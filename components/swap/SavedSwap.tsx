@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     letterSpacing: fontSize.fs22 * trackingTight,
   },
   person: { flexDirection: 'row', alignItems: 'center', gap: space.gap, padding: space.gap },
-  identity: { flex: 1, minWidth: 0 },
+  identity: { flex: 1, minWidth: space.none },
   name: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
   role: { fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.text2 },
   body: { fontFamily: fonts.regular, fontSize: fontSize.fs13, lineHeight: fontSize.fs22, color: colors.text2 },

@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   card: { gap: space.gap },
   kicker: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
   note: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.ink },
-  empty: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.text3 },
+  empty: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.textMuted },
   field: { minHeight: size.field * 2.5, borderRadius: radius.control, textAlignVertical: 'top', paddingTop: space.gap },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },
   record: { gap: space.tight * 2 },

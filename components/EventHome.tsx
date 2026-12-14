@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: fonts.bold,
     fontSize: fontSize.fs11,
-    color: colors.text3,
+    color: colors.textMuted,
     letterSpacing: trackingWide,
     textAlign: 'center',
     textTransform: 'uppercase',

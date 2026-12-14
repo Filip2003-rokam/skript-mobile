@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   },
   identity: {
     flex: 1,
-    minWidth: 0,
+    minWidth: space.none,
   },
   name: {
     fontFamily: fonts.bold,

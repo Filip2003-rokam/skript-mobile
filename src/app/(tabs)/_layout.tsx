@@ -20,6 +20,12 @@ export default function TabLayout() {
       <Tabs
         tabBar={(props) => (
           <TabBar
+            items={[
+              { key: 'index', label: t('tabs.home'), icon: 'home' },
+              { key: 'people', label: t('tabs.people'), icon: 'users' },
+              { key: 'notes', label: t('tabs.notes'), icon: 'file-text' },
+              { key: 'events', label: t('tabs.events'), icon: 'calendar' },
+            ]}
             activeKey={props.state.routes[props.state.index]?.name ?? 'index'}
             bottom={Math.max(props.insets.bottom, space.gap)}
             onPress={(key) => {

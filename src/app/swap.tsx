@@ -9,8 +9,9 @@ import { SavedSwap } from '../../components/swap/SavedSwap';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Screen } from '../../components/ui/Screen';
+import { leaveScreen, ScreenHeader } from '../../components/ui/ScreenHeader';
 import { InlineError, LoadingState } from '../../components/ui/State';
-import { colors, fontSize, fonts, radius, size, space, trackingTight } from '../../constants/theme';
+import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
 import { useCurrentEvent } from '../../lib/currentEvent';
 import { readSkriptQr } from '../../lib/skriptQr';
 import { authErrorMessage } from '../../lib/services/authService';
@@ -108,6 +109,7 @@ export default function SwapScreen() {
   if (!slug) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('swap.title')} />
         <EmptyState icon={<Feather name="calendar" size={size.iconMd} color={colors.ink} />} text={t('swap.joinFirst')} action={t('swap.scanEvent')} onAction={() => router.push('/scan')} />
       </Screen>
     );
@@ -116,6 +118,7 @@ export default function SwapScreen() {
   if (!ready && !event) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('swap.title')} />
         <LoadingState />
       </Screen>
     );
@@ -124,6 +127,7 @@ export default function SwapScreen() {
   if (!event || !token && !saved) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('swap.title')} />
         <EmptyState
           icon={<Feather name="alert-circle" size={size.iconMd} color={colors.ink} />}
           text={error ?? t('swap.openFailed')}
@@ -137,9 +141,10 @@ export default function SwapScreen() {
   if (saved) {
     return (
       <Screen scroll>
+        <ScreenHeader variant="stack" title={t('swap.title')} />
         <SavedSwap
           contact={saved}
-          onLater={() => router.back()}
+          onLater={leaveScreen}
           onSave={async (value) => {
             await updateContact(saved.id, value);
           }}
@@ -150,7 +155,7 @@ export default function SwapScreen() {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>{t('swap.title')}</Text>
+      <ScreenHeader variant="stack" title={t('swap.title')} />
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       {token ? <SwapCode token={token} person={person} eventName={event.name} /> : null}
       <Text style={styles.note}>{t('swap.codeNote')}</Text>
@@ -170,18 +175,11 @@ export default function SwapScreen() {
           <Feather name="camera" size={size.iconMd} color={colors.onInk} />
         </Button>
       )}
-      <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.fs22,
-    color: colors.ink,
-    letterSpacing: fontSize.fs22 * trackingTight,
-  },
   note: { fontFamily: fonts.regular, fontSize: fontSize.fs13, lineHeight: fontSize.fs22, color: colors.text2, textAlign: 'center' },
   scanning: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink, textAlign: 'center' },
   scan: { gap: space.gap },

@@ -4,10 +4,11 @@ import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '../../../../components/ui/Button';
 import { Screen } from '../../../../components/ui/Screen';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from '../../../../components/ui/State';
 import { SessionNoteCard } from '../../../../components/notes/SessionNoteCard';
 import { VoiceNote } from '../../../../components/voice/VoiceNote';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../../../../constants/theme';
+import { colors, fontSize, fonts, size, space } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
 import { saveSessionNote } from '../../../../lib/services/sessionNoteService';
 import { getSessionRow, type SessionRow } from '../../../../lib/services/sessionService';
@@ -43,8 +44,6 @@ export default function SessionNoteScreen() {
     };
   }, [sessionId, attempt]);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
-
   async function save(value: SessionNoteDraft) {
     setSaving(true);
     setError(null);
@@ -60,6 +59,7 @@ export default function SessionNoteScreen() {
   if (loadError && session === undefined) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('sessionNote.title')} />
         <ErrorState text={loadError} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
@@ -68,6 +68,7 @@ export default function SessionNoteScreen() {
   if (session === undefined) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('sessionNote.title')} />
         <LoadingState />
       </Screen>
     );
@@ -75,12 +76,7 @@ export default function SessionNoteScreen() {
 
   return (
     <Screen scroll>
-      <View style={styles.top}>
-        <Button variant="icon" accessibilityLabel={t('common.back')} onPress={close}>
-          <Feather name="chevron-left" size={size.iconMd} color={colors.ink} />
-        </Button>
-        <Text accessibilityRole="header" style={styles.title}>{t('sessionNote.title')}</Text>
-      </View>
+      <ScreenHeader variant="stack" title={t('sessionNote.title')} />
       {session ? <Text style={styles.session}>{session.title}</Text> : <InlineError text={t('sessionNote.missing')} />}
       {session && !draft ? (
         <>
@@ -123,8 +119,6 @@ export default function SessionNoteScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.tight * 2, paddingTop: space.gap },
-  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   session: { fontFamily: fonts.semibold, fontSize: fontSize.fs17, color: colors.ink },
   lead: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },

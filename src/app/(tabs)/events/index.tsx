@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { EventCards } from '../../../../components/profile/EventCards';
 import { Button } from '../../../../components/ui/Button';
 import { Screen } from '../../../../components/ui/Screen';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from '../../../../components/ui/State';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../../../../constants/theme';
+import { colors, size } from '../../../../constants/theme';
 import { useCurrentEvent } from '../../../../lib/currentEvent';
 import { eventHref } from '../../../../lib/eventRoutes';
 import { authErrorMessage } from '../../../../lib/services/authService';
@@ -70,7 +70,7 @@ export default function EventsScreen() {
         retry();
       }}
     >
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.events')}</Text>
+      <ScreenHeader variant="tab" title={t('tabs.events')} />
       {error ? <InlineError text={error} onRetry={retry} /> : null}
       <EventCards events={events} current={current} onOpen={(slug) => router.push(eventHref(slug))} />
       {events.length > 0 ? (
@@ -81,7 +81,3 @@ export default function EventsScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
-});

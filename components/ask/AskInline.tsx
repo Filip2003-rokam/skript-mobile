@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
   muted: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   error: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.destructive },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.gap },
-  footnote: { flex: 1, fontFamily: fonts.regular, fontSize: fontSize.fs11, color: colors.text3 },
+  footnote: { flex: 1, fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.textMuted },
   reset: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink, textDecorationLine: 'underline' },
 });

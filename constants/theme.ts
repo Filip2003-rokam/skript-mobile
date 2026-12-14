@@ -5,7 +5,10 @@ export const colors = {
   ink: '#111114',
   onInk: '#FFFFFF',
   text2: '#55555F',
+  // Placeholder, neaktivna ikona i ukras. Premali kontrast za tekst koji se čita.
   text3: '#9A9AA5',
+  // Tiši tekst koji se čita (meta, fusnota, labela). 4,66:1 na appBg, 5,0:1 na beloj.
+  textMuted: '#6E6E78',
   surface: '#FFFFFF',
   surfaceBorder: 'rgba(17, 17, 20, 0.08)',
   hairline: 'rgba(17, 17, 20, 0.07)',
@@ -68,6 +71,7 @@ export const radius = {
 } as const;
 
 export const space = {
+  none: 0,
   edge: 20,
   gap: 12,
   card: 16,
@@ -79,6 +83,8 @@ export const space = {
 } as const;
 
 export const size = {
+  // Najmanja dodirna meta. Manje dugme dobija hitSlop, izgled se ne menja.
+  touch: 44,
   border: 1,
   ring: 2,
   dot: 4,
@@ -112,6 +118,11 @@ export const size = {
   markAura: 120,
   markTile: 84,
 } as const;
+
+// Koliko hitSlop treba sa svake strane da dodirna meta bude size.touch.
+export function touchInset(visual: number) {
+  return Math.max(0, (size.touch - visual) / 2);
+}
 
 export const pressScale = 0.97;
 export const pressScaleSurface = 0.98;
