@@ -13,11 +13,12 @@ type ScreenProps = {
   onRefresh?: () => void;
   /** Sadržaj ima svoj ScrollView koji sam ostavlja mesto za traku, pa ekran ne dodaje razmak na dnu. */
   flush?: boolean;
+  onScroll?: (y: number) => void;
 };
 
 export const keyboardBehavior = Platform.OS === 'ios' ? 'padding' : undefined;
 
-export function Screen({ children, scroll = false, tabBar = false, refreshing = false, onRefresh, flush = false }: ScreenProps) {
+export function Screen({ children, scroll = false, tabBar = false, refreshing = false, onRefresh, flush = false, onScroll }: ScreenProps) {
   const tabInset = useTabBarInset();
   const content = [styles.content, { paddingBottom: flush ? 0 : tabBar ? tabInset : space.edge }];
   return (
@@ -27,6 +28,8 @@ export function Screen({ children, scroll = false, tabBar = false, refreshing = 
           <ScrollView
             contentContainerStyle={content}
             keyboardShouldPersistTaps="handled"
+            scrollEventThrottle={16}
+            onScroll={onScroll ? (event) => onScroll(event.nativeEvent.contentOffset.y) : undefined}
             refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.ink} colors={[colors.ink]} /> : undefined}
           >
             {children}

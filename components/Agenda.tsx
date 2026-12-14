@@ -7,13 +7,13 @@ import { AgendaList } from './agenda/AgendaList';
 import { SessionSheet } from './agenda/SessionSheet';
 import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
-import { EventHero } from './ui/EventHero';
+import { EventCover, useCoverCollapse } from './ui/EventCover';
 import { useTabBarInset } from './ui/TabBar';
 import { Screen } from './ui/Screen';
 import { InlineError, LoadingState } from './ui/State';
 import { colors, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
-import { eventPhase, getEventBySlug, type EventRow } from '../lib/services/eventService';
+import { eventPhase, eventPlaceLine, getEventBySlug, type EventRow } from '../lib/services/eventService';
 import { listSessions, sessionMark, type SessionRow } from '../lib/services/sessionService';
 import { t } from '../lib/i18n';
 import { MyDay } from './agenda/MyDay';
@@ -48,6 +48,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const [offline, setOffline] = useState<string | null>(null);
   const meetings = useMeetings(event);
   const tabInset = useTabBarInset();
+  const cover = useCoverCollapse();
   const { savedIds, setSavedIds, saveError, toggleSaved } = useSavedSessions(event, sessions, ready);
   const notes = useSessionNotes(event?.id ?? null);
   const show = (session: SessionRow) => { setSelected(session); setOpen(true); };
@@ -145,11 +146,21 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   return (
     <Screen tabBar flush>
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.list, { paddingBottom: tabInset }]} keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={(scroll) => cover.onScroll(scroll.nativeEvent.contentOffset.y)}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }} tintColor={colors.ink} colors={[colors.ink]} />}
       >
         {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
         {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-        <EventHero eventName={event.name} slug={slug} />
+        <EventCover
+          variant="bar"
+          collapsed={cover.collapsed}
+          name={event.name}
+          place={eventPlaceLine(event)}
+          coverUri={event.cover_url}
+          logoUri={event.logo_url}
+          left={<EventExit />}
+        />
         <Segmented
           value={view}
           options={[

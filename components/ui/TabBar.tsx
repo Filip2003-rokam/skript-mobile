@@ -13,10 +13,10 @@ export function useTabBarInset() {
 }
 
 // Stavke dolaze spolja. Mikrofon je opcioni: bez njega su sve stavke u jednom redu.
-export function TabBar({ items, activeKey, onPress, onMic, bottom = 0 }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void; onMic?: () => void; bottom?: number }) {
+export function TabBar({ items, activeKey, onPress, onMic, bottom = 0, tone }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void; onMic?: () => void; bottom?: number; tone?: { active: string; onActive: string } }) {
   const renderTab = (item: TabItem) => {
     const active = item.key === activeKey;
-    const color = active ? colors.ink : colors.text3;
+    const color = active ? (tone?.onActive ?? colors.ink) : colors.text3;
     return (
       <Pressable
         key={item.key}
@@ -24,7 +24,7 @@ export function TabBar({ items, activeKey, onPress, onMic, bottom = 0 }: { items
         accessibilityLabel={item.label}
         accessibilityState={{ selected: active }}
         onPress={() => onPress(item.key)}
-        style={({ pressed }) => [styles.tab, active && styles.tabOn, pressed && { transform: [{ scale: pressScale }] }]}
+        style={({ pressed }) => [styles.tab, active && (tone ? { backgroundColor: tone.active } : styles.tabOn), pressed && { transform: [{ scale: pressScale }] }]}
       >
         <Feather name={item.icon} size={size.iconMd} color={color} />
         <Text style={[styles.label, { color }, active && styles.labelOn]}>{item.label}</Text>

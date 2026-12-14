@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Tabs, useLocalSearchParams } from 'expo-router';
+import { EventSplash, splashHold } from '../../../../components/event/EventSplash';
+import { EventThemeProvider, themeFromPrimary } from '../../../../components/event/EventTheme';
 import { TabBar, type TabItem } from '../../../../components/ui/TabBar';
 import { colors, space } from '../../../../constants/theme';
 import { useCurrentEvent } from '../../../../lib/currentEvent';
@@ -39,7 +41,9 @@ export default function EventModeLayout() {
   const { slug = '' } = useLocalSearchParams<{ slug: string }>();
   const { slug: current, setSlug } = useCurrentEvent();
 
-  const [event, setEvent] = useState<EventRow | null>(null);
+  const [loaded, setLoaded] = useState<{ slug: string; row: EventRow | null } | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
+  const event = loaded?.slug === slug ? loaded.row : null;
 
   useEffect(() => {
     if (slug && slug !== current) setSlug(slug).catch(() => undefined);
@@ -50,24 +54,45 @@ export default function EventModeLayout() {
     if (!slug) return;
     getEventBySlug(slug)
       .then((row) => {
-        if (active) setEvent(row);
+        if (!active) return;
+        setLoaded({ slug, row });
+        if (!row) setShown(slug);
       })
       .catch(() => {
-        if (active) setEvent(null);
+        if (!active) return;
+        setLoaded({ slug, row: null });
+        setShown(slug);
       });
     return () => {
       active = false;
     };
   }, [slug]);
 
+  useEffect(() => {
+    if (!event) return;
+    const timer = setTimeout(() => setShown(slug), splashHold);
+    return () => clearTimeout(timer);
+  }, [event, slug]);
+
+  const theme = themeFromPrimary(event?.primary_color || event?.color);
+  const hold = shown !== slug;
   const keys = guestNavTabs(
     event
       ? eventNavInput(event)
       : { openAccess: false, hasAgenda: false, features: {}, summariesOn: false, ratingsOn: false },
   );
-  const shown = new Set(keys.map((key) => routeName[key]));
+  const routes = new Set(keys.map((key) => routeName[key]));
+
+  if (hold) {
+    return (
+      <EventThemeProvider theme={theme}>
+        <EventSplash name={event?.name} logoUri={event?.logo_url} />
+      </EventThemeProvider>
+    );
+  }
 
   return (
+    <EventThemeProvider theme={theme}>
     <Tabs
       tabBar={(props) => {
         const name = props.state.routes[props.state.index]?.name ?? 'index';
@@ -79,6 +104,7 @@ export default function EventModeLayout() {
             items={items}
             activeKey={active}
             bottom={Math.max(props.insets.bottom, space.gap)}
+            tone={{ active: theme.accent, onActive: theme.onAccent }}
             onPress={(key) => {
               const route = props.state.routes.find((item) => item.name === key);
               if (route) props.navigateToTab(route.key);
@@ -91,11 +117,12 @@ export default function EventModeLayout() {
         tabBarStyle: { backgroundColor: colors.appBg, borderTopWidth: 0, elevation: 0, shadowOpacity: 0 },
       }}
     >
-      <Tabs.Screen name="index" options={{ href: shown.has('index') ? undefined : null, title: t('eventNav.home') }} />
-      <Tabs.Screen name="agenda" options={{ href: shown.has('agenda') ? undefined : null, title: t('tabs.agenda') }} />
-      <Tabs.Screen name="finished" options={{ href: shown.has('finished') ? undefined : null, title: t('eventNav.finished') }} />
-      <Tabs.Screen name="people" options={{ href: shown.has('people') ? undefined : null, title: t('tabs.people') }} />
-      <Tabs.Screen name="contacts" options={{ href: shown.has('contacts') ? undefined : null, title: t('tabs.me') }} />
+      <Tabs.Screen name="index" options={{ href: routes.has('index') ? undefined : null, title: t('eventNav.home') }} />
+      <Tabs.Screen name="agenda" options={{ href: routes.has('agenda') ? undefined : null, title: t('tabs.agenda') }} />
+      <Tabs.Screen name="finished" options={{ href: routes.has('finished') ? undefined : null, title: t('eventNav.finished') }} />
+      <Tabs.Screen name="people" options={{ href: routes.has('people') ? undefined : null, title: t('tabs.people') }} />
+      <Tabs.Screen name="contacts" options={{ href: routes.has('contacts') ? undefined : null, title: t('tabs.me') }} />
     </Tabs>
+    </EventThemeProvider>
   );
 }

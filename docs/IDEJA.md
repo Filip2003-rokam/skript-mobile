@@ -69,4 +69,4 @@ Kad se mobilna aplikacija bude spajala sa produkcijom:
 
 ## 7. Izgled
 
-Aplikacija je u Skript izgledu (žuta, Plus Jakarta Sans, Fredoka), a ne u bojama eventa. Od eventa se prikazuju samo slika i ime, na naslovnoj kartici i u „Mojim eventima“; boja eventa iz baze se ne koristi. Razlog: telefon se koristi i posle eventa, za kontakte i follow-up sa više eventa, pa aplikacija pripada korisniku i Skriptu, a ne jednom organizatoru. Na webu je obrnuto: tamo je event u prvom planu, jer se koristi u sali.
+Aplikacija van eventa je u Skript izgledu (žuta, Plus Jakarta Sans, Fredoka). U event režimu (`/e/[slug]`) važi boja tog eventa: aktivni tab, glavna dugmad, okvir predavanja uživo i čipovi dana i sala. Naslovna, logo i „by Skript“ pripadaju eventu. Moj Skript i Podešavanja ostaju u Skript žutoj, jer telefon posle eventa drži ljude i follow-up sa više eventa i pripada korisniku, a ne jednom organizatoru.

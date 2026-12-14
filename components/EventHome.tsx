@@ -13,12 +13,13 @@ import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
 import { HomeNext } from './home/HomeNext';
 import { EventExit } from './event/EventExit';
+import { EventCover } from './ui/EventCover';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
 import { InlineError, LoadingState } from './ui/State';
-import { colors, fontSize, fonts, size, space, trackingWide } from '../constants/theme';
+import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
-import { getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
+import { eventPlaceLine, getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
 import { sessionIsLive, upcomingSessions } from '../lib/services/sessionService';
 import { t } from '../lib/i18n';
 
@@ -116,16 +117,15 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
 
   return (
     <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }}>
+      <EventCover
+        name={event.name}
+        place={eventPlaceLine(event)}
+        coverUri={event.cover_url}
+        logoUri={event.logo_url}
+        left={<EventExit />}
+        right={<InboxBell eventId={event.id} slug={slug} />}
+      />
       <View style={styles.hero}>
-        <View style={styles.top}>
-          <EventExit />
-          <Text style={styles.eventName} numberOfLines={2}>
-            {event.name}
-          </Text>
-          <View style={styles.sideEnd}>
-            <InboxBell eventId={event.id} slug={slug} />
-          </View>
-        </View>
         <HomeMark />
         <Text style={styles.question}>{t('home.question')}</Text>
         <AskInline slug={slug} thread={thread} />
@@ -151,23 +151,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.gap,
     paddingTop: space.gap,
-  },
-  top: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sideEnd: {
-    alignItems: 'flex-end',
-  },
-  eventName: {
-    flex: 1,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.fs11,
-    color: colors.text3,
-    letterSpacing: trackingWide,
-    textAlign: 'center',
-    textTransform: 'uppercase',
   },
   question: {
     fontFamily: fonts.bold,

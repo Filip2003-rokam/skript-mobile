@@ -535,6 +535,8 @@ export const en: WithoutFew<Dictionary> = {
     recap: "Recap",
     finished: "Ended",
     noneFinished: "No talks have ended yet.",
+    by: "by",
+    poweredBy: "Powered by",
   },
   reminders: {
     due: "Due follow-up",

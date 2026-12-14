@@ -5,7 +5,7 @@ import { colors, fontSize, fonts, size } from '../constants/theme';
 import { Button } from './ui/Button';
 import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
-import { EventHero } from './ui/EventHero';
+import { EventCover, useCoverCollapse } from './ui/EventCover';
 import { Screen } from './ui/Screen';
 import { Segmented } from './ui/Segmented';
 import { InlineError, LoadingState } from './ui/State';
@@ -14,6 +14,7 @@ import { Roster } from './people/Roster';
 import { Suggestions } from './people/Suggestions';
 import { usePeople } from './people/usePeople';
 import { t } from '../lib/i18n';
+import { eventPlaceLine } from '../lib/services/eventService';
 import { useState } from 'react';
 import { MeetingBlock } from './meetings/MeetingBlock';
 import { ProposeMeetingSheet } from './meetings/ProposeMeetingSheet';
@@ -32,6 +33,7 @@ type PeopleProps = {
 export function People({ slug, view, rematch = false, onView }: PeopleProps) {
   const data = usePeople(slug, rematch);
   const meetings = useMeetings(data.event ?? null);
+  const cover = useCoverCollapse();
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
 
   if (!data.event && !data.ready) {
@@ -86,9 +88,18 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
       scroll
       refreshing={data.pulling}
       onRefresh={data.pull}
+      onScroll={cover.onScroll}
     >
       {data.error ? <InlineError text={data.error} onRetry={data.retry} /> : null}
-      <EventHero eventName={data.event.name} slug={slug} />
+      <EventCover
+        variant="bar"
+        collapsed={cover.collapsed}
+        name={data.event.name}
+        place={eventPlaceLine(data.event)}
+        coverUri={data.event.cover_url}
+        logoUri={data.event.logo_url}
+        left={<EventExit />}
+      />
       <Segmented
         value={view}
         options={tabs}

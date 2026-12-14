@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors, fontSize, fonts, radius, shadow, size, space } from '../../constants/theme';
+import { useEventTheme } from '../event/EventTheme';
 import { t } from '../../lib/i18n';
 
 type Option = { value: string; label: string };
@@ -40,9 +41,10 @@ export function AgendaFilters({ days, day, onDay, rooms, room, onRoom }: AgendaF
 
 function FilterSelect({ label, value, options, selected, onChange }: { label: string; value: string; options: Option[]; selected: string; onChange: (value: string) => void }) {
   const [open, setOpen] = useState(false);
+  const theme = useEventTheme();
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={() => setOpen(true)} style={styles.trigger}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={() => setOpen(true)} style={[styles.trigger, theme && { backgroundColor: theme.accentSoft, borderColor: theme.accent }]}>
         <Text style={styles.triggerText}>{value}</Text>
         <Feather name="chevron-down" size={fontSize.fs12} color={colors.text2} />
       </Pressable>
@@ -61,7 +63,7 @@ function FilterSelect({ label, value, options, selected, onChange }: { label: st
                 style={styles.item}
               >
                 <Text style={styles.itemText}>{option.label}</Text>
-                {option.value === selected ? <Feather name="check" size={fontSize.fs12} color={colors.ink} /> : null}
+                {option.value === selected ? <Feather name="check" size={fontSize.fs12} color={theme?.accent ?? colors.ink} /> : null}
               </Pressable>
             ))}
           </View>

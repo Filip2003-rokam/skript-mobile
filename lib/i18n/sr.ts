@@ -536,6 +536,8 @@ export const sr = {
     recap: "Rekap",
     finished: "Završene",
     noneFinished: "Još nema završenih predavanja.",
+    by: "by",
+    poweredBy: "Powered by",
   },
   reminders: {
     due: "Follow-up na redu",

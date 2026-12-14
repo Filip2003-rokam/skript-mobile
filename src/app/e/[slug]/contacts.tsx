@@ -4,12 +4,13 @@ import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ContactList } from '../../../../components/contact/ContactList';
 import { EventExit } from '../../../../components/event/EventExit';
+import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
 import { Button } from '../../../../components/ui/Button';
 import { Screen } from '../../../../components/ui/Screen';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, fontSize, fonts, size, trackingTight } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
-import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
+import { getEventBySlug, eventPlaceLine, type EventRow } from '../../../../lib/services/eventService';
 import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
 import { t } from '../../../../lib/i18n';
 
@@ -22,6 +23,7 @@ export default function EventContactsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [pulling, setPulling] = useState(false);
+  const cover = useCoverCollapse();
 
   useFocusEffect(
     useCallback(() => {
@@ -51,8 +53,19 @@ export default function EventContactsScreen() {
         setPulling(true);
         setVersion((value) => value + 1);
       }}
+      onScroll={cover.onScroll}
     >
-      <EventExit />
+      {event ? (
+        <EventCover
+          variant="bar"
+          collapsed={cover.collapsed}
+          name={event.name}
+          place={eventPlaceLine(event)}
+          coverUri={event.cover_url}
+          logoUri={event.logo_url}
+          left={<EventExit />}
+        />
+      ) : <EventExit />}
       <Text accessibilityRole="header" style={styles.title}>{t('tabs.me')}</Text>
       {event && isFeatureEnabled(event.features, 'voice_notes', event.access_mode) ? (
         <Button label={t('voice.record')} variant="secondary" onPress={recordPerson}>

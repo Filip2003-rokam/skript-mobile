@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, tileText, trackingTight } from '../../constants/theme';
+import { useEventTheme } from '../event/EventTheme';
 import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
 import { t } from '../../lib/i18n';
 
@@ -28,6 +29,7 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
   const when = session.duration_min != null ? `${session.duration_min} min · ${time}` : end ? `${time}–${end}` : time;
   const [first, ...others] = session.speakers;
   const who = others.length === 0 ? first : others.length === 1 ? `${first}, ${others[0]}` : `${first} +${others.length}`;
+  const theme = useEventTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,6 +38,7 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
       style={({ pressed }) => [
         styles.card,
         mark === 'live' && styles.live,
+        mark === 'live' && theme && { borderColor: theme.accent },
         pressed && { transform: [{ scale: pressScale }] },
       ]}
     >
