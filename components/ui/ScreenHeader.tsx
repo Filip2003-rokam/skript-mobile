@@ -13,7 +13,7 @@ export type HeaderAction = {
 };
 
 type ScreenHeaderProps =
-  | { variant: 'tab'; title: string; mark?: boolean; leading?: ReactNode; actions?: HeaderAction[]; plain?: boolean }
+  | { variant: 'tab'; title: string; mark?: boolean; leading?: ReactNode; actions?: HeaderAction[]; titleActions?: ReactNode; plain?: boolean }
   | { variant: 'stack'; title: string; action?: HeaderAction };
 
 // Kad nema istorije (obaveštenje, duboka veza), strelica vodi na početnu.
@@ -22,7 +22,7 @@ export function leaveScreen() {
   else router.replace('/');
 }
 
-// Jedno zaglavlje: tab ima isti razmak od vrha, stack ima strelicu i naslov u sredini.
+// Jedno zaglavlje: tab ima mark i akcije gore, naslov i akcije ekrana u drugom redu.
 // plain je samo naslov, kad naslovnu eventa već drži EventCover.
 export function ScreenHeader(props: ScreenHeaderProps) {
   if (props.variant === 'stack') {
@@ -50,7 +50,10 @@ export function ScreenHeader(props: ScreenHeaderProps) {
           ))}
         </View>
       </View>
-      <Text accessibilityRole="header" style={styles.tabTitle}>{props.title}</Text>
+      <View style={styles.titleRow}>
+        <Text accessibilityRole="header" numberOfLines={1} style={styles.tabTitle}>{props.title}</Text>
+        {props.titleActions}
+      </View>
     </View>
   );
 }
@@ -71,6 +74,7 @@ function HeaderButton({ icon, label, onPress }: HeaderAction) {
 const styles = StyleSheet.create({
   tab: { gap: space.tight },
   row: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.tight },
+  titleRow: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.gap },
   actions: { flexDirection: 'row', gap: space.tight },
   slot: { width: size.touch, height: size.touch },
   button: {
@@ -83,6 +87,8 @@ const styles = StyleSheet.create({
     ...shadow.soft,
   },
   tabTitle: {
+    flex: 1,
+    minWidth: space.none,
     fontFamily: fonts.display,
     fontSize: fontSize.fs30,
     color: colors.ink,

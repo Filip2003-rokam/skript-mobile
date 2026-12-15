@@ -12,13 +12,12 @@ type SessionClock = {
 };
 
 export { eventPhase, localDay, type EventPhase } from '../eventPhase';
-import { eventPhase, localDay } from '../eventPhase';
-import { appLanguage, t } from '../i18n';
+import { eventPhase } from '../eventPhase';
+import { dayLabel, rangeLabel } from '../format/date';
+import { t } from '../i18n';
 
 export function formatStartDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-');
-  if (appLanguage() === 'en') return `${Number(day)}/${Number(month)}/${year}`;
-  return `${Number(day)}. ${Number(month)}. ${year}.`;
+  return dayLabel(isoDate);
 }
 
 export function eventInitials(value: string): string {
@@ -27,18 +26,8 @@ export function eventInitials(value: string): string {
   return value.trim().slice(0, 2).toUpperCase();
 }
 
-function dayMonth(date: Date): string {
-  if (appLanguage() === 'en') return `${date.getDate()}/${date.getMonth() + 1}`;
-  return `${date.getDate()}. ${date.getMonth() + 1}.`;
-}
-
 export function eventDateLabel(startsOn: string | null, days: number | null): string {
-  if (!startsOn) return '';
-  const start = localDay(startsOn);
-  if (!days || days < 2) return dayMonth(start);
-  const end = new Date(start);
-  end.setDate(end.getDate() + days - 1);
-  return `${dayMonth(start)} – ${dayMonth(end)}`;
+  return rangeLabel(startsOn, days);
 }
 
 export function eventPlaceLine(event: EventRow): string {

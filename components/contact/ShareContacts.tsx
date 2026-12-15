@@ -7,6 +7,12 @@ import { contactsAsText } from '../../lib/contactShare';
 import { getContactsForShare } from '../../lib/services/contactService';
 import { t } from '../../lib/i18n';
 
+export async function shareContactIds(ids: string[]): Promise<void> {
+  const contacts = await getContactsForShare(ids);
+  const title = t('contacts.shareTitle', { count: contacts.length });
+  await Share.share({ title, message: contactsAsText(contacts) }, { subject: title });
+}
+
 // Deli kontakte koji su trenutno u listi (pretraga i filter važe) kroz sistemski meni telefona. Skript ništa ne šalje sam.
 export function ShareContacts({ ids, onError }: { ids: string[]; onError: (message: string | null) => void }) {
   const [busy, setBusy] = useState(false);
@@ -15,9 +21,7 @@ export function ShareContacts({ ids, onError }: { ids: string[]; onError: (messa
     setBusy(true);
     onError(null);
     try {
-      const contacts = await getContactsForShare(ids);
-      const title = t('contacts.shareTitle', { count: contacts.length });
-      await Share.share({ title, message: contactsAsText(contacts) }, { subject: title });
+      await shareContactIds(ids);
     } catch {
       onError(t('contacts.shareFailed'));
     } finally {

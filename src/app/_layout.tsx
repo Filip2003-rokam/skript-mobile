@@ -133,9 +133,12 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.appBg } }}>
         <Stack.Screen name="scan" />
         <Stack.Screen name="event/[slug]/welcome" />
+        <Stack.Screen name="event/[slug]/name" />
         <Stack.Protected guard={session !== null}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="e/[slug]" />
+          <Stack.Screen name="moj/[slug]" />
+          <Stack.Screen name="events/[slug]" />
           <Stack.Screen name="swap" />
           <Stack.Screen name="event/[slug]/profile" />
           <Stack.Screen name="contact/new" />

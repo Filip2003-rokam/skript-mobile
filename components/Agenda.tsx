@@ -32,7 +32,7 @@ const minute = 60_000;
 
 export type AgendaView = 'agenda' | 'myDay';
 
-export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?: AgendaView; onView?: (next: AgendaView) => void }) {
+export function Agenda({ slug, view = 'agenda', onView, openSessionId }: { slug: string; view?: AgendaView; onView?: (next: AgendaView) => void; openSessionId?: string }) {
   const [event, setEvent] = useState<EventRow | null>(null);
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [day, setDay] = useState(1);
@@ -46,6 +46,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const [pulling, setPulling] = useState(false);
   const loadedId = useRef<string | null>(null);
   const loadedSlug = useRef<string | null>(null);
+  const openedSession = useRef<string | null>(null);
   const [offline, setOffline] = useState<string | null>(null);
   const contactsOn = event ? isFeatureEnabled(event.features, 'contacts', event.access_mode) : false;
   const meetings = useMeetings(event, contactsOn);
@@ -113,6 +114,16 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
       };
     }, [slug, attempt]),
   );
+
+  useEffect(() => {
+    if (!openSessionId || openedSession.current === openSessionId) return;
+    const session = sessions.find((row) => row.id === openSessionId);
+    if (!session) return;
+    openedSession.current = openSessionId;
+    const count = event?.days && event.days > 0 ? event.days : 1;
+    if (session.day) setDay(Math.min(Math.max(session.day, 1), count));
+    show(session);
+  }, [openSessionId, sessions, event?.days]);
 
   if (!event && !ready) {
     return (

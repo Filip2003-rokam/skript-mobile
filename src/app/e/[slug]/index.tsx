@@ -7,11 +7,16 @@ import { getEventBySlug } from '../../../../lib/services/eventService';
 import { recapIsHome } from '../../../../lib/web/recap';
 
 export default function EventIndexScreen() {
-  const { slug, ask } = useLocalSearchParams<{ slug: string; ask?: string }>();
+  const { slug, ask, recap } = useLocalSearchParams<{ slug: string; ask?: string; recap?: string }>();
   const clearAsk = useCallback(() => router.setParams({ ask: undefined }), []);
-  const [mode, setMode] = useState<'loading' | 'home' | 'recap'>('loading');
+  const forceRecap = recap === '1';
+  const [mode, setMode] = useState<'loading' | 'home' | 'recap'>(forceRecap ? 'recap' : 'loading');
 
   useEffect(() => {
+    if (forceRecap) {
+      setMode('recap');
+      return;
+    }
     let active = true;
     getEventBySlug(slug)
       .then((row) => {
@@ -23,7 +28,7 @@ export default function EventIndexScreen() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, forceRecap]);
 
   if (mode === 'loading') return <LoadingState />;
   if (mode === 'recap') return <RecapScreen slug={slug} ask={ask} onAsked={clearAsk} />;

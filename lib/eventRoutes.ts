@@ -5,11 +5,23 @@ export type EventPeopleView = 'suggestions' | 'requests' | 'connected';
 
 // ask: pitanje koje ekran eventa odmah šalje Pitaj Skript.
 export function eventHref(slug: string, ask?: string): Href {
-  return { pathname: '/e/[slug]/index', params: ask ? { slug, ask } : { slug } };
+  const path = `/e/${encodeURIComponent(slug)}`;
+  return (ask ? { pathname: path, params: { ask } } : path) as Href;
 }
 
-export function eventAgendaHref(slug: string, view: 'agenda' | 'myDay' = 'agenda'): Href {
-  return { pathname: '/e/[slug]/agenda', params: view === 'myDay' ? { slug, view } : { slug } };
+export function eventAgendaHref(slug: string, view: 'agenda' | 'myDay' = 'agenda', sessionId?: string): Href {
+  const params: Record<string, string> = { slug };
+  if (view === 'myDay') params.view = view;
+  if (sessionId) params.session = sessionId;
+  return { pathname: '/e/[slug]/agenda', params };
+}
+
+export function eventRecapHref(slug: string): Href {
+  return { pathname: `/e/${encodeURIComponent(slug)}`, params: { recap: '1' } } as Href;
+}
+
+export function eventFinishedHref(slug: string): Href {
+  return { pathname: '/e/[slug]/finished', params: { slug } };
 }
 
 // rematch: profil je upravo sačuvan, pa Ljudi odmah prave nove predloge.

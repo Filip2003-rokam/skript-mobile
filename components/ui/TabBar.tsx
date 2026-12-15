@@ -6,10 +6,21 @@ import { t } from '../../lib/i18n';
 
 export type TabItem = { key: string; label: string; icon: keyof typeof Feather.glyphMap };
 
+/** Visina lebdeće trake bez donjeg safe area: padding iznad + visina bara. */
+export const TAB_BAR_HEIGHT = size.nav + space.gap;
+
+export function tabBarBottomPad(safeBottom: number) {
+  return Math.max(safeBottom, space.gap);
+}
+
+export function tabBarInset(safeBottom: number) {
+  return TAB_BAR_HEIGHT + tabBarBottomPad(safeBottom);
+}
+
 // Visina lebdeće trake, da poslednji red liste stane iznad nje.
 export function useTabBarInset() {
   const insets = useSafeAreaInsets();
-  return size.nav + space.gap * 2 + Math.max(insets.bottom, space.gap);
+  return tabBarInset(insets.bottom);
 }
 
 // Stavke dolaze spolja. Mikrofon je opcioni: bez njega su sve stavke u jednom redu.

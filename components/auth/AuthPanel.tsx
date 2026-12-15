@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Dimensions, Keyboard, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fontSize, fonts, radius, shadow, size, space, trackingTight } from '../../constants/theme';
 import { Button } from '../ui/Button';
-import { keyboardBehavior } from '../ui/Screen';
 import { SkriptMark } from '../ui/SkriptMark';
 import { t } from '../../lib/i18n';
 
@@ -14,13 +13,34 @@ type AuthPanelProps = {
   children: ReactNode;
 };
 
+function useKeyboardLift() {
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    const showName = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideName = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showName, (event) => {
+      const windowHeight = Dimensions.get('window').height;
+      const overlap = windowHeight - event.endCoordinates.screenY;
+      setLift(overlap > 0 ? overlap : event.endCoordinates.height);
+    });
+    const hide = Keyboard.addListener(hideName, () => setLift(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return lift;
+}
+
 export function AuthPanel({ title, onClose, children }: AuthPanelProps) {
   const insets = useSafeAreaInsets();
+  const lift = useKeyboardLift();
+  const rest = Math.max(insets.bottom, space.tight * 2);
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
-      <KeyboardAvoidingView behavior={keyboardBehavior} style={styles.fill}>
-        <ScrollView contentContainerStyle={styles.end} keyboardShouldPersistTaps="handled">
-          <View style={[styles.sheet, { marginBottom: Math.max(insets.bottom, space.tight * 2) }]}>
+      <View style={styles.fill}>
+        <ScrollView contentContainerStyle={[styles.end, { paddingBottom: lift > 0 ? lift : rest }]} keyboardShouldPersistTaps="handled">
+          <View style={styles.sheet}>
             <View style={styles.handle} />
             <Text style={styles.title}>{title}</Text>
             <View style={styles.brand}>
@@ -32,7 +52,7 @@ export function AuthPanel({ title, onClose, children }: AuthPanelProps) {
             {children}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }

@@ -139,6 +139,7 @@ export default function EventWelcomeScreen() {
       <WelcomeCard
         initials={eventInitials(event.name)}
         logoUri={event.logo_url}
+        color={event.primary_color || event.color}
         name={event.name}
         entering={entering}
         error={error}
