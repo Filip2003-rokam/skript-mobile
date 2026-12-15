@@ -1,5 +1,5 @@
 // Uvoz iz web Admin alata (admin-event-audio). Snimak je po sali, ne po predavanju.
-// npx tsx scripts/import-web-transcripts.ts <fajl.json> <nas-slug> [--add-missing] [--move-dates] [--dry]
+// npx tsx scripts/import-web-transcripts.ts <fajl.json> <nas-slug> [--add-missing] [--move-dates] [--align-dates] [--dry]
 // scripts/seed-transcripts.ts i dalje prima drugi oblik: { slug, transcripts }.
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { eventPhase } from '../lib/eventPhase.ts';
 import { segmentsInWindow, talkWindow, titleKey, transcriptText, wordCount, type CutPart, type CutSegment } from './cutTranscripts.ts';
 import { loadEnv, moveEventStart, serviceClient, validDate } from './move-event.ts';
+import { alignDates, dayNumber, sessionSchedule } from './sessionDays.ts';
 
 type WebSession = {
   naslov: string;
@@ -43,30 +44,9 @@ type Row = {
 };
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const zone = 'Europe/Belgrade';
 
 function flag(name: string): boolean {
   return process.argv.includes(name);
-}
-
-function belgrade(iso: string, kind: 'date' | 'time'): string {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: zone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(iso));
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return kind === 'date' ? `${get('year')}-${get('month')}-${get('day')}` : `${get('hour')}:${get('minute')}`;
-}
-
-function dayNumber(startsOn: string, iso: string): number {
-  const start = Date.parse(`${startsOn}T00:00:00Z`);
-  const talk = Date.parse(`${belgrade(iso, 'date')}T00:00:00Z`);
-  return Math.floor((talk - start) / 86400000) + 1;
 }
 
 function asParts(parts: WebPart[]): CutPart[] {
@@ -134,6 +114,7 @@ async function main() {
   const dry = flag('--dry');
   const addMissing = flag('--add-missing');
   const moveDates = flag('--move-dates');
+  const align = flag('--align-dates');
   const payload = JSON.parse(readFileSync(resolve(file), 'utf8')) as WebFile;
   const env = loadEnv(join(scriptDir, '.env'));
   const supabase = serviceClient(env);
@@ -143,10 +124,14 @@ async function main() {
   let startsOn = event.starts_on;
 
   const talks = payload.sessions.filter((session) => session.kind === 'talk' && session.starts_at);
-  const first = talks.map((session) => session.starts_at).sort()[0];
-  const future = eventPhase(event.starts_on, event.days).phase === 'before';
-  if (future) {
-    const next = first ? belgrade(first, 'date') : '';
+  const aligned = alignDates(talks);
+  if (align) {
+    if (!aligned) throw new Error('U izvozu nema predavanja sa datumom.');
+    if (dry) console.log(`--dry: početak ${event.starts_on ?? 'bez datuma'} → ${aligned.startsOn}, dana ${event.days ?? 1} → ${aligned.days}.`);
+    else await moveEventStart(supabase, slug, aligned.startsOn, aligned.days);
+    startsOn = aligned.startsOn;
+  } else if (eventPhase(event.starts_on, event.days).phase === 'before') {
+    const next = aligned?.startsOn ?? '';
     console.log(`Upozorenje: ${slug} počinje ${event.starts_on ?? 'bez datuma'}, predavanja još nisu završena i list se ne pravi.`);
     if (moveDates && next && validDate(next)) {
       if (dry) console.log(`--dry: pomerio bih početak na ${next}.`);
@@ -173,15 +158,15 @@ async function main() {
     const source = row.source;
     let sessionId = row.sessionId;
     if (!sessionId && source && addMissing) {
-      const minutes = Math.max(1, Math.round((Date.parse(source.ends_at) - Date.parse(source.starts_at)) / 60000));
+      const clock = sessionSchedule(source);
       const { data: created, error: insertError } = await supabase.from('event_sessions').insert({
         event_id: event.id,
         title: source.naslov,
         room: source.sala,
         speakers: source.govornici ?? [],
         day: startsOn ? dayNumber(startsOn, source.starts_at) : 1,
-        start_time: belgrade(source.starts_at, 'time'),
-        duration_min: Number.isFinite(minutes) ? minutes : null,
+        start_time: clock.start_time,
+        duration_min: clock.duration_min,
       }).select('id').single();
       if (insertError) throw insertError;
       sessionId = created.id;

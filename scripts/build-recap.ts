@@ -1,6 +1,6 @@
 // Pravi rekap seed eventa iz gotovih listova, ili uvozi JSON sa weba.
-// npx tsx scripts/build-recap.ts startup-revolution-ai-summit
-// npx tsx scripts/build-recap.ts startup-revolution-ai-summit putanja/rekap.json
+// npx tsx scripts/build-recap.ts startup-revolution-ai-summit [--publish]
+// npx tsx scripts/build-recap.ts startup-revolution-ai-summit putanja/rekap.json [--publish]
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,16 +22,20 @@ function loadEnv(path: string): Record<string, string> {
 }
 
 async function main() {
-  const slug = process.argv[2];
+  const args = process.argv.slice(2);
+  const publish = args.includes('--publish');
+  const positional = args.filter((arg) => !arg.startsWith('--'));
+  const slug = positional[0];
+  const file = positional[1];
   if (!slug) throw new Error('Navedi slug eventa.');
-  const file = process.argv[3];
   const env = loadEnv(join(scriptDir, '.env'));
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
   const { data: event, error } = await supabase.from('events').select('id').eq('slug', slug).maybeSingle();
   if (error) throw error;
   if (!event) throw new Error(`Nema eventa ${slug}.`);
 
-  const content = file ? readJson(file) : await fromSheets(supabase, event.id);
+  const built = file ? { content: readJson(file), sheetCount: null } : await fromSheets(supabase, event.id);
+  const content = built.content;
   if (!content) throw new Error('Rekap nema nijednu poruku.');
   const { error: writeError } = await supabase.from('event_recaps').upsert({
     event_id: event.id,
@@ -39,6 +43,12 @@ async function main() {
     published_at: new Date().toISOString(),
   });
   if (writeError) throw writeError;
+  const sheets = built.sheetCount == null ? 'iz fajla' : String(built.sheetCount);
+  console.log(`Listova: ${sheets}. U rekapu: ${content.sessions.length} predavanja.`);
+  if (!publish) {
+    console.log(`Rekap je upisan za ${slug}, objava nije menjana.`);
+    return;
+  }
   const { error: flagError } = await supabase.from('events').update({ recap_published: true }).eq('id', event.id);
   if (flagError) throw flagError;
   console.log(`Objavljen rekap za ${slug}: ${content.messages.length} poruka, ${content.sessions.length} predavanja.`);
@@ -57,7 +67,8 @@ async function fromSheets(supabase: ReturnType<typeof createClient>, eventId: st
     ? await supabase.from('session_sheets').select('session_id, content').in('session_id', ids).eq('status', 'done')
     : { data: [], error: null };
   if (sheetError) throw sheetError;
-  return buildRecapFromSheets(sessions ?? [], (sheets ?? []) as { session_id: string; content: { overview?: string; topics?: { name?: string }[] } | null }[]);
+  const rows = (sheets ?? []) as { session_id: string; content: { overview?: string; topics?: { name?: string }[] } | null }[];
+  return { content: buildRecapFromSheets(sessions ?? [], rows), sheetCount: rows.length };
 }
 
 main().catch((cause) => {
