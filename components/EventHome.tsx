@@ -13,6 +13,7 @@ import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
 import { HomeNext } from './home/HomeNext';
 import { EventExit } from './event/EventExit';
+import { Button } from './ui/Button';
 import { EventCover } from './ui/EventCover';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
@@ -127,6 +128,9 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
         left={<EventExit />}
         right={<InboxBell eventId={event.id} slug={slug} />}
       />
+      {isFeatureEnabled(event.features, 'qa', event.access_mode) ? (
+        <Button size="sm" variant="ghost" label={t('questions.all')} onPress={() => router.push({ pathname: '/e/[slug]/questions', params: { slug } })} />
+      ) : null}
       {isFeatureEnabled(event.features, 'summaries', event.access_mode) && facts.sessions.some((session) => sessionMark(event.starts_on, event.days, session, now) === 'ended') ? (
         <Section title={t('summary.ready')}>
           {facts.sessions.filter((session) => sessionMark(event.starts_on, event.days, session, now) === 'ended').map((session) => (

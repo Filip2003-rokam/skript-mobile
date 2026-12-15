@@ -199,6 +199,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
         calendar={selected ? sessionCalendarDraft(event, selected) : null}
         slug={slug}
         summariesOn={isFeatureEnabled(event.features, 'summaries', event.access_mode)}
+        qaOn={isFeatureEnabled(event.features, 'qa', event.access_mode)}
       />
     </Screen>
   );

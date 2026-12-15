@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { InlineError } from '../ui/State';
 import { Segmented } from '../ui/Segmented';
 import { Sheet } from '../ui/Sheet';
+import { SessionQuestions } from './SessionQuestions';
 import { SummaryFlow } from '../summary/SummaryFlow';
 import { SessionRateTab } from './SessionRateTab';
 import { colors, fontSize, fonts, radius, size, space, trackingTight } from '../../constants/theme';
@@ -27,9 +28,10 @@ type SessionSheetProps = {
   calendar?: CalendarDraft | null;
   slug?: string;
   summariesOn?: boolean;
+  qaOn?: boolean;
 };
 
-export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null, slug, summariesOn = false }: SessionSheetProps) {
+export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null, slug, summariesOn = false, qaOn = false }: SessionSheetProps) {
   // Izbor kartice važi za otvoreno predavanje; novo predavanje uvek kreće od beleške.
   const [choice, setChoice] = useState<{ id: string | null; tab: 'note' | 'rate' }>({ id: null, tab: 'note' });
   const tab = choice.id === session?.id ? choice.tab : 'note';
@@ -68,6 +70,7 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
             {mark !== 'ended' ? <CalendarButton item={calendar} /> : null}
           </View>
           {saveError ? <InlineError text={saveError} /> : null}
+          {qaOn ? <SessionQuestions sessionId={session.id} live={mark === 'live'} slug={slug} /> : null}
           {mark === 'ended' && summariesOn ? (
             <>
               <Segmented

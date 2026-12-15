@@ -122,6 +122,7 @@ export default function EventModeLayout() {
       <Tabs.Screen name="finished" options={{ href: routes.has('finished') ? undefined : null, title: t('eventNav.finished') }} />
       <Tabs.Screen name="people" options={{ href: routes.has('people') ? undefined : null, title: t('tabs.people') }} />
       <Tabs.Screen name="contacts" options={{ href: routes.has('contacts') ? undefined : null, title: t('tabs.me') }} />
+      <Tabs.Screen name="questions" options={{ href: null, title: t('questions.all') }} />
     </Tabs>
     </EventThemeProvider>
   );
