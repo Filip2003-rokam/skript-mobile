@@ -21,18 +21,23 @@ export function SessionQuestions({ sessionId, live, slug }: { sessionId: string;
   const accent = theme?.accent ?? colors.skriptYellow;
   const onAccent = theme?.onAccent ?? colors.ink;
 
-  async function load() {
-    try {
-      setRows(await listSessionQuestions(sessionId));
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('questions.failed'));
-    }
-  }
-
   useEffect(() => {
-    void load();
-    const timer = setInterval(() => void load(), refreshMs);
-    return () => clearInterval(timer);
+    let active = true;
+    const pull = () => {
+      listSessionQuestions(sessionId)
+        .then((next) => {
+          if (active) setRows(next);
+        })
+        .catch((cause: unknown) => {
+          if (active) setError(cause instanceof Error ? cause.message : t('questions.failed'));
+        });
+    };
+    pull();
+    const timer = setInterval(pull, refreshMs);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, [sessionId]);
 
   async function send() {
@@ -43,7 +48,7 @@ export function SessionQuestions({ sessionId, live, slug }: { sessionId: string;
     try {
       await askSessionQuestion(sessionId, text);
       setBody('');
-      await load();
+      setRows(await listSessionQuestions(sessionId));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('questions.failed'));
     } finally {
@@ -55,7 +60,7 @@ export function SessionQuestions({ sessionId, live, slug }: { sessionId: string;
     setError(null);
     try {
       await setQuestionVote(row.id, !row.mine);
-      await load();
+      setRows(await listSessionQuestions(sessionId));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('questions.failed'));
     }

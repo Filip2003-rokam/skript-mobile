@@ -27,13 +27,39 @@ export function SummaryFlow({ sessionId, sessionTitle }: { sessionId: string; se
   }
 
   useEffect(() => {
-    void load();
+    let active = true;
+    fetchSummaryState(sessionId)
+      .then((next) => {
+        if (!active) return;
+        setState(next);
+        setError(null);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : t('summary.failed'));
+      });
+    return () => {
+      active = false;
+    };
   }, [sessionId]);
 
   useEffect(() => {
     if (!state?.available || state.sheet !== 'pending') return;
-    const timer = setInterval(() => void load(), SUMMARY_POLL_MS);
-    return () => clearInterval(timer);
+    let active = true;
+    const timer = setInterval(() => {
+      fetchSummaryState(sessionId)
+        .then((next) => {
+          if (!active) return;
+          setState(next);
+          setError(null);
+        })
+        .catch((cause: unknown) => {
+          if (active) setError(cause instanceof Error ? cause.message : t('summary.failed'));
+        });
+    }, SUMMARY_POLL_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, [state, sessionId]);
 
   if (!state?.available) return error ? <Text style={styles.meta}>{error}</Text> : null;

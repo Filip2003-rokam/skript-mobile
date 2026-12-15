@@ -40,6 +40,7 @@ export function Reminders() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      void attempt;
       const now = new Date();
       Promise.all([listContacts(), getMyEvents()])
         .then(async ([contacts, events]) => {

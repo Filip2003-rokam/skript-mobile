@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { AskInline } from '../ask/AskInline';
@@ -23,12 +23,14 @@ export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string
   const [ready, setReady] = useState(false);
   const cover = useCoverCollapse();
   const thread = useAskThread(slug);
+  const sentAsk = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!ask) return;
+    if (!ask || sentAsk.current === ask) return;
+    sentAsk.current = ask;
     void thread.send(ask);
     onAsked?.();
-  }, [ask]);
+  }, [ask, thread, onAsked]);
 
   useEffect(() => {
     let active = true;

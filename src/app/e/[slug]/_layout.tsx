@@ -34,7 +34,7 @@ function label(key: GuestNavKey): string {
   if (key === 'agenda') return t('tabs.agenda');
   if (key === 'finished') return t('eventNav.finished');
   if (key === 'people') return t('tabs.people');
-  return t('tabs.me');
+  return t('eventNav.contacts');
 }
 
 // Ulazak u /e/[slug] postavlja trenutni event. Traka prati guestNavTabs.
@@ -122,7 +122,7 @@ export default function EventModeLayout() {
       <Tabs.Screen name="agenda" options={{ href: routes.has('agenda') ? undefined : null, title: t('tabs.agenda') }} />
       <Tabs.Screen name="finished" options={{ href: routes.has('finished') ? undefined : null, title: t('eventNav.finished') }} />
       <Tabs.Screen name="people" options={{ href: routes.has('people') ? undefined : null, title: t('tabs.people') }} />
-      <Tabs.Screen name="contacts" options={{ href: routes.has('contacts') ? undefined : null, title: t('tabs.me') }} />
+      <Tabs.Screen name="contacts" options={{ href: routes.has('contacts') ? undefined : null, title: t('eventNav.contacts') }} />
       <Tabs.Screen name="questions" options={{ href: null, title: t('questions.all') }} />
     </Tabs>
     </EventThemeProvider>

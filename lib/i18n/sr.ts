@@ -617,6 +617,7 @@ export const sr = {
     home: "Početna",
     recap: "Rekap",
     finished: "Završene",
+    contacts: "Kontakti",
     noneFinished: "Još nema završenih predavanja.",
     by: "by",
     poweredBy: "Powered by",

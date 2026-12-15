@@ -28,6 +28,7 @@ export default function AllQuestionsScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      void attempt;
       const load = () => {
         getEventBySlug(slug)
           .then(async (row) => {

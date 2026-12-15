@@ -52,6 +52,7 @@ export default function EventNotesScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      void attempt;
       getEventBySlug(code)
         .then(async (event) => {
           if (!active) return;

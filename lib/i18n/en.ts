@@ -616,6 +616,7 @@ export const en: WithoutFew<Dictionary> = {
     home: "Home",
     recap: "Recap",
     finished: "Ended",
+    contacts: "Contacts",
     noneFinished: "No talks have ended yet.",
     by: "by",
     poweredBy: "Powered by",

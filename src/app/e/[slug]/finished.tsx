@@ -30,6 +30,7 @@ export default function FinishedScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      void attempt;
       getEventBySlug(slug)
         .then(async (row) => {
           if (!active) return;

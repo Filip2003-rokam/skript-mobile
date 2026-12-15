@@ -68,7 +68,7 @@ export default function EventContactsScreen() {
           left={<EventExit />}
         />
       ) : <EventExit />}
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.me')}</Text>
+      <Text accessibilityRole="header" style={styles.title}>{t('eventNav.contacts')}</Text>
       {event && isFeatureEnabled(event.features, 'voice_notes', event.access_mode) ? (
         <Button label={t('voice.record')} variant="secondary" onPress={recordPerson}>
           <Feather name="mic" size={size.iconSm} color={colors.ink} />
