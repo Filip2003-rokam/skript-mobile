@@ -4,13 +4,13 @@
 // Datum je obavezan: „sutra“ pokrenuto posle ponoći ispadne dan kasnije nego što misliš.
 // Čita scripts/.env. Service role ključ ostaje ovde i ne ide u aplikaciju.
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 
-function loadEnv(path: string): Record<string, string> {
+export function loadEnv(path: string): Record<string, string> {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
@@ -32,36 +32,42 @@ function loadEnv(path: string): Record<string, string> {
   return env;
 }
 
-function validDate(value: string): boolean {
+export function validDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+export function serviceClient(env: Record<string, string>): SupabaseClient {
+  const url = env.SUPABASE_URL?.trim();
+  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) throw new Error('U scripts/.env nedostaje SUPABASE_URL ili SUPABASE_SERVICE_ROLE_KEY.');
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+export async function moveEventStart(supabase: SupabaseClient, slug: string, date: string): Promise<void> {
+  if (!validDate(date)) throw new Error(`Datum treba da bude u obliku GGGG-MM-DD, a stiglo je „${date}“.`);
+  const { data: before, error: readError } = await supabase.from('events').select('name, starts_on, days').eq('slug', slug).maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!before) throw new Error(`Event ${slug} nije u bazi.`);
+  const { error } = await supabase.from('events').update({ starts_on: date }).eq('slug', slug);
+  if (error) throw new Error(error.message);
+  console.log(`${before.name}: ${before.starts_on ?? 'bez datuma'} → ${date} (${before.days ?? 1} dan/a).`);
+  console.log('Na telefonu zatvori i ponovo otvori aplikaciju, pa otvori Agendu da se podsetnici zakažu za nove datume.');
 }
 
 async function main() {
   const date = process.argv[2];
   if (!date) throw new Error('Napiši datum početka eventa, npr. npx tsx scripts/move-event.ts 2027-01-20');
   const slug = process.argv[3] ?? 'startup-revolution-ai-summit';
-  if (!validDate(date)) throw new Error(`Datum treba da bude u obliku GGGG-MM-DD, a stiglo je „${date}“.`);
-
   const env = loadEnv(join(scriptDir, '.env'));
-  const url = env.SUPABASE_URL?.trim();
-  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) throw new Error('U scripts/.env nedostaje SUPABASE_URL ili SUPABASE_SERVICE_ROLE_KEY.');
-  const supabase = createClient(url, key, { auth: { persistSession: false } });
-
-  const { data: before, error: readError } = await supabase.from('events').select('name, starts_on, days').eq('slug', slug).maybeSingle();
-  if (readError) throw new Error(readError.message);
-  if (!before) throw new Error(`Event ${slug} nije u bazi.`);
-
-  const { error } = await supabase.from('events').update({ starts_on: date }).eq('slug', slug);
-  if (error) throw new Error(error.message);
-
-  console.log(`${before.name}: ${before.starts_on ?? 'bez datuma'} → ${date} (${before.days ?? 1} dan/a).`);
-  console.log('Na telefonu zatvori i ponovo otvori aplikaciju, pa otvori Agendu da se podsetnici zakažu za nove datume.');
+  await moveEventStart(serviceClient(env), slug, date);
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+const entry = process.argv[1] ? resolve(process.argv[1]) : '';
+if (entry === fileURLToPath(import.meta.url)) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
