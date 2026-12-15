@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   timer: { fontFamily: fonts.bold, fontSize: fontSize.fs30, color: colors.ink, fontVariant: ['tabular-nums'] },
   big: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink, textAlign: 'center' },
   hint: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.text2, textAlign: 'center', paddingHorizontal: space.edge },
-  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text3 },
+  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.textMuted },
   done: { alignSelf: 'stretch', marginTop: space.gap },
   error: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.destructive, textAlign: 'center' },
 });

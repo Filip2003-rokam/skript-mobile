@@ -135,9 +135,9 @@ export function PersonMatchCard(props: PersonMatchCardProps) {
 const styles = StyleSheet.create({
   card: { padding: space.gap, gap: space.chip - size.ring },
   top: { flexDirection: 'row', alignItems: 'stretch', gap: space.gap },
-  identity: { flex: 1, minWidth: 0, gap: space.tight },
-  scoreLine: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2 },
-  score: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.ink },
+  identity: { flex: 1, minWidth: space.none, gap: space.tight },
+  scoreLine: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2 },
+  score: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
   name: {
     fontFamily: fonts.bold,
     fontSize: fontSize.fs15,

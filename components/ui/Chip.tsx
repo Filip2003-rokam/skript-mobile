@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, fonts, opacity, pressScale, radius, shadow, size, space } from '../../constants/theme';
+import { colors, fontSize, fonts, opacity, pressScale, radius, shadow, size, space, touchInset } from '../../constants/theme';
+import { useEventTheme } from '../event/EventTheme';
 
 type ChipProps = {
   label: string;
@@ -14,17 +15,21 @@ type ChipProps = {
 };
 
 export function Chip({ label, selected = false, small = false, large = false, disabled = false, icon, trailing, onPress }: ChipProps) {
+  const theme = useEventTheme();
+  const visual = large ? size.segmented : small ? size.chipSm : size.chip;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
+      hitSlop={touchInset(visual)}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
         selected ? styles.selected : styles.plain,
+        selected && theme && { backgroundColor: theme.accent, borderColor: theme.accent },
         {
-          height: large ? size.segmented : small ? size.chipSm : size.chip,
+          height: visual,
           paddingHorizontal: large ? space.buttonSm : small ? space.tight * 2 + size.ring : space.chip,
           opacity: disabled ? opacity.disabled : 1,
         },
@@ -32,7 +37,7 @@ export function Chip({ label, selected = false, small = false, large = false, di
       ]}
     >
       {icon}
-      <Text style={[styles.label, selected && styles.selectedLabel, small && styles.smallLabel, large && styles.largeLabel]}>{label}</Text>
+      <Text style={[styles.label, selected && styles.selectedLabel, selected && theme && { color: theme.onAccent }, small && styles.smallLabel, large && styles.largeLabel]}>{label}</Text>
       {trailing}
     </Pressable>
   );
@@ -62,7 +67,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.fs13,
     color: colors.ink,
   },
-  smallLabel: { fontSize: fontSize.fs11 },
+  smallLabel: { fontSize: fontSize.fs12 },
   largeLabel: { fontSize: fontSize.fs15 },
   selectedLabel: {
     color: colors.onSignal,

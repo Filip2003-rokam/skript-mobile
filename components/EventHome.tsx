@@ -12,15 +12,19 @@ import { StatusPills } from './home/StatusPills';
 import { HereToggle } from './home/HereToggle';
 import { buildTryCards, TryCards } from './home/TryCards';
 import { HomeNext } from './home/HomeNext';
+import { EventExit } from './event/EventExit';
 import { Button } from './ui/Button';
+import { EventCover } from './ui/EventCover';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { InlineError, LoadingState } from './ui/State';
-import { colors, fontSize, fonts, size, space, trackingWide } from '../constants/theme';
+import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
-import { getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
+import { eventPlaceLine, getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
 import { sessionIsLive, upcomingSessions } from '../lib/services/sessionService';
-import { eventAgendaHref, eventPeopleHref } from '../lib/eventRoutes';
+import { homeLayoutOf, isFeatureEnabled } from '../lib/web/eventFeatures';
+import { ClassicHome } from './home/ClassicHome';
 import { t } from '../lib/i18n';
 
 // ask: pitanje koje je stiglo sa drugog ekrana (npr. „Pitaj o ovom predavanju“). Šalje se jednom.
@@ -87,6 +91,7 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
   if (!event && !ready) {
     return (
       <Screen tabBar>
+        <EventExit />
         <LoadingState />
       </Screen>
     );
@@ -95,6 +100,7 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
   if (!event) {
     return (
       <Screen tabBar>
+        <EventExit />
         <View style={styles.center}>
           <EmptyState
             icon={<Feather name={error ? 'alert-circle' : 'camera'} size={size.iconMd} color={colors.ink} />}
@@ -108,6 +114,9 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
   }
 
   const now = new Date();
+  const matchingOn = isFeatureEnabled(event.features, 'matching', event.access_mode);
+  const contactsOn = isFeatureEnabled(event.features, 'contacts', event.access_mode);
+  const chat = homeLayoutOf(event.features) === 'chat';
   const phase = eventPhase(event.starts_on, event.days, now).phase;
   const ended = phase === 'after';
   const live = ended ? [] : facts.sessions.filter((session) => sessionIsLive(event.starts_on, event.days, session, now));
@@ -115,43 +124,36 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
 
   return (
     <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }}>
-      <View style={styles.hero}>
-        <View style={styles.top}>
-          <View style={styles.side}>
-            <Button
-              variant="icon"
-              accessibilityLabel={t('tabs.events')}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/events'))}
-            >
-              <Feather name="chevron-left" size={size.iconMd} color={colors.ink} />
-            </Button>
-          </View>
-          <Text style={styles.eventName} numberOfLines={2}>
-            {event.name}
-          </Text>
-          <View style={[styles.side, styles.sideEnd]}>
-            <InboxBell eventId={event.id} slug={slug} />
-          </View>
-        </View>
-        <HomeMark />
-        <Text style={styles.question}>{t('home.question')}</Text>
-        <AskInline slug={slug} thread={thread} />
-        <StatusPills live={live.length} linksToday={facts.linksToday} />
-        {phase === 'during' ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
-      </View>
-      <View style={styles.nav}>
-        <Button label={t('tabs.agenda')} variant="secondary" style={styles.navButton} onPress={() => router.push(eventAgendaHref(slug))}>
-          <Feather name="calendar" size={size.iconSm} color={colors.ink} />
-        </Button>
-        <Button label={t('home.peopleHere')} variant="secondary" style={styles.navButton} onPress={() => router.push(eventPeopleHref(slug))}>
-          <Feather name="users" size={size.iconSm} color={colors.ink} />
-        </Button>
-      </View>
+      <EventCover
+        name={event.name}
+        place={eventPlaceLine(event)}
+        coverUri={event.cover_url}
+        logoUri={event.logo_url}
+        left={<EventExit />}
+        right={matchingOn || contactsOn ? <InboxBell eventId={event.id} slug={slug} /> : null}
+      />
+      <ScreenHeader variant="tab" plain title={t('eventNav.home')} />
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-      <Section title={t('home.try')}>
-        <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
-      </Section>
-      {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
+      {chat ? (
+        <>
+          {isFeatureEnabled(event.features, 'qa', event.access_mode) ? (
+            <Button size="sm" variant="ghost" label={t('questions.all')} onPress={() => router.push({ pathname: '/e/[slug]/questions', params: { slug } })} />
+          ) : null}
+          <View style={styles.hero}>
+            <HomeMark />
+            <Text style={styles.question}>{t('home.question')}</Text>
+            <AskInline slug={slug} thread={thread} />
+            <StatusPills live={live.length} linksToday={matchingOn || contactsOn ? facts.linksToday : 0} />
+            {phase === 'during' && matchingOn ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
+          </View>
+          <Section title={t('home.try')}>
+            <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended, { matching: matchingOn, contacts: contactsOn })} />
+          </Section>
+          {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
+        </>
+      ) : (
+        <ClassicHome key={event.id} event={event} sessions={facts.sessions} slug={slug} attempt={attempt} />
+      )}
     </Screen>
   );
 }
@@ -166,28 +168,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.gap,
     paddingTop: space.gap,
-  },
-  top: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  nav: { flexDirection: 'row', gap: space.tight * 2 },
-  navButton: { flex: 1 },
-  side: {
-    width: size.buttonSm,
-  },
-  sideEnd: {
-    alignItems: 'flex-end',
-  },
-  eventName: {
-    flex: 1,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.fs11,
-    color: colors.text3,
-    letterSpacing: trackingWide,
-    textAlign: 'center',
-    textTransform: 'uppercase',
   },
   question: {
     fontFamily: fonts.bold,

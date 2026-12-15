@@ -155,6 +155,6 @@ const styles = StyleSheet.create({
   rowTime: {
     fontFamily: fonts.regular,
     fontSize: fontSize.fs12,
-    color: colors.text3,
+    color: colors.textMuted,
   },
 });

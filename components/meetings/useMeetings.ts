@@ -7,7 +7,7 @@ import { listMeetings, meetingByPerson, type Meeting } from '../../lib/services/
 type MeetingEvent = { id: string; slug: string; starts_on: string | null };
 
 /** Sastanci na eventu, sa poslednjim po osobi za kartice u Ljudima. Usput usklađuje podsetnike za prihvaćene sastanke. */
-export function useMeetings(event: MeetingEvent | null) {
+export function useMeetings(event: MeetingEvent | null, enabled = true) {
   const eventId = event?.id ?? null;
   const slug = event?.slug ?? '';
   const startsOn = event?.starts_on ?? null;
@@ -16,6 +16,11 @@ export function useMeetings(event: MeetingEvent | null) {
 
   const reload = useCallback(async () => {
     if (!eventId) return;
+    if (!enabled) {
+      setMeetings([]);
+      void syncAgendaReminders(eventId, 'meeting', []);
+      return;
+    }
     try {
       const { value: list } = await withOfflineCache(`meetings:${eventId}`, () => listMeetings(eventId));
       setMeetings(list);
@@ -24,7 +29,7 @@ export function useMeetings(event: MeetingEvent | null) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
-  }, [eventId, slug, startsOn]);
+  }, [eventId, slug, startsOn, enabled]);
 
   useEffect(() => {
     void reload();

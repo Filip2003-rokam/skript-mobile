@@ -5,6 +5,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Linking from 'expo-linking';
 import { Button } from '../../components/ui/Button';
 import { Screen } from '../../components/ui/Screen';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { TextField } from '../../components/ui/TextField';
 import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
 import { readSkriptQr } from '../../lib/skriptQr';
@@ -57,7 +58,7 @@ export default function ScanScreen() {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>{t('scan.title')}</Text>
+      <ScreenHeader variant="stack" title={t('scan.title')} />
       <Text style={styles.lead}>{t('scan.lead')}</Text>
       {!permission ? (
         <ActivityIndicator color={colors.ink} />
@@ -93,7 +94,6 @@ export default function ScanScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink },
   lead: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.text2 },
   frame: { borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.ink },
   camera: { height: size.hero },

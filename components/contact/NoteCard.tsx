@@ -14,6 +14,7 @@ export type NoteSave = { note: string | null; followUpDate?: string | null; foll
 
 type NoteCardProps = {
   note: string | null;
+  eventId?: string | null;
   startRecording?: boolean;
   onSave: (value: NoteSave) => Promise<void>;
 };
@@ -21,7 +22,7 @@ type NoteCardProps = {
 type Mode = 'view' | 'write' | 'record' | 'review';
 
 // Jedno mesto za belešku: pregled, pisanje i snimanje, sa ispravkom pre čuvanja.
-export function NoteCard({ note, startRecording = false, onSave }: NoteCardProps) {
+export function NoteCard({ note, eventId, startRecording = false, onSave }: NoteCardProps) {
   const [mode, setMode] = useState<Mode>(startRecording ? 'record' : 'view');
   const [text, setText] = useState('');
   const [voice, setVoice] = useState<VoiceDraft | null>(null);
@@ -96,7 +97,7 @@ export function NoteCard({ note, startRecording = false, onSave }: NoteCardProps
           {current ? <Text style={styles.note}>{current}</Text> : <Text style={styles.empty}>{t('contact.notePlaceholder')}</Text>}
           {mode === 'record' ? (
             <View style={styles.record}>
-              <VoiceNote autoStart label={t('contact.record')} onResult={fromVoice} />
+              <VoiceNote autoStart eventId={eventId} label={t('contact.record')} onResult={fromVoice} />
               <Button label={t('common.cancel')} size="sm" variant="ghost" onPress={cancel} />
             </View>
           ) : (
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
   card: { gap: space.gap },
   kicker: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
   note: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.ink },
-  empty: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.text3 },
+  empty: { fontFamily: fonts.regular, fontSize: fontSize.fs15, lineHeight: fontSize.fs22, color: colors.textMuted },
   field: { minHeight: size.field * 2.5, borderRadius: radius.control, textAlignVertical: 'top', paddingTop: space.gap },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },
   record: { gap: space.tight * 2 },

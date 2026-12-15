@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fontSize, fonts, opacity, pressScale, radius, shadow, size, space } from '../../constants/theme';
+import { colors, fontSize, fonts, opacity, pressScale, radius, shadow, size, space, touchInset } from '../../constants/theme';
+import { useEventTheme } from '../event/EventTheme';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'icon';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -36,6 +37,9 @@ export function Button({
   ...props
 }: ButtonProps) {
   const off = Boolean(disabled || loading);
+  const theme = useEventTheme();
+  const themed = Boolean(theme && (variant === 'primary' || variant === 'accent'));
+  const labelInk = themed ? theme!.onAccent : labelColor[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,9 +47,10 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         styles[variant],
+        themed && { backgroundColor: theme!.accent },
         {
           height: height[buttonSize],
-          paddingHorizontal: variant === 'icon' ? 0 : padX[buttonSize],
+          paddingHorizontal: variant === 'icon' ? space.none : padX[buttonSize],
           width: variant === 'icon' ? height[buttonSize] : undefined,
           opacity: off ? opacity.disabled : 1,
         },
@@ -54,10 +59,11 @@ export function Button({
         style,
       ]}
       {...props}
+      hitSlop={touchInset(height[buttonSize])}
     >
-      {loading ? <ActivityIndicator color={labelColor[variant]} /> : children}
+      {loading ? <ActivityIndicator color={labelInk} /> : children}
       {!loading && label && variant !== 'icon' ? (
-        <Text style={[styles.label, { color: labelColor[variant], fontSize: labelSize[buttonSize] }]}>{label}</Text>
+        <Text style={[styles.label, { color: labelInk, fontSize: labelSize[buttonSize] }]}>{label}</Text>
       ) : null}
     </Pressable>
   );

@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { isFeatureEnabled, parseEventFeatures } from '../../../lib/web/eventFeatures.ts';
 
 const expoPushUrl = 'https://exp.host/--/api/v2/push/send';
 
@@ -119,6 +120,7 @@ async function notifyNewRequest(admin: SupabaseClient, record: ConnectionRow) {
   const receiverId = required(record.receiver_id);
   if (!eventId || !requesterId || !receiverId) return;
 
+  if (!(await featureOn(admin, eventId, 'matching'))) return;
   const [from, to, event] = await Promise.all([person(admin, requesterId), person(admin, receiverId), eventInfo(admin, eventId)]);
   if (!event) return;
   const text = texts[to.lang];
@@ -136,6 +138,7 @@ async function notifyAccepted(admin: SupabaseClient, record: ConnectionRow) {
   const receiverId = required(record.receiver_id);
   if (!eventId || !requesterId || !receiverId) return;
 
+  if (!(await featureOn(admin, eventId, 'matching')) && !(await featureOn(admin, eventId, 'contacts'))) return;
   const [from, to, event] = await Promise.all([person(admin, receiverId), person(admin, requesterId), eventInfo(admin, eventId)]);
   if (!event) return;
   const text = texts[to.lang];
@@ -152,6 +155,7 @@ async function notifyMutual(admin: SupabaseClient, record: ConnectionRow) {
   const requesterId = required(record.requester_id);
   const receiverId = required(record.receiver_id);
   if (!eventId || !requesterId || !receiverId) return;
+  if (!(await featureOn(admin, eventId, 'matching'))) return;
 
   const [requester, receiver, event] = await Promise.all([
     person(admin, requesterId),
@@ -178,6 +182,7 @@ async function notifyMeeting(admin: SupabaseClient, record: MeetingRow, change: 
   const proposerId = required(record.proposer_id);
   const inviteeId = required(record.invitee_id);
   if (!eventId || !proposerId || !inviteeId) return;
+  if (!(await featureOn(admin, eventId, 'contacts'))) return;
 
   // Predlog ide pozvanom, odgovor ide onome ko je predložio.
   const [actorId, targetId] = change === 'proposed' ? [proposerId, inviteeId] : [inviteeId, proposerId];
@@ -213,6 +218,13 @@ async function person(admin: SupabaseClient, userId: string): Promise<Person> {
 
 function named(who: Person, lang: Lang): string {
   return who.name || texts[lang].someone;
+}
+
+async function featureOn(admin: SupabaseClient, eventId: string, key: 'matching' | 'contacts'): Promise<boolean> {
+  const { data, error } = await admin.from('events').select('features, access_mode').eq('id', eventId).maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  return isFeatureEnabled(parseEventFeatures(data.features), key, data.access_mode);
 }
 
 async function eventInfo(admin: SupabaseClient, eventId: string): Promise<EventInfo | null> {

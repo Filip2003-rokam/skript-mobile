@@ -52,7 +52,7 @@ function LinkRow({ icon, text, onPress }: { icon: 'mail' | 'phone' | 'linkedin';
 const styles = StyleSheet.create({
   card: { gap: space.card },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
-  identity: { flex: 1, minWidth: 0, gap: space.tight / 2 },
+  identity: { flex: 1, minWidth: space.none, gap: space.tight / 2 },
   name: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   role: { fontFamily: fonts.medium, fontSize: fontSize.fs15, color: colors.ink },
   event: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },

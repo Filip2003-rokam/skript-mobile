@@ -1,0 +1,32 @@
+@startuml pitanja
+title Pitanje publike
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Telefon" as app
+database "Postgres" as db
+
+Učesnik -> app : tekst pitanja
+app -> db : insert session_questions
+alt predavanje ne traje ili qa je ugašen
+  db --> app : triger odbija
+else u toku je i qa je uključen
+  db --> app : pitanje, status new
+end
+
+Učesnik -> app : glas
+app -> db : insert session_question_votes
+alt već je glasao
+  db --> app : primary key odbija
+else prvi glas
+  db -> db : sync_question_vote\nbroj glasova
+  db --> app : jedan glas
+end
+
+note over db
+  status (read, asked, hidden)
+  telefon ne sme da menja.
+  To radi samo SQL na serveru.
+end note
+@enduml

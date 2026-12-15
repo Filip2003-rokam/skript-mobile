@@ -21,6 +21,8 @@ export type EventStat = EventRow & {
   contacts: number;
   connections: number;
   saved: number;
+  notes: number;
+  voiceNotes: number;
 };
 
 export async function getMyProfile(): Promise<MyProfile> {
@@ -68,25 +70,38 @@ export async function listMyEventStats(): Promise<EventStat[]> {
   const session = await getSession();
   if (!session) throw new Error(t('errors.signedOut'));
   const id = session.user.id;
-  const eventColumns = 'id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url';
-  const [attended, contacts, connections, saved] = await Promise.all([
+  const eventColumns = 'id, slug, name, city, starts_on, days, rooms, color, cover_url, logo_url, features, access_mode, primary_color, description, end_date, recap_published';
+  const [attended, contacts, connections, saved, notes, voiceNotes] = await Promise.all([
     supabase.from('event_attendees').select(`events(${eventColumns})`).eq('user_id', id),
     supabase.from('contacts').select('event_id').eq('owner_id', id),
     supabase.from('connections').select('event_id').eq('status', 'accepted').or(`requester_id.eq.${id},receiver_id.eq.${id}`),
     supabase.from('saved_people').select('event_id').eq('user_id', id),
+    supabase.from('session_summaries').select('event_id').eq('user_id', id),
+    supabase.from('session_notes').select('event_id').eq('user_id', id),
   ]);
   if (attended.error) throw attended.error;
   if (contacts.error) throw contacts.error;
   if (connections.error) throw connections.error;
   if (saved.error) throw saved.error;
+  if (notes.error) throw notes.error;
+  if (voiceNotes.error) throw voiceNotes.error;
 
   const contactCount = tally((contacts.data ?? []) as { event_id: string | null }[]);
   const connectionCount = tally((connections.data ?? []) as { event_id: string | null }[]);
   const savedCount = tally((saved.data ?? []) as { event_id: string | null }[]);
+  const noteCount = tally((notes.data ?? []) as { event_id: string | null }[]);
+  const voiceCount = tally((voiceNotes.data ?? []) as { event_id: string | null }[]);
   return ((attended.data ?? []) as { events: EventRow | EventRow[] | null }[]).flatMap((row) => {
     const event = Array.isArray(row.events) ? row.events[0] : row.events;
     if (!event) return [];
-    return [{ ...event, contacts: contactCount.get(event.id) ?? 0, connections: connectionCount.get(event.id) ?? 0, saved: savedCount.get(event.id) ?? 0 }];
+    return [{
+      ...event,
+      contacts: contactCount.get(event.id) ?? 0,
+      connections: connectionCount.get(event.id) ?? 0,
+      saved: savedCount.get(event.id) ?? 0,
+      notes: noteCount.get(event.id) ?? 0,
+      voiceNotes: voiceCount.get(event.id) ?? 0,
+    }];
   });
 }
 

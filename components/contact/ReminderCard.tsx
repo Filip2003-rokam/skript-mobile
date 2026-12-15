@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   month: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.ink, textTransform: 'uppercase' },
   dayNumber: { fontFamily: fonts.display, fontSize: fontSize.fs22, color: colors.ink },
-  whenText: { flex: 1, minWidth: 0, gap: space.tight },
+  whenText: { flex: 1, minWidth: space.none, gap: space.tight },
   title: { fontFamily: fonts.bold, fontSize: fontSize.fs17, color: colors.ink },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },

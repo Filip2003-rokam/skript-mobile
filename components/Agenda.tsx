@@ -5,21 +5,23 @@ import { router, useFocusEffect } from 'expo-router';
 import { AgendaFilters } from './agenda/AgendaFilters';
 import { AgendaList } from './agenda/AgendaList';
 import { SessionSheet } from './agenda/SessionSheet';
+import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
-import { EventHero } from './ui/EventHero';
+import { EventCover, useCoverCollapse } from './ui/EventCover';
 import { useTabBarInset } from './ui/TabBar';
 import { Screen } from './ui/Screen';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { InlineError, LoadingState } from './ui/State';
 import { colors, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
-import { eventPhase, getEventBySlug, type EventRow } from '../lib/services/eventService';
+import { eventPhase, eventPlaceLine, getEventBySlug, type EventRow } from '../lib/services/eventService';
 import { listSessions, sessionMark, type SessionRow } from '../lib/services/sessionService';
 import { t } from '../lib/i18n';
 import { MyDay } from './agenda/MyDay';
 import { Segmented } from './ui/Segmented';
 import { sessionCalendarDraft } from '../lib/reminders';
 import { cardExtras } from './agenda/cardExtras';
-import { useSessionNotes } from './agenda/useSessionNotes';
+import { isFeatureEnabled } from '../lib/web/eventFeatures';
 import { useSavedSessions } from './agenda/useSavedSessions';
 import { withOfflineCache } from '../lib/offlineCache';
 import { OfflineNote } from './ui/OfflineNote';
@@ -45,12 +47,13 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   const loadedId = useRef<string | null>(null);
   const loadedSlug = useRef<string | null>(null);
   const [offline, setOffline] = useState<string | null>(null);
-  const meetings = useMeetings(event);
+  const contactsOn = event ? isFeatureEnabled(event.features, 'contacts', event.access_mode) : false;
+  const meetings = useMeetings(event, contactsOn);
   const tabInset = useTabBarInset();
+  const cover = useCoverCollapse();
   const { savedIds, setSavedIds, saveError, toggleSaved } = useSavedSessions(event, sessions, ready);
-  const notes = useSessionNotes(event?.id ?? null);
   const show = (session: SessionRow) => { setSelected(session); setOpen(true); };
-  const extras = cardExtras({ savedIds, toggleSaved, notes, show });
+  const extras = cardExtras({ savedIds, toggleSaved, show });
 
   useEffect(() => {
     if (loadedSlug.current !== slug) {
@@ -114,6 +117,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   if (!event && !ready) {
     return (
       <Screen tabBar>
+        <EventExit />
         <LoadingState />
       </Screen>
     );
@@ -122,6 +126,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   if (!event) {
     return (
       <Screen tabBar>
+        <EventExit />
         <View style={styles.center}>
           <EmptyState
             icon={<Feather name={error ? 'alert-circle' : 'calendar'} size={size.iconMd} color={colors.ink} />}
@@ -142,11 +147,22 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
   return (
     <Screen tabBar flush>
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.list, { paddingBottom: tabInset }]} keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={(scroll) => cover.onScroll(scroll.nativeEvent.contentOffset.y)}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }} tintColor={colors.ink} colors={[colors.ink]} />}
       >
         {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
         {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-        <EventHero eventName={event.name} slug={slug} />
+        <EventCover
+          variant="bar"
+          collapsed={cover.collapsed}
+          name={event.name}
+          place={eventPlaceLine(event)}
+          coverUri={event.cover_url}
+          logoUri={event.logo_url}
+          left={<EventExit />}
+        />
+        <ScreenHeader variant="tab" plain title={t('tabs.agenda')} />
         <Segmented
           value={view}
           options={[
@@ -185,7 +201,8 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
         onToggleSave={selected ? () => void toggleSaved(selected) : undefined}
         calendar={selected ? sessionCalendarDraft(event, selected) : null}
         slug={slug}
-        note={selected ? (notes.get(selected.id) ?? null) : null}
+        summariesOn={isFeatureEnabled(event.features, 'summaries', event.access_mode)}
+        qaOn={isFeatureEnabled(event.features, 'qa', event.access_mode)}
       />
     </Screen>
   );

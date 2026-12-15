@@ -9,8 +9,12 @@ export type EventRow = {
   color: string | null;
   cover_url: string | null;
   logo_url: string | null;
-  /** Organizator može da isključi predloge ljudi za event. */
-  matching_enabled?: boolean;
+  features: Record<string, unknown>;
+  access_mode: 'networking' | 'open';
+  primary_color: string | null;
+  description: string | null;
+  end_date: string | null;
+  recap_published: boolean;
 };
 
 export type InterestKind = 'interested' | 'skipped';

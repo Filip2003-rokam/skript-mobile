@@ -35,6 +35,8 @@ yarn-error.*
 .env*.local
 # service role i lozinka za scripts/seed-test-users.ts
 scripts/.env
+# izvoz transkripata sa weba, ne ide u git
+scripts/data/
 
 # Firebase service account (FCM V1 private key). Ne komitovati.
 firebase-adminsdk.json

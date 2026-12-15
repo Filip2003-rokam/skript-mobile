@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, tileText, trackingTight } from '../../constants/theme';
+import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, tileText, touchInset, trackingTight } from '../../constants/theme';
+import { useEventTheme } from '../event/EventTheme';
 import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
 import { t } from '../../lib/i18n';
 
@@ -22,12 +23,13 @@ function initials(name: string) {
 }
 
 // Kartica predavanja kao u demou: vreme i sala u prvom redu, naslov, govornik, pločica desno.
-export function SessionCard({ session, mark = 'upcoming', onPress, saved = false, onToggleSave, noteReady = false, onNote }: SessionCardProps) {
+export function SessionCard({ session, mark = 'upcoming', onPress, saved = false, onToggleSave, onNote }: SessionCardProps) {
   const time = sessionClock(session.start_time);
   const end = sessionEndClock(session.start_time, session.duration_min);
   const when = session.duration_min != null ? `${session.duration_min} min · ${time}` : end ? `${time}–${end}` : time;
   const [first, ...others] = session.speakers;
   const who = others.length === 0 ? first : others.length === 1 ? `${first}, ${others[0]}` : `${first} +${others.length}`;
+  const theme = useEventTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,6 +38,7 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
       style={({ pressed }) => [
         styles.card,
         mark === 'live' && styles.live,
+        mark === 'live' && theme && { borderColor: theme.accent },
         pressed && { transform: [{ scale: pressScale }] },
       ]}
     >
@@ -52,7 +55,7 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={saved ? t('session.saved') : t('session.save')}
-              hitSlop={space.gap}
+              hitSlop={touchInset(size.iconSm)}
               onPress={onToggleSave}
             >
               <Feather name={saved ? 'check-circle' : 'bookmark'} size={size.iconSm} color={saved ? colors.ink : colors.text3} />
@@ -67,14 +70,14 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
             {who}
           </Text>
         ) : null}
-        {onNote && mark !== 'upcoming' ? (
+        {onNote && mark === 'ended' ? (
           <Pressable
             accessibilityRole="button"
             onPress={onNote}
-            style={({ pressed }) => [styles.notePill, noteReady && styles.noteReady, pressed && { transform: [{ scale: pressScale }] }]}
+            style={({ pressed }) => [styles.notePill, pressed && { transform: [{ scale: pressScale }] }]}
           >
-            <Feather name={noteReady ? 'file-text' : 'mic'} size={size.iconSm} color={colors.ink} />
-            <Text style={styles.noteText}>{noteReady ? t('session.noteReady') : t('session.recordNote')}</Text>
+            <Feather name="file-text" size={size.iconSm} color={colors.ink} />
+            <Text style={styles.noteText}>{t('summary.take')}</Text>
             <Feather name="arrow-right" size={size.iconSm} color={colors.ink} />
           </Pressable>
         ) : null}
@@ -123,10 +126,10 @@ const styles = StyleSheet.create({
   },
   noteReady: { backgroundColor: colors.skriptYellowSoft },
   noteText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
-  meta: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, fontVariant: ['tabular-nums'] },
+  meta: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2, fontVariant: ['tabular-nums'] },
   liveText: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.live },
-  endedText: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text3 },
-  when: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.ink },
+  endedText: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.textMuted },
+  when: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.ink },
   title: {
     fontFamily: fonts.bold,
     fontSize: fontSize.fs15,
@@ -158,5 +161,5 @@ const styles = StyleSheet.create({
     borderWidth: size.border,
     borderColor: colors.hairline,
   },
-  moreText: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.ink },
+  moreText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
 });

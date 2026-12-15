@@ -31,6 +31,8 @@ type DemoEvent = {
   rooms: string[];
   color: string;
   gradientTo: string;
+  accessMode: 'networking' | 'open';
+  features: Record<string, boolean>;
   talks: Talk[];
   /** Ti si prijavljen i skripta puni tvoje podatke. Vojvodina ostaje prazna zbog QR ulaska. */
   mine: boolean;
@@ -82,6 +84,8 @@ const events: DemoEvent[] = [
     rooms: ['Sala Dunav', 'Sala Tisa'],
     color: '#0B3D5C',
     gradientTo: '#1A7A8C',
+    accessMode: 'networking' as const,
+    features: { summaries: true, qa: true, ratings: true, directory: true, matching: true, contacts: true, voice_notes: true },
     talks: dunavTalks,
     mine: true,
   },
@@ -94,6 +98,8 @@ const events: DemoEvent[] = [
     rooms: ['Hala', 'Atelje'],
     color: '#8C2F1B',
     gradientTo: '#E08A45',
+    accessMode: 'open' as const,
+    features: { summaries: true, qa: true, ratings: true },
     talks: balkanTalks,
     mine: true,
   },
@@ -106,6 +112,8 @@ const events: DemoEvent[] = [
     rooms: ['Scena', 'Radionica'],
     color: '#1B4D32',
     gradientTo: '#3E8F62',
+    accessMode: 'networking' as const,
+    features: { summaries: true, qa: true, ratings: true, directory: true, matching: true, contacts: true, voice_notes: true },
     talks: vojvodinaTalks,
     mine: false,
   },
@@ -535,7 +543,11 @@ async function main() {
           rooms: event.rooms,
           color: event.color,
           cover_url: `${cover}?v=${coverVersion}`,
-          matching_enabled: true,
+          logo_url: `${cover}?v=${coverVersion}`,
+          primary_color: event.color,
+          access_mode: event.accessMode,
+          features: event.features,
+          description: event.accessMode === 'open' ? 'Otvoren event: beleške, pitanja i ocene.' : 'Mreženje, beleške, pitanja i ocene.',
         },
         { onConflict: 'slug' },
       )

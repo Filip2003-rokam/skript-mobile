@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.gap },
   label: { flex: 1, fontFamily: fonts.bold, fontSize: fontSize.fs17, color: colors.ink },
-  hint: { fontFamily: fonts.regular, fontSize: fontSize.fs11, color: colors.text3 },
+  hint: { fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.textMuted },
 });

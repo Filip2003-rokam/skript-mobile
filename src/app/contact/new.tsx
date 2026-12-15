@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ContactForm } from '../../../components/ContactForm';
 import { Button } from '../../../components/ui/Button';
 import { Screen } from '../../../components/ui/Screen';
+import { ScreenHeader } from '../../../components/ui/ScreenHeader';
 import { ErrorState, LoadingState } from '../../../components/ui/State';
 import { VoiceNote } from '../../../components/voice/VoiceNote';
 import { VoiceResult } from '../../../components/voice/VoiceResult';
@@ -144,7 +145,7 @@ export default function NewContactScreen() {
   if (loadError && !eventId) {
     return (
       <Screen>
-        <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+        <ScreenHeader variant="stack" title={t('contact.voiceTitle')} />
         <ErrorState text={loadError} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
@@ -161,6 +162,7 @@ export default function NewContactScreen() {
         recordKey={recordKey}
         autoRecord={autoRecord}
         onResult={onVoice}
+        eventId={eventId}
         onSave={(value) => void saveDraft(value)}
         onAddTo={(value, id) => void addTo(value, id)}
         onEdit={edit}
@@ -172,8 +174,7 @@ export default function NewContactScreen() {
 
   return (
     <Screen scroll>
-      <Button label={t('common.back')} variant="ghost" onPress={() => router.back()} />
-      <Text style={styles.title}>{t('contact.voiceTitle')}</Text>
+      <ScreenHeader variant="stack" title={t('contact.voiceTitle')} />
       <Text style={styles.lead}>{t('contact.voiceLead')}</Text>
       {draft ? (
         <VoiceResult
@@ -203,11 +204,6 @@ export default function NewContactScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.fs22,
-    color: colors.ink,
-  },
   lead: {
     fontFamily: fonts.regular,
     fontSize: fontSize.fs15,

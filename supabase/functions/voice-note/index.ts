@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { isFeatureEnabled, parseEventFeatures } from '../../../lib/web/eventFeatures.ts';
 import { draftFromText, transcribeAudio, type Lang } from './gemini.ts';
-import { sessionNoteFromAudio } from './session.ts';
 
 const dailyLimit = 20;
 const maxAudioChars = 2_000_000;
@@ -22,6 +22,8 @@ const messages: Record<Lang, Record<string, string>> = {
     format: 'Format snimka nije podržan. Snimi belešku ponovo.',
     empty: 'Snimak je prazan. Pritisni Snimi i govori do 30 sekundi.',
     long: 'Snimak je predugačak. Snimi najviše 30 sekundi.',
+    noEvent: 'Nedostaje event.',
+    off: 'Glasovna beleška nije uključena za ovaj event.',
   },
   en: {
     noAudio: 'The recording did not arrive. Try again.',
@@ -37,6 +39,8 @@ const messages: Record<Lang, Record<string, string>> = {
     format: 'This recording format is not supported. Record the note again.',
     empty: 'The recording is empty. Tap Record and speak for up to 30 seconds.',
     long: 'The recording is too long. Record at most 30 seconds.',
+    noEvent: 'The event is missing.',
+    off: 'Voice notes are not turned on for this event.',
   },
 };
 
@@ -58,6 +62,11 @@ Deno.serve(async (request) => {
     const userId = await callerId(admin, request);
     if (!userId) return json({ error: m.signedOut }, 401);
     if ('error' in body) return json({ error: m[body.error] }, 400);
+    if (body.kind === 'audio') {
+      if (!body.eventId) return json({ error: m.noEvent }, 400);
+      const allowed = await voiceNotesOn(admin, body.eventId);
+      if (!allowed) return json({ error: m.off }, 400);
+    }
 
     const since = startOfZonedDay(zone);
     const { data: runs, error: countError } = await admin
@@ -80,12 +89,6 @@ Deno.serve(async (request) => {
       const mail = await draftFromText(body.text, body.name, body.company, body.event, body.tone, lang);
       if (!mail) return json({ error: m.noDraft }, 422);
       return json({ note: body.text, topic: '', follow_up_date: null, email_subject: mail.subject, email_body: mail.body, full_name: body.name, job_title: '', company: body.company, email: '', phone: '' });
-    }
-    // Beleška sa predavanja: sažetak i stavke, bez kontakta i mejla. Telefon je sam upiše u session_notes.
-    if (body.kind === 'session') {
-      const note = await sessionNoteFromAudio(body.audio, body.mime, body.title, lang);
-      if (!note) return json({ error: m.notUnderstood }, 422);
-      return json({ summary: note.summary, takeaways: note.takeaways, transcript: note.transcript });
     }
     const draft = await transcribeAudio(body.audio, body.mime, today, lang);
     if (!draft) return json({ error: m.notUnderstood }, 422);
@@ -110,6 +113,13 @@ Deno.serve(async (request) => {
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+}
+
+async function voiceNotesOn(admin: SupabaseClient, eventId: string): Promise<boolean> {
+  const { data, error } = await admin.from('events').select('features, access_mode').eq('id', eventId).maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  return isFeatureEnabled(parseEventFeatures(data.features), 'voice_notes', data.access_mode);
 }
 
 function serviceClient(): SupabaseClient {
@@ -141,14 +151,13 @@ async function callerId(admin: SupabaseClient, request: Request): Promise<string
 
 type ErrorKey = 'noMessage' | 'emptyNote' | 'longNote' | 'format' | 'empty' | 'long';
 type Incoming = { lang: Lang } & (
-  | { kind: 'audio'; audio: string; mime: string }
-  | { kind: 'session'; audio: string; mime: string; title: string }
+  | { kind: 'audio'; audio: string; mime: string; eventId: string }
   | { kind: 'text'; text: string; name: string; company: string; event: string; tone: string }
   | { error: ErrorKey }
 );
 
 async function readBody(request: Request): Promise<Incoming> {
-  let body: { audio_base64?: unknown; mime_type?: unknown; text?: unknown; name?: unknown; company?: unknown; event?: unknown; tone?: unknown; lang?: unknown; mode?: unknown; session_title?: unknown };
+  let body: { audio_base64?: unknown; mime_type?: unknown; text?: unknown; name?: unknown; company?: unknown; event?: unknown; event_id?: unknown; tone?: unknown; lang?: unknown; mode?: unknown; session_title?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -167,8 +176,9 @@ async function readBody(request: Request): Promise<Incoming> {
   if (!allowedMime.has(mime)) return { lang, error: 'format' };
   if (!audio) return { lang, error: 'empty' };
   if (audio.length > maxAudioChars) return { lang, error: 'long' };
-  if (body.mode === 'session') return { lang, kind: 'session', audio, mime, title: clipField(body.session_title) };
-  return { lang, kind: 'audio', audio, mime };
+  if (body.mode === 'session') return { lang, error: 'noMessage' };
+  const eventId = typeof body.event_id === 'string' ? body.event_id.trim() : '';
+  return { lang, kind: 'audio', audio, mime, eventId };
 }
 
 function clipField(value: unknown): string {

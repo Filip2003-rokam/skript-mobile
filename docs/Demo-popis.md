@@ -1,5 +1,7 @@
 # Popis Skript demoa
 
+> **Zastareo dokument.** Ovo nije opis aplikacije kakva je sada. Ne koristiti ga za odbranu. Merodavni su `README.md`, `docs/IDEJA.md`, `docs/ARHITEKTURA.md` i `docs/TEST-SCENARIJI.md`. Tekst ispod je snimak starog demoa sa početka rada i ostaje samo kao trag odakle se krenulo.
+
 Izvor: repo `Filip2003-rokam/skript-conference-companion`, commit `e462166`, pročitan 5. 11. 2026. U repou ništa nije menjano. Demo je na demo.skript.events.
 
 > **Napomena (2. 12. 2026):** ovo je snimak demoa sa početka rada i ostaje kao zapis odakle se krenulo. Od tada su se promenili i demo i aplikacija:

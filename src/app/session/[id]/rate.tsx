@@ -6,6 +6,7 @@ import { Button } from '../../../../components/ui/Button';
 import { Chip } from '../../../../components/ui/Chip';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { ErrorState, InlineError, LoadingState } from '../../../../components/ui/State';
 import { TextField } from '../../../../components/ui/TextField';
 import { colors, fontSize, fonts, size, space, trackingTight } from '../../../../constants/theme';
@@ -99,7 +100,7 @@ export default function RateSessionScreen() {
 
   return (
     <Screen scroll>
-      <Text style={styles.kicker}>{t('rating.title')}</Text>
+      <ScreenHeader variant="stack" title={t('rating.title')} />
       <Text style={styles.title}>{session.title}</Text>
       {session.speakers.length > 0 ? <Text style={styles.meta}>{session.speakers.join(', ')}</Text> : null}
       <View style={styles.stars}>
@@ -117,13 +118,11 @@ export default function RateSessionScreen() {
       <Text style={styles.meta}>{t('rating.private')}</Text>
       {error ? <InlineError text={error} /> : null}
       <Button label={t('rating.save')} loading={saving} onPress={() => void save()} />
-      <Button label={t('common.back')} variant="ghost" onPress={close} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  kicker: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.text2 },
   title: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   stars: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },
