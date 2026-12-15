@@ -33,7 +33,7 @@ export const sr = {
     send: "Pošalji pitanje",
     thinking: "Razmišljam…",
     failed: "Odgovor nije stigao. Pokušaj ponovo.",
-    footnote: "Odgovara iz agende i tvojih podataka. Razgovor se ne čuva.",
+    footnote: "Odgovara iz agende, listova predavanja i tvojih podataka. Razgovor se ne čuva.",
     starter: {
       now: "Šta se dešava sada?",
       next: "Šta je sledeće na agendi?",
@@ -578,6 +578,14 @@ export const sr = {
     reminders: "Podsetnici",
     me: "Ja",
     people: "Ljudi",
+  },
+  recap: {
+    title: "Rekap",
+    messages: "Glavne poruke",
+    sessions: "Predavanja",
+    notes: "Beleške",
+    ask: "Pitaj o bilo kojoj sesiji",
+    empty: "Rekap još nije objavljen.",
   },
   eventNav: {
     home: "Početna",

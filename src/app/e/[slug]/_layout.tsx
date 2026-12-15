@@ -8,6 +8,7 @@ import { useCurrentEvent } from '../../../../lib/currentEvent';
 import { t } from '../../../../lib/i18n';
 import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
 import { eventNavInput, guestNavTabs, guestPathForRoute, guestTabActive, type GuestNavKey } from '../../../../lib/web/brandedNav';
+import { recapIsHome } from '../../../../lib/web/recap';
 
 const icons: Record<GuestNavKey, TabItem['icon']> = {
   home: 'home',
@@ -78,7 +79,7 @@ export default function EventModeLayout() {
   const hold = shown !== slug;
   const keys = guestNavTabs(
     event
-      ? eventNavInput(event)
+      ? { ...eventNavInput(event), recapHome: recapIsHome(event) }
       : { openAccess: false, hasAgenda: false, features: {}, summariesOn: false, ratingsOn: false },
   );
   const routes = new Set(keys.map((key) => routeName[key]));

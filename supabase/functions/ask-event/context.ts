@@ -1,7 +1,7 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-// Sve što model sme da zna: event, agenda i samo podaci prijavljenog korisnika.
-// Mejl i telefon drugih ljudi se namerno ne šalju modelu.
+// Sve što model sme da zna: event, agenda, listovi predavanja i samo podaci prijavljenog korisnika.
+// Mejl i telefon drugih ljudi se namerno ne šalju modelu. Transkript ne ide, samo gotov list.
 export type AskContext = { eventId: string; text: string };
 
 export async function buildContext(admin: SupabaseClient, userId: string, slug: string, now: string): Promise<AskContext | null> {
@@ -38,6 +38,7 @@ export async function buildContext(admin: SupabaseClient, userId: string, slug: 
   for (const s of sessions.data ?? []) {
     lines.push(`${s.id} | ${s.day} | ${String(s.start_time ?? '').slice(0, 5)} | ${s.duration_min ?? 40} min | ${s.room ?? ''} | ${s.title} | ${(s.speakers ?? []).join(', ')}`);
   }
+  lines.push(...sheetLines(sessions.data ?? [], await loadSheets(admin, (sessions.data ?? []).map((session) => session.id))));
   lines.push('PREDLOZI ZA UPOZNAVANJE (id | ime | uloga i firma | skor | zašto | poklapanje):');
   for (const s of suggestions.data ?? []) {
     lines.push(`${s.suggested_user_id} | ${names.get(s.suggested_user_id) ?? ''} | ${work.get(s.suggested_user_id) ?? ''} | ${s.score} | ${s.why ?? ''} | ${s.matched_mine ?? ''} ↔ ${s.matched_theirs ?? ''}`);
@@ -53,4 +54,38 @@ export async function buildContext(admin: SupabaseClient, userId: string, slug: 
   }
 
   return { eventId: event.id, text: lines.join('\n') };
+}
+
+async function loadSheets(admin: SupabaseClient, sessionIds: string[]): Promise<{ session_id: string; content: unknown }[]> {
+  if (sessionIds.length === 0) return [];
+  const { data, error } = await admin.from('session_sheets').select('session_id, content').in('session_id', sessionIds).eq('status', 'done');
+  if (error) throw error;
+  return data ?? [];
+}
+
+function sheetLines(sessions: { id: string; title: string }[], sheets: { session_id: string; content: unknown }[]): string[] {
+  const titles = new Map(sessions.map((session) => [session.id, session.title]));
+  const lines = ['LISTOVI PREDAVANJA (naslov | sadržaj):'];
+  let used = 0;
+  for (const sheet of sheets) {
+    const text = sheetText(sheet.content);
+    if (!text || used > 8000) continue;
+    const line = `${titles.get(sheet.session_id) ?? ''} | ${text}`;
+    lines.push(line);
+    used += line.length;
+  }
+  return lines;
+}
+
+function sheetText(content: unknown): string {
+  if (!content || typeof content !== 'object') return '';
+  const sheet = content as { overview?: unknown; topics?: unknown };
+  const parts = [typeof sheet.overview === 'string' ? sheet.overview : ''];
+  for (const topic of Array.isArray(sheet.topics) ? sheet.topics.slice(0, 6) : []) {
+    if (!topic || typeof topic !== 'object') continue;
+    const row = topic as { name?: unknown; summary?: unknown; claims?: unknown };
+    const claims = Array.isArray(row.claims) ? row.claims.filter((item) => typeof item === 'string').slice(0, 3).join('; ') : '';
+    parts.push([row.name, row.summary, claims].filter((item) => typeof item === 'string' && item).join(': '));
+  }
+  return parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 1500);
 }

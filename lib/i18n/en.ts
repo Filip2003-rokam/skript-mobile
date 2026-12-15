@@ -37,7 +37,7 @@ export const en: WithoutFew<Dictionary> = {
     send: "Send question",
     thinking: "Thinking…",
     failed: "The answer did not arrive. Try again.",
-    footnote: "Answers from the agenda and your data. The chat is not saved.",
+    footnote: "Answers from the agenda, the talk sheets, and your data. The chat is not saved.",
     starter: {
       now: "What's happening now?",
       next: "What's next on the agenda?",
@@ -577,6 +577,14 @@ export const en: WithoutFew<Dictionary> = {
     reminders: "Follow-ups",
     me: "Me",
     people: "People",
+  },
+  recap: {
+    title: "Recap",
+    messages: "Main points",
+    sessions: "Talks",
+    notes: "Notes",
+    ask: "Ask about any session",
+    empty: "The recap is not published yet.",
   },
   eventNav: {
     home: "Home",

@@ -7,7 +7,7 @@ import { colors, fontSize, fonts, radius, size, space } from '../../constants/th
 import { t } from '../../lib/i18n';
 
 // Pitaj Skript direktno na ekranu eventa: polje za pitanje, a odgovori odmah ispod njega.
-export function AskInline({ slug, thread }: { slug: string; thread: AskThread }) {
+export function AskInline({ slug, thread, placeholder }: { slug: string; thread: AskThread; placeholder?: string }) {
   const [draft, setDraft] = useState('');
   const { turns, busy, error, send, reset } = thread;
   const canSend = !busy && draft.trim().length > 0;
@@ -25,7 +25,7 @@ export function AskInline({ slug, thread }: { slug: string; thread: AskThread })
         <TextInput
           value={draft}
           onChangeText={setDraft}
-          placeholder={turns.length ? t('ask.followUpPlaceholder') : t('ask.placeholder')}
+          placeholder={placeholder ?? (turns.length ? t('ask.followUpPlaceholder') : t('ask.placeholder'))}
           placeholderTextColor={colors.text3}
           style={styles.input}
           multiline

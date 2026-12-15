@@ -2,10 +2,12 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { colors, fontSize, fonts, photoShade, pressScaleSurface, radius, size, space, trackingTight, trackingWide } from '../../constants/theme';
 import { daysUntil, groupEvents } from '../../lib/eventGroups';
 import { eventPhase, eventPlaceLine, type EventPhase } from '../../lib/services/eventService';
+import { recapIsHome } from '../../lib/web/recap';
 import type { EventStat } from '../../lib/services/profileService';
 import { t } from '../../lib/i18n';
 
@@ -88,9 +90,13 @@ function EventCard({ event, current, now, onOpen }: { event: EventStat; current:
         <Stat icon="book" value={event.contacts} label={t('profile.statContacts')} />
         <Stat icon="link" value={event.connections} label={t('profile.statConnections')} />
         <Stat icon="bookmark" value={event.saved} label={t('profile.statSaved')} />
-        <View style={styles.go}>
-          <Feather name="arrow-right" size={size.iconSm} color={colors.ink} />
-        </View>
+        {recapIsHome(event) ? (
+          <Button size="sm" variant="ghost" label={t('recap.title')} onPress={() => onOpen(event.slug)} />
+        ) : (
+          <View style={styles.go}>
+            <Feather name="arrow-right" size={size.iconSm} color={colors.ink} />
+          </View>
+        )}
       </View>
     </Pressable>
   );
