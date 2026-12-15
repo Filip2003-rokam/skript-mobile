@@ -45,14 +45,18 @@ export function serviceClient(env: Record<string, string>): SupabaseClient {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-export async function moveEventStart(supabase: SupabaseClient, slug: string, date: string): Promise<void> {
+export async function moveEventStart(supabase: SupabaseClient, slug: string, date: string, days?: number): Promise<void> {
   if (!validDate(date)) throw new Error(`Datum treba da bude u obliku GGGG-MM-DD, a stiglo je „${date}“.`);
+  if (days != null && (!Number.isInteger(days) || days < 1)) throw new Error(`Broj dana treba da bude ceo broj od 1, a stiglo je „${days}“.`);
   const { data: before, error: readError } = await supabase.from('events').select('name, starts_on, days').eq('slug', slug).maybeSingle();
   if (readError) throw new Error(readError.message);
   if (!before) throw new Error(`Event ${slug} nije u bazi.`);
-  const { error } = await supabase.from('events').update({ starts_on: date }).eq('slug', slug);
+  const patch: { starts_on: string; days?: number } = { starts_on: date };
+  if (days != null) patch.days = days;
+  const { error } = await supabase.from('events').update(patch).eq('slug', slug);
   if (error) throw new Error(error.message);
-  console.log(`${before.name}: ${before.starts_on ?? 'bez datuma'} → ${date} (${before.days ?? 1} dan/a).`);
+  const span = days == null ? `${before.days ?? 1} dan/a` : `dana ${before.days ?? 1} → ${days}`;
+  console.log(`${before.name}: ${before.starts_on ?? 'bez datuma'} → ${date} (${span}).`);
   console.log('Na telefonu zatvori i ponovo otvori aplikaciju, pa otvori Agendu da se podsetnici zakažu za nove datume.');
 }
 
