@@ -210,7 +210,7 @@ Komande su iz `skript-mobile`. Tajne se ne pišu u repo.
 
 1. **Migracije.** `npx supabase db push --remote`. `npx supabase migration list --remote` treba da pokaže iste brojeve lokalno i na projektu.
 2. **Auth.** U dashboardu uključiti Anonymous sign-ins i Manual linking. Uz to captcha ili manji limit po IP-u.
-3. **Seed.** `scripts/.env` iz `scripts/.env.example` (service role, samo na ovoj mašini). `npx tsx scripts/seed-test-users.ts` pravi test naloge. Seed u `supabase/seed.sql` ima event A i event B. `npx tsx scripts/move-event.ts GGGG-MM-DD` pomeri summit na dan probe. Treći argument je slug drugog eventa.
+3. **Seed.** `scripts/.env` iz `scripts/.env.example` (service role, samo na ovoj mašini). `npx tsx scripts/seed-test-users.ts` pravi test naloge. Seed u `supabase/seed.sql` ima event A i event B, bez slika. Logo i naslovnu stavi u `scripts/data/assets/<slug>/logo.png` (ili `.svg`) i `cover.png` (ili `.svg`), pa `npx tsx scripts/upload-event-assets.ts` otpremi u Storage `event-assets` i upiše javni URL. Event bez fajla se preskače. Jedan event: `npx tsx scripts/upload-event-assets.ts <slug> <logo> [cover]`. `npx tsx scripts/move-event.ts GGGG-MM-DD` pomeri summit na dan probe. Treći argument je slug drugog eventa.
 4. **Rekap.** `npx tsx scripts/build-recap.ts <slug> --publish` kad listovi predavanja postoje. Bez `--publish` red u `event_recaps` se upiše, a `recap_published` ostane kakav jeste.
 5. **Tajne funkcija.** `GEMINI_API_KEY`, `GEMINI_MODEL`, `WEBHOOK_SECRET`.
 6. **Funkcije.**
