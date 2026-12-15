@@ -1,4 +1,5 @@
-// Učitava JSON transkripte (izvoz iz web Admin alata) u session_transcripts.
+// Učitava već isečene transkripte: { slug, transcripts: [{ title, text, segments }] }.
+// Izvoz iz web Admin alata ide kroz scripts/import-web-transcripts.ts.
 // npx tsx scripts/seed-transcripts.ts putanja/do/transkripata.json
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
