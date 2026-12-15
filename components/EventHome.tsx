@@ -21,9 +21,9 @@ import { InlineError, LoadingState } from './ui/State';
 import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
 import { eventPlaceLine, getEventBySlug, eventPhase, type EventRow } from '../lib/services/eventService';
-import { sessionIsLive, sessionMark, upcomingSessions } from '../lib/services/sessionService';
-import { isFeatureEnabled } from '../lib/web/eventFeatures';
-import { SummaryFlow } from './summary/SummaryFlow';
+import { sessionIsLive, upcomingSessions } from '../lib/services/sessionService';
+import { homeLayoutOf, isFeatureEnabled } from '../lib/web/eventFeatures';
+import { ClassicHome } from './home/ClassicHome';
 import { t } from '../lib/i18n';
 
 // ask: pitanje koje je stiglo sa drugog ekrana (npr. „Pitaj o ovom predavanju“). Šalje se jednom.
@@ -115,6 +115,7 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
   const now = new Date();
   const matchingOn = isFeatureEnabled(event.features, 'matching', event.access_mode);
   const contactsOn = isFeatureEnabled(event.features, 'contacts', event.access_mode);
+  const chat = homeLayoutOf(event.features) === 'chat';
   const phase = eventPhase(event.starts_on, event.days, now).phase;
   const ended = phase === 'after';
   const live = ended ? [] : facts.sessions.filter((session) => sessionIsLive(event.starts_on, event.days, session, now));
@@ -130,28 +131,27 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
         left={<EventExit />}
         right={matchingOn || contactsOn ? <InboxBell eventId={event.id} slug={slug} /> : null}
       />
-      {isFeatureEnabled(event.features, 'qa', event.access_mode) ? (
-        <Button size="sm" variant="ghost" label={t('questions.all')} onPress={() => router.push({ pathname: '/e/[slug]/questions', params: { slug } })} />
-      ) : null}
-      {isFeatureEnabled(event.features, 'summaries', event.access_mode) && facts.sessions.some((session) => sessionMark(event.starts_on, event.days, session, now) === 'ended') ? (
-        <Section title={t('summary.ready')}>
-          {facts.sessions.filter((session) => sessionMark(event.starts_on, event.days, session, now) === 'ended').map((session) => (
-            <SummaryFlow key={session.id} sessionId={session.id} sessionTitle={session.title} />
-          ))}
-        </Section>
-      ) : null}
-      <View style={styles.hero}>
-        <HomeMark />
-        <Text style={styles.question}>{t('home.question')}</Text>
-        <AskInline slug={slug} thread={thread} />
-        <StatusPills live={live.length} linksToday={matchingOn || contactsOn ? facts.linksToday : 0} />
-        {phase === 'during' && matchingOn ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
-      </View>
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-      <Section title={t('home.try')}>
-        <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended, { matching: matchingOn, contacts: contactsOn })} />
-      </Section>
-      {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
+      {chat ? (
+        <>
+          {isFeatureEnabled(event.features, 'qa', event.access_mode) ? (
+            <Button size="sm" variant="ghost" label={t('questions.all')} onPress={() => router.push({ pathname: '/e/[slug]/questions', params: { slug } })} />
+          ) : null}
+          <View style={styles.hero}>
+            <HomeMark />
+            <Text style={styles.question}>{t('home.question')}</Text>
+            <AskInline slug={slug} thread={thread} />
+            <StatusPills live={live.length} linksToday={matchingOn || contactsOn ? facts.linksToday : 0} />
+            {phase === 'during' && matchingOn ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
+          </View>
+          <Section title={t('home.try')}>
+            <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended, { matching: matchingOn, contacts: contactsOn })} />
+          </Section>
+          {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
+        </>
+      ) : (
+        <ClassicHome key={event.id} event={event} sessions={facts.sessions} slug={slug} attempt={attempt} />
+      )}
     </Screen>
   );
 }

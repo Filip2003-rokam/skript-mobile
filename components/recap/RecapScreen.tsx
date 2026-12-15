@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { AskInline } from '../ask/AskInline';
 import { useAskThread } from '../ask/useAskThread';
-import { SummaryFlow } from '../summary/SummaryFlow';
 import { EventExit } from '../event/EventExit';
 import { EventCover, useCoverCollapse } from '../ui/EventCover';
 import { Screen } from '../ui/Screen';
@@ -19,7 +19,6 @@ import { t } from '../../lib/i18n';
 export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string; onAsked?: () => void }) {
   const [event, setEvent] = useState<EventRow | null>(null);
   const [recap, setRecap] = useState<RecapContent | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const cover = useCoverCollapse();
@@ -72,11 +71,14 @@ export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string
               <Text style={styles.talkTitle}>{session.title}</Text>
               {session.speakers.length > 0 ? <Text style={styles.meta}>{session.speakers.join(', ')}</Text> : null}
               {notesOn ? (
-                <Pressable accessibilityRole="button" onPress={() => setOpenId(openId === session.id ? null : session.id)} hitSlop={space.gap}>
-                  <Text style={styles.link}>{t('recap.notes')}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/e/[slug]/finished', params: { slug } })}
+                  hitSlop={space.gap}
+                >
+                  <Text style={styles.link}>{t('summary.take')}</Text>
                 </Pressable>
               ) : null}
-              {openId === session.id ? <SummaryFlow sessionId={session.id} sessionTitle={session.title} /> : null}
             </View>
           ))}
           <AskInline slug={slug} thread={thread} placeholder={t('recap.ask')} />

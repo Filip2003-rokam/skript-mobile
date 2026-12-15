@@ -34,6 +34,7 @@ type SessionSheetProps = {
 export function SessionSheet({ session, mark, open, onClose, saved = false, saveError = null, onToggleSave, calendar = null, slug, summariesOn = false, qaOn = false }: SessionSheetProps) {
   // Izbor kartice važi za otvoreno predavanje; novo predavanje uvek kreće od beleške.
   const [choice, setChoice] = useState<{ id: string | null; tab: 'note' | 'rate' }>({ id: null, tab: 'note' });
+  const [notesId, setNotesId] = useState<string | null>(null);
   const tab = choice.id === session?.id ? choice.tab : 'note';
   const setTab = (next: 'note' | 'rate') => setChoice({ id: session?.id ?? null, tab: next });
   const time = session ? sessionClock(session.start_time) : '';
@@ -81,7 +82,15 @@ export function SessionSheet({ session, mark, open, onClose, saved = false, save
                 ]}
                 onChange={(id) => setTab(id === 'rate' ? 'rate' : 'note')}
               />
-              {tab === 'note' ? <SummaryFlow sessionId={session.id} sessionTitle={session.title} /> : <SessionRateTab key={session.id} sessionId={session.id} />}
+              {tab === 'note' ? (
+                notesId === session.id ? (
+                  <SummaryFlow sessionId={session.id} sessionTitle={session.title} />
+                ) : (
+                  <Button label={t('summary.take')} onPress={() => setNotesId(session.id)} />
+                )
+              ) : (
+                <SessionRateTab key={session.id} sessionId={session.id} />
+              )}
             </>
           ) : mark !== 'upcoming' ? (
             <SessionRateTab key={session.id} sessionId={session.id} />

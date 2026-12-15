@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Button } from '../../../../components/ui/Button';
 import { EventExit } from '../../../../components/event/EventExit';
 import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
 import { EmptyState } from '../../../../components/ui/EmptyState';
@@ -23,6 +24,7 @@ export default function FinishedScreen() {
   const [event, setEvent] = useState<EventRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [notesId, setNotesId] = useState<string | null>(null);
   const cover = useCoverCollapse();
 
   useFocusEffect(
@@ -81,7 +83,11 @@ export default function FinishedScreen() {
               <View key={session.id} style={styles.talk}>
                 <Text style={styles.talkTitle}>{session.title}</Text>
                 {event && isFeatureEnabled(event.features, 'summaries', event.access_mode) ? (
-                  <SummaryFlow sessionId={session.id} sessionTitle={session.title} />
+                  notesId === session.id ? (
+                    <SummaryFlow sessionId={session.id} sessionTitle={session.title} />
+                  ) : (
+                    <Button label={t('summary.take')} onPress={() => setNotesId(session.id)} />
+                  )
                 ) : null}
                 <SessionRateTab sessionId={session.id} />
               </View>

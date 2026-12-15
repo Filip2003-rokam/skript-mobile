@@ -568,6 +568,17 @@ export const en: WithoutFew<Dictionary> = {
     roles: { founder: "Founder", investor: "Investor", student: "Student", company: "Company", other: "Something else" },
     goals: { steps: "Steps", ideas: "Ideas", quotes: "Quotes" },
   },
+  homeFeed: {
+    notesReady: "Notes ready",
+    live: "Live",
+    soon: "Coming up",
+    all: "All",
+    about: "About the event",
+    noAgenda: "The agenda is not published yet.",
+    quiet: "Nothing is live or coming up. The agenda is still here.",
+    dates: "Dates",
+    rooms: "Rooms",
+  },
   sessionNote: {
     deleteBody: "The note is deleted for good.",
     deleteTitle: "Delete the note?",

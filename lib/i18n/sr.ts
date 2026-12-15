@@ -569,6 +569,17 @@ export const sr = {
     roles: { founder: "Osnivač", investor: "Investitor", student: "Student", company: "Firma", other: "Nešto drugo" },
     goals: { steps: "Korake", ideas: "Ideje", quotes: "Citati" },
   },
+  homeFeed: {
+    notesReady: "Beleške su spremne",
+    live: "Uživo",
+    soon: "Uskoro",
+    all: "Sve",
+    about: "O eventu",
+    noAgenda: "Agenda još nije objavljena.",
+    quiet: "Ovde nema predavanja u toku ni uskoro. Agenda je i dalje tu.",
+    dates: "Datumi",
+    rooms: "Sale",
+  },
   sessionNote: {
     deleteBody: "Beleška se trajno briše.",
     deleteTitle: "Obrisati belešku?",
