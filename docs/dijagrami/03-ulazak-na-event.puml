@@ -8,18 +8,27 @@ participant "Aplikacija" as app
 participant "Supabase Auth" as auth
 database "Postgres" as db
 
-Učesnik -> app : skenira QR (/e/slug)
-app -> db : events po slug-u
-db --> app : naziv, slika, datum
-app --> Učesnik : kartica dobrodošlice
+Učesnik -> app : skenira QR ili upiše kod
+app -> db : events i sesije po slug-u\n(anon sme da čita)
+db --> app : naziv, slika, datum, boja
+app --> Učesnik : kartica eventa
 
 Učesnik -> app : Uđi
+app --> Učesnik : Kako se zoveš?
+
 alt nema sesije
-  app -> auth : prijava ili registracija
-  auth -> db : triger handle_new_user\nprofiles i profile_private
+  Učesnik -> app : ime
+  app -> auth : signInAnonymously
+  auth -> db : handle_new_user\nprofiles i profile_private
 end
-app --> Učesnik : profil u četiri koraka
-Učesnik -> app : uloga, firma, nudi, traži
+
 app -> db : upsert event_attendees
-app --> Učesnik : Početna eventa
+app --> Učesnik : /e/slug
+
+note over app
+  Četiri koraka za mreženje nisu ovde.
+  Otvaraju se prvi put na tabu Ljudi,
+  i samo ako je matching uključen.
+  Mejl se veže kasnije, isti user id.
+end note
 @enduml

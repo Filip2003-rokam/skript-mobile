@@ -1,0 +1,30 @@
+@startuml licne-beleske
+title Lična beleška iz predavanja
+skinparam shadowing false
+skinparam dpi 140
+
+actor Učesnik
+participant "Telefon" as app
+participant "session-summary" as fn
+database "Postgres" as db
+participant "Gemini" as ai
+
+Učesnik -> app : tema, uloga, cilj
+app -> fn : generate(session_id, izbor)
+fn -> db : da li je summaries uključen\ni da li je učesnik na eventu
+fn -> db : čita session_sheets
+alt lista nije spreman
+  fn --> app : sheet_not_ready
+else lista je gotov
+  fn -> ai : list i izbor učesnika\ntranskript se ne šalje
+  ai --> fn : sažetak i stavke
+  fn -> db : upis u session_summaries
+  fn --> app : gotov tekst
+end
+
+note over db
+  session_transcripts i session_sheets
+  telefon ne sme da čita.
+  Grant ima samo service role.
+end note
+@enduml

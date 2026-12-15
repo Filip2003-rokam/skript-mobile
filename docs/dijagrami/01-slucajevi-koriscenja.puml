@@ -1,63 +1,51 @@
 @startuml slucajevi-koriscenja
-title Slučajevi korišćenja aplikacije Skript
+title Slučajevi korišćenja
 skinparam shadowing false
 skinparam dpi 140
 left to right direction
 
 actor "Učesnik" as user
 
-rectangle "Skript" {
-  together {
-    usecase "Prijava i registracija" as UC_auth
-    usecase "Ulazak na event" as UC_join
-    usecase "Skeniranje QR koda" as UC_scan
-    usecase "Unos koda eventa" as UC_code
-    usecase "Profil za event" as UC_profile
-  }
-  together {
-    usecase "Agenda i Moj dan" as UC_agenda
-    usecase "Beleška sa predavanja" as UC_note
-    usecase "Ocena predavanja" as UC_rate
-    usecase "Moje beleške" as UC_notes
-  }
-  together {
-    usecase "Predlozi za upoznavanje" as UC_match
-    usecase "Interesovanje" as UC_interest
-    usecase "Preskoči" as UC_skip
-    usecase "Sačuvani ljudi" as UC_saved
-  }
-  together {
-    usecase "Rad sa kontaktima" as UC_contacts
-    usecase "Follow-up i podsetnik" as UC_follow
-    usecase "Glasovna beleška" as UC_voice
-  }
-  together {
-    usecase "Razmena kontakta uživo" as UC_swap
-    usecase "Dogovor sastanka" as UC_meet
-    usecase "Pitaj Skript" as UC_ask
-    usecase "Zvonce i push" as UC_bell
-  }
+rectangle "Jezgro" {
+  usecase "Ulazak bez lozinke" as UC_join
+  usecase "Skeniranje QR" as UC_scan
+  usecase "Unos koda" as UC_code
+  usecase "Lična beleška iz lista" as UC_note
+  usecase "Pitanje publici" as UC_q
+  usecase "Ocena predavanja" as UC_rate
+  usecase "Rekap" as UC_recap
+  usecase "Pitaj Skript" as UC_ask
+  usecase "Moj Skript" as UC_mine
 }
 
-user --> UC_auth
+rectangle "Dodaci po eventu" {
+  usecase "Predlozi" as UC_match
+  usecase "Interesovanje" as UC_interest
+  usecase "Razmena QR-om" as UC_swap
+  usecase "Sastanak" as UC_meet
+  usecase "Glasovna beleška" as UC_voice
+  usecase "Zvonce" as UC_bell
+}
+
 user --> UC_join
-user --> UC_agenda
-user --> UC_notes
+user --> UC_note
+user --> UC_q
+user --> UC_rate
+user --> UC_recap
+user --> UC_ask
+user --> UC_mine
 user --> UC_match
-user --> UC_saved
-user --> UC_contacts
 user --> UC_swap
 user --> UC_meet
-user --> UC_ask
-user --> UC_bell
+user --> UC_voice
 
 UC_scan ..> UC_join : <<extend>>
 UC_code ..> UC_join : <<extend>>
-UC_profile ..> UC_join : <<extend>>\nsamo prvi put
-UC_note ..> UC_agenda : <<extend>>
-UC_rate ..> UC_agenda : <<extend>>
 UC_interest ..> UC_match : <<extend>>
-UC_skip ..> UC_match : <<extend>>
-UC_follow ..> UC_contacts : <<extend>>
-UC_voice ..> UC_contacts : <<extend>>
+UC_bell ..> UC_meet : <<extend>>
+
+note bottom
+  Dodaci su ugašeni na open eventu (event B).
+  Jezgro (beleška, pitanje, ocena, rekap) radi na A i na B.
+end note
 @enduml
