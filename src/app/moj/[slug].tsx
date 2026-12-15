@@ -10,6 +10,7 @@ import { colors, fontSize, fonts, size, space } from '../../../constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { eventDateLabel, getEventBySlug } from '../../../lib/services/eventService';
 import { listEventTalkNotes, type TalkCard } from '../../../lib/services/talkNoteService';
+import { sessionInSpan } from '../../../lib/web/sessionSpan';
 import { authErrorMessage } from '../../../lib/services/authService';
 import { t } from '../../../lib/i18n';
 
@@ -63,7 +64,8 @@ export default function EventNotesScreen() {
           }
           setName(event.name);
           setWhen(eventDateLabel(event.starts_on, event.days));
-          setCards(await listEventTalkNotes(event.id));
+          const notes = await listEventTalkNotes(event.id);
+          setCards(notes.filter((card) => sessionInSpan(card.day, event.days)));
           setError(null);
         })
         .catch((cause) => {

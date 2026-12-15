@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { buildRecapFromSheets, parseRecapContent } from '../lib/web/recap.ts';
+import { sessionInSpan } from '../lib/web/sessionSpan.ts';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 
@@ -30,11 +31,11 @@ async function main() {
   if (!slug) throw new Error('Navedi slug eventa.');
   const env = loadEnv(join(scriptDir, '.env'));
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-  const { data: event, error } = await supabase.from('events').select('id').eq('slug', slug).maybeSingle();
+  const { data: event, error } = await supabase.from('events').select('id, days').eq('slug', slug).maybeSingle();
   if (error) throw error;
   if (!event) throw new Error(`Nema eventa ${slug}.`);
 
-  const built = file ? { content: readJson(file), sheetCount: null } : await fromSheets(supabase, event.id);
+  const built = file ? { content: readJson(file), sheetCount: null } : await fromSheets(supabase, event.id, event.days);
   const content = built.content;
   if (!content) throw new Error('Rekap nema nijednu poruku.');
   const { error: writeError } = await supabase.from('event_recaps').upsert({
@@ -59,16 +60,17 @@ function readJson(file: string) {
   return parseRecapContent(raw.content ?? raw);
 }
 
-async function fromSheets(supabase: ReturnType<typeof createClient>, eventId: string) {
-  const { data: sessions, error } = await supabase.from('event_sessions').select('id, title, room, speakers, duration_min, start_time').eq('event_id', eventId);
+async function fromSheets(supabase: ReturnType<typeof createClient>, eventId: string, days: number | null) {
+  const { data: sessions, error } = await supabase.from('event_sessions').select('id, title, room, speakers, duration_min, start_time, day').eq('event_id', eventId);
   if (error) throw error;
-  const ids = (sessions ?? []).map((session) => session.id);
+  const visible = (sessions ?? []).filter((session) => sessionInSpan(session.day, days));
+  const ids = visible.map((session) => session.id);
   const { data: sheets, error: sheetError } = ids.length
     ? await supabase.from('session_sheets').select('session_id, content').in('session_id', ids).eq('status', 'done')
     : { data: [], error: null };
   if (sheetError) throw sheetError;
   const rows = (sheets ?? []) as { session_id: string; content: { overview?: string; topics?: { name?: string }[] } | null }[];
-  return { content: buildRecapFromSheets(sessions ?? [], rows), sheetCount: rows.length };
+  return { content: buildRecapFromSheets(visible, rows), sheetCount: rows.length };
 }
 
 main().catch((cause) => {

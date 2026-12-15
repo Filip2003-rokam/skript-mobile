@@ -12,6 +12,8 @@ import { colors, fontSize, fonts, space, touchInset } from '../../constants/them
 import { authErrorMessage } from '../../lib/services/authService';
 import { eventPlaceLine, getEventBySlug, type EventRow } from '../../lib/services/eventService';
 import { getEventRecap } from '../../lib/services/recapService';
+import { listSessions } from '../../lib/services/sessionService';
+import { sessionInSpan } from '../../lib/web/sessionSpan';
 import { isFeatureEnabled } from '../../lib/web/eventFeatures';
 import type { RecapContent } from '../../lib/web/recap';
 import { t } from '../../lib/i18n';
@@ -39,7 +41,13 @@ export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string
       .then(async (row) => {
         if (!active) return;
         setEvent(row);
-        setRecap(row ? await getEventRecap(row.id) : null);
+        if (!row) {
+          setRecap(null);
+          return;
+        }
+        const [stored, sessions] = await Promise.all([getEventRecap(row.id), listSessions(row.id)]);
+        const allowed = new Set(sessions.filter((session) => sessionInSpan(session.day, row.days)).map((session) => session.id));
+        setRecap(stored ? { ...stored, sessions: stored.sessions.filter((session) => allowed.has(session.id)) } : null);
         setError(null);
       })
       .catch((cause) => {
