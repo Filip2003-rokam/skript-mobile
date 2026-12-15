@@ -23,3 +23,4 @@ export type SummaryState =
 
 export const SUMMARY_POLL_MS = 30_000;
 export const SUMMARY_LIMITS = { perSession: 3, perDay: 20, sheetAttempts: 3 };
+export const SHEET_STALE_MS = 10 * 60 * 1000;

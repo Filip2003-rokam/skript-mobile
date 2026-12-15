@@ -1,10 +1,11 @@
-// Lične beleške. action state: da li je list spreman. action generate: sažetak iz lista, nikad iz transkripta ka telefonu.
+// Lične beleške. state samo kaže da li je list spreman i ne zove Gemini. generate pravi sažetak iz gotovog lista.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { isFeatureEnabled, parseEventFeatures } from '../../../lib/web/eventFeatures.ts';
-import { guestPrompt, normalizeGuestSummary, normalizeSheet, sheetMessages, topicName, type SessionSheet } from './summarySheet.ts';
-import { isSummaryChoice, sessionHasEnded, sheetPhase, topicAllowed, type SummaryChoice } from './summaryState.ts';
+import { isFeatureEnabled, parseEventFeatures, transcriptionLanguageOf } from '../../../lib/web/eventFeatures.ts';
+import { scheduleSheet } from './sheetBuild.ts';
+import { guestPrompt, normalizeGuestSummary, topicName } from './summarySheet.ts';
+import { isSummaryChoice, sessionHasEnded, topicAllowed, type SummaryChoice } from './summaryState.ts';
 import { ALL_TOPICS, SUMMARY_LIMITS } from './summaryTypes.ts';
-import { geminiJson, sheetSchema, summarySchema } from './gemini.ts';
+import { geminiJson, summarySchema } from './gemini.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -56,11 +57,12 @@ async function loadGate(admin: SupabaseClient, userId: string, sessionId: string
   if (!seat) return { error: 'not_attendee', status: 403 };
   if (!isFeatureEnabled(parseEventFeatures(event.features), 'summaries', event.access_mode)) return { error: 'summaries_off', status: 403 };
   if (!sessionHasEnded(event.starts_on, event.days, session)) return { error: 'not_ended', status: 403 };
-  return { userId, sessionId, eventId: session.event_id, title: session.title, speakers: session.speakers ?? [], localeHint: 'sr' };
+  const language = transcriptionLanguageOf(parseEventFeatures(event.features)) ?? 'sr';
+  return { userId, sessionId, eventId: session.event_id, title: session.title, speakers: session.speakers ?? [], localeHint: language };
 }
 
 async function readState(admin: SupabaseClient, gate: Gate) {
-  const phase = await ensureSheet(admin, gate);
+  const phase = await scheduleSheet(admin, gate);
   const topics = phase.sheet?.topics.map((topic) => ({ id: topic.id, name: topic.name })) ?? [];
   const saved = await savedRows(admin, gate);
   if (phase.phase === 'hidden') return { available: false };
@@ -73,7 +75,7 @@ async function generate(admin: SupabaseClient, gate: Gate, choice: SummaryChoice
   const count = (await savedRows(admin, gate)).length;
   if (count >= SUMMARY_LIMITS.perSession) return { error: 'summary_limit' };
   if (await dayCount(admin, gate.userId) >= SUMMARY_LIMITS.perDay) return { error: 'rate_limited' };
-  const phase = await ensureSheet(admin, gate);
+  const phase = await scheduleSheet(admin, gate);
   if (phase.phase !== 'ready' || !phase.sheet) return { error: 'sheet_not_ready' };
   if (!topicAllowed(choice.topic, phase.sheet.topics)) return { error: 'invalid_choice' };
   const name = choice.topic === ALL_TOPICS ? null : topicName(phase.sheet, choice.topic);
@@ -94,34 +96,6 @@ async function generate(admin: SupabaseClient, gate: Gate, choice: SummaryChoice
   if (error) throw error;
   await admin.from('summary_runs').insert({ user_id: gate.userId, event_id: gate.eventId });
   return { summary, saved: false };
-}
-
-async function ensureSheet(admin: SupabaseClient, gate: Gate): Promise<{ phase: 'hidden' | 'pending' | 'ready' | 'failed'; sheet: SessionSheet | null }> {
-  const { data: transcript } = await admin.from('session_transcripts').select('text').eq('session_id', gate.sessionId).maybeSingle();
-  const { data: row } = await admin.from('session_sheets').select('status, attempts, content').eq('session_id', gate.sessionId).maybeSingle();
-  const status = (row?.status ?? null) as 'processing' | 'done' | 'failed' | null;
-  const attempts = row?.attempts ?? 0;
-  let phase = sheetPhase({ hasTranscript: Boolean(transcript?.text?.trim()), status, attempts });
-  if (phase === 'ready') return { phase, sheet: (row?.content ?? null) as SessionSheet | null };
-  if (phase !== 'pending' || !transcript?.text?.trim()) return { phase, sheet: null };
-  const made = await geminiJson(sheetMessages({ title: gate.title, people: gate.speakers, language: gate.localeHint, transcript: transcript.text }), sheetSchema);
-  const sheet = made ? normalizeSheet(made.json) : null;
-  const nextStatus = sheet ? 'done' : 'failed';
-  const nextAttempts = attempts + 1;
-  await admin.from('session_sheets').upsert({
-    session_id: gate.sessionId,
-    event_id: gate.eventId,
-    status: nextStatus,
-    content: sheet,
-    model: made?.model ?? null,
-    attempts: nextAttempts,
-    error: sheet ? null : 'invalid_output',
-    requested_at: new Date().toISOString(),
-    completed_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  });
-  phase = sheetPhase({ hasTranscript: true, status: nextStatus, attempts: nextAttempts });
-  return { phase, sheet };
 }
 
 async function savedRows(admin: SupabaseClient, gate: Gate) {

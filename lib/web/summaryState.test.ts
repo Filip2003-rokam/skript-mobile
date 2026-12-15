@@ -1,4 +1,4 @@
-import { limitReached, latestSavedSummary, sheetPhase, sessionHasEnded, topicAllowed, topicUncovered } from './summaryState';
+import { canRebuildSheet, limitReached, latestSavedSummary, sheetPhase, sessionHasEnded, topicAllowed, topicUncovered } from './summaryState';
 import { ALL_TOPICS, type SavedSummary } from './summaryTypes';
 
 const saved = (created: string): SavedSummary => ({
@@ -17,6 +17,18 @@ describe('stanje ličnih beleški', () => {
     expect(sheetPhase({ hasTranscript: true, status: 'done', attempts: 1 })).toBe('ready');
     expect(sheetPhase({ hasTranscript: true, status: 'failed', attempts: 3 })).toBe('failed');
     expect(sheetPhase({ hasTranscript: true, status: 'failed', attempts: 1 })).toBe('pending');
+  });
+
+  it('svež processing ostaje pending, a processing stariji od 10 minuta sme ponovo', () => {
+    const now = Date.parse('2026-12-15T12:00:00.000Z');
+    const fresh = new Date(now - 60_000).toISOString();
+    const stale = new Date(now - 10 * 60_000 - 1).toISOString();
+    const processing = { hasTranscript: true, status: 'processing' as const, attempts: 1 };
+    expect(sheetPhase({ ...processing, requestedAt: fresh, now })).toBe('pending');
+    expect(canRebuildSheet({ ...processing, requestedAt: fresh, now })).toBe(false);
+    expect(sheetPhase({ ...processing, requestedAt: stale, now })).toBe('pending');
+    expect(canRebuildSheet({ ...processing, requestedAt: stale, now })).toBe(true);
+    expect(canRebuildSheet({ ...processing, requestedAt: new Date(now - 10 * 60_000).toISOString(), now })).toBe(false);
   });
 
   it('limit, nepokrivena tema i poslednji sačuvan sažetak', () => {

@@ -2,6 +2,7 @@ import { eventPhase } from '../eventPhase';
 import {
   ALL_TOPICS,
   SUMMARY_GOALS,
+  SHEET_STALE_MS,
   SUMMARY_LIMITS,
   SUMMARY_ROLES,
   type SavedSummary,
@@ -47,11 +48,32 @@ export function topicUncovered(content: SummaryContent | null | undefined): bool
 
 export type SheetPhase = 'hidden' | 'pending' | 'ready' | 'failed';
 
-export function sheetPhase(input: { hasTranscript: boolean; status: 'processing' | 'done' | 'failed' | null; attempts: number }): SheetPhase {
+export type SheetClock = {
+  hasTranscript: boolean;
+  status: 'processing' | 'done' | 'failed' | null;
+  attempts: number;
+  requestedAt?: string | null;
+  now?: number;
+};
+
+export function sheetProcessingStale(requestedAt: string | null | undefined, now: number): boolean {
+  const at = requestedAt ? Date.parse(requestedAt) : Number.NaN;
+  if (!Number.isFinite(at)) return true;
+  return now - at > SHEET_STALE_MS;
+}
+
+export function sheetPhase(input: SheetClock): SheetPhase {
   if (input.status === 'done') return 'ready';
   if (!input.hasTranscript) return 'hidden';
   if (input.status === 'failed' && input.attempts >= SUMMARY_LIMITS.sheetAttempts) return 'failed';
   return 'pending';
+}
+
+export function canRebuildSheet(input: SheetClock): boolean {
+  if (!input.hasTranscript || input.status === 'done') return false;
+  if (input.status === 'failed' && input.attempts >= SUMMARY_LIMITS.sheetAttempts) return false;
+  if (input.status === 'processing') return sheetProcessingStale(input.requestedAt, input.now ?? Date.now());
+  return true;
 }
 
 export function sessionHasEnded(
