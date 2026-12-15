@@ -23,3 +23,14 @@ export function groupEvents<T extends Dated>(events: T[], now = new Date()): { p
   groups.during.sort((a, b) => start(a) - start(b));
   return (['during', 'before', 'after'] as const).filter((phase) => groups[phase].length > 0).map((phase) => ({ phase, events: groups[phase] }));
 }
+
+/** Moj Skript: event koji traje je prvi. Ostali idu od najnovijeg. */
+export function archiveOrder<T extends Dated>(events: T[], now = new Date()): T[] {
+  const start = (event: T) => (event.starts_on ? dayNumber(event.starts_on) : 0);
+  return [...events].sort((a, b) => {
+    const liveA = eventPhase(a.starts_on, a.days, now).phase === 'during' ? 0 : 1;
+    const liveB = eventPhase(b.starts_on, b.days, now).phase === 'during' ? 0 : 1;
+    if (liveA !== liveB) return liveA - liveB;
+    return start(b) - start(a) || a.name.localeCompare(b.name);
+  });
+}

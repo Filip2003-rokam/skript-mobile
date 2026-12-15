@@ -4,21 +4,23 @@ import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '../ui/Screen';
 import { EmptyState } from '../ui/EmptyState';
 import { ErrorState, InlineError, LoadingState } from '../ui/State';
+import { Button } from '../ui/Button';
 import { colors, fontSize, fonts, size, space } from '../../constants/theme';
 import { followUpIsDue } from '../../lib/contactDates';
+import { eventMoment } from '../../lib/reminders';
 import { eventAgendaHref } from '../../lib/eventRoutes';
 import { authErrorMessage } from '../../lib/services/authService';
-import { listContacts, type ContactListItem } from '../../lib/services/contactService';
+import { listContacts, updateContact, type ContactListItem } from '../../lib/services/contactService';
 import { eventPhase, getMyEvents, type EventRow } from '../../lib/services/eventService';
 import { listMeetings, type Meeting } from '../../lib/services/meetingService';
 import { listSavedSessionIds } from '../../lib/services/mySessionsService';
-import { listSessions, sessionMark, type SessionRow } from '../../lib/services/sessionService';
+import { listSessions, sessionMark } from '../../lib/services/sessionService';
 import { isFeatureEnabled } from '../../lib/web/eventFeatures';
 import { t } from '../../lib/i18n';
 import { Feather } from '@expo/vector-icons';
 
-type SavedTalk = { event: EventRow; session: SessionRow };
-type Due = { contacts: ContactListItem[]; talks: SavedTalk[]; meetings: { event: EventRow; meeting: Meeting }[] };
+type Upcoming = { key: string; at: number; label: string; meta: string; onPress: () => void };
+type Due = { contacts: ContactListItem[]; upcoming: Upcoming[] };
 
 function meetingAhead(event: EventRow, meeting: Meeting, now: Date): boolean {
   if (meeting.view === 'closed') return false;
@@ -48,16 +50,29 @@ export function Reminders() {
             return { event, sessions, saved, meetings };
           }));
           if (!active) return;
+          const talks = blocks.flatMap(({ event, sessions, saved }) =>
+            sessions
+              .filter((session) => saved.has(session.id) && sessionMark(event.starts_on, event.days, session, now) !== 'ended')
+              .map((session) => ({
+                key: session.id,
+                at: eventMoment(event.starts_on, session.day, session.start_time)?.getTime() ?? Number.MAX_SAFE_INTEGER,
+                label: session.title,
+                meta: event.name,
+                onPress: () => router.push(eventAgendaHref(event.slug)),
+              })),
+          );
+          const meetings = blocks.flatMap(({ event, meetings: rows }) =>
+            rows.filter((meeting) => meetingAhead(event, meeting, now)).map((meeting) => ({
+              key: meeting.id,
+              at: eventMoment(event.starts_on, meeting.day, meeting.time)?.getTime() ?? Number.MAX_SAFE_INTEGER,
+              label: meeting.otherName ?? t('reminders.meeting'),
+              meta: event.name,
+              onPress: () => router.push(eventAgendaHref(event.slug, 'myDay')),
+            })),
+          );
           setData({
             contacts: contacts.filter((contact) => followUpIsDue(contact.followUpDate, contact.followUpDone, now)),
-            talks: blocks.flatMap(({ event, sessions, saved }) =>
-              sessions
-                .filter((session) => saved.has(session.id) && sessionMark(event.starts_on, event.days, session, now) !== 'ended')
-                .map((session) => ({ event, session })),
-            ),
-            meetings: blocks.flatMap(({ event, meetings }) =>
-              meetings.filter((meeting) => meetingAhead(event, meeting, now)).map((meeting) => ({ event, meeting })),
-            ),
+            upcoming: [...talks, ...meetings].sort((a, b) => a.at - b.at),
           });
           setError(null);
         })
@@ -74,34 +89,42 @@ export function Reminders() {
   );
 
   const retry = () => setAttempt((value) => value + 1);
+
+  async function markDone(id: string) {
+    try {
+      await updateContact(id, { followUpDone: true });
+      setData((current) => current ? { ...current, contacts: current.contacts.filter((contact) => contact.id !== id) } : current);
+    } catch (cause) {
+      setError(authErrorMessage(cause));
+    }
+  }
+
   if (!data && error) {
     return <Screen tabBar><ErrorState text={error} onRetry={retry} /></Screen>;
   }
   if (!data) return <Screen tabBar><LoadingState /></Screen>;
-  const empty = data.contacts.length === 0 && data.talks.length === 0 && data.meetings.length === 0;
+  const empty = data.contacts.length === 0 && data.upcoming.length === 0;
 
   return (
     <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); retry(); }}>
       <Text accessibilityRole="header" style={styles.title}>{t('tabs.reminders')}</Text>
       {error ? <InlineError text={error} onRetry={retry} /> : null}
       {empty ? <EmptyState icon={<Feather name="bell" size={size.iconMd} color={colors.ink} />} text={t('reminders.empty')} /> : null}
-      <Section title={t('reminders.due')} rows={data.contacts.map((contact) => ({
-        key: contact.id,
-        label: contact.fullName,
-        onPress: () => router.push({ pathname: '/contact/[id]', params: { id: contact.id } }),
-      }))} />
-      <Section title={t('reminders.sessions')} rows={data.talks.map(({ event, session }) => ({
-        key: session.id,
-        label: session.title,
-        meta: event.name,
-        onPress: () => router.push(eventAgendaHref(event.slug)),
-      }))} />
-      <Section title={t('reminders.meetings')} rows={data.meetings.map(({ event, meeting }) => ({
-        key: meeting.id,
-        label: meeting.otherName ?? t('reminders.meeting'),
-        meta: event.name,
-        onPress: () => router.push(eventAgendaHref(event.slug, 'myDay')),
-      }))} />
+      {data.contacts.length > 0 ? (
+        <View style={styles.block}>
+          <Text style={styles.section}>{t('reminders.due')}</Text>
+          {data.contacts.map((contact) => (
+            <View key={contact.id} style={styles.due}>
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/contact/[id]', params: { id: contact.id } })} style={styles.dueText}>
+                <Text style={styles.name}>{contact.fullName}</Text>
+                {contact.eventName ? <Text style={styles.meta}>{contact.eventName}</Text> : null}
+              </Pressable>
+              <Button size="sm" variant="secondary" label={t('reminders.markDone')} onPress={() => void markDone(contact.id)} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <Section title={t('reminders.upcoming')} rows={data.upcoming} />
     </Screen>
   );
 }
@@ -125,6 +148,8 @@ const styles = StyleSheet.create({
   title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink },
   block: { gap: space.tight },
   section: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
+  due: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  dueText: { flex: 1, minWidth: 0, gap: space.tight / 2 },
   row: { gap: space.tight / 2, paddingVertical: space.tight },
   name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },

@@ -1,4 +1,4 @@
-import { daysUntil, groupEvents } from './eventGroups';
+import { archiveOrder, daysUntil, groupEvents } from './eventGroups';
 
 const now = new Date(2026, 11, 9, 12, 0);
 const event = (name: string, starts_on: string | null, days = 1) => ({ name, starts_on, days });
@@ -22,6 +22,16 @@ describe('groupEvents', () => {
 
   it('izostavlja prazne grupe', () => {
     expect(groupEvents([event('Stari', '2026-10-15')], now).map((group) => group.phase)).toEqual(['after']);
+  });
+});
+
+describe('archiveOrder', () => {
+  it('stavi event koji traje na vrh, ostale od najnovijeg', () => {
+    const names = archiveOrder(
+      [event('Stari', '2026-10-15'), event('Sada', '2026-12-08', 2), event('Noviji', '2026-11-01')],
+      now,
+    ).map((item) => item.name);
+    expect(names).toEqual(['Sada', 'Noviji', 'Stari']);
   });
 });
 
