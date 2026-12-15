@@ -27,6 +27,20 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant execute on function auth.jwt() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
+create schema storage;
+create table storage.buckets (
+  id text primary key,
+  name text not null,
+  public boolean not null default false
+);
+create table storage.objects (
+  id uuid primary key,
+  bucket_id text not null,
+  name text not null
+);
+alter table storage.objects enable row level security;
+grant usage on schema storage to anon, authenticated, service_role;
+grant select on storage.buckets, storage.objects to anon, authenticated, service_role;
 `;
 
 export type Db = PGlite & {
