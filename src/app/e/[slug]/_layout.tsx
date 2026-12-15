@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Tabs, useLocalSearchParams } from 'expo-router';
 import { EventSplash, splashHold } from '../../../../components/event/EventSplash';
 import { EventThemeProvider, themeFromPrimary } from '../../../../components/event/EventTheme';
-import { TabBar, type TabItem } from '../../../../components/ui/TabBar';
-import { colors, space } from '../../../../constants/theme';
+import { TabBar, tabBarBottomPad, type TabItem } from '../../../../components/ui/TabBar';
+import { colors } from '../../../../constants/theme';
 import { useCurrentEvent } from '../../../../lib/currentEvent';
 import { t } from '../../../../lib/i18n';
 import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
@@ -104,7 +104,7 @@ export default function EventModeLayout() {
           <TabBar
             items={items}
             activeKey={active}
-            bottom={Math.max(props.insets.bottom, space.gap)}
+            bottom={tabBarBottomPad(props.insets.bottom)}
             tone={{ active: theme.accentSoft, onActive: colors.ink }}
             onPress={(key) => {
               const route = props.state.routes.find((item) => item.name === key);

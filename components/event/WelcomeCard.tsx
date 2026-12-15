@@ -9,6 +9,7 @@ import { t } from '../../lib/i18n';
 type WelcomeCardProps = {
   initials: string;
   logoUri: string | null;
+  color?: string | null;
   name: string;
   entering: boolean;
   error: string | null;
@@ -16,11 +17,11 @@ type WelcomeCardProps = {
   onRetry: () => void;
 };
 
-export function WelcomeCard({ initials, logoUri, name, entering, error, onEnter, onRetry }: WelcomeCardProps) {
+export function WelcomeCard({ initials, logoUri, color, name, entering, error, onEnter, onRetry }: WelcomeCardProps) {
   return (
     <View style={styles.stage}>
       <View style={styles.center}>
-        <EventLogo initials={initials} box={size.entryLogo} source={logoUri ? { uri: logoUri } : undefined} />
+        <EventLogo initials={initials} box={size.entryLogo} uri={logoUri} color={color} />
         <Text style={styles.name}>{name}</Text>
         <Button label={t('scan.enter')} size="lg" loading={entering} onPress={onEnter} />
         {error ? <InlineError text={error} onRetry={onRetry} /> : null}

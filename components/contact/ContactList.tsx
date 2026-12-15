@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
 import { Chip } from '../ui/Chip';
 import { EmptyState } from '../ui/EmptyState';
 import { InlineError, LoadingState } from '../ui/State';
-import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, trackingWide } from '../../constants/theme';
-import { followUpIsDue, toDisplayDate } from '../../lib/contactDates';
+import { colors, fontSize, fonts, radius, shadow, size, space, trackingWide } from '../../constants/theme';
+import { followUpIsDue } from '../../lib/contactDates';
 import { authErrorMessage } from '../../lib/services/authService';
 import { listContacts, type ContactListItem } from '../../lib/services/contactService';
 import { readCache, withOfflineCache } from '../../lib/offlineCache';
 import { OfflineNote } from '../ui/OfflineNote';
+import { PersonCard } from './PersonCard';
 import { ShareContacts } from './ShareContacts';
 import { appLocale, t } from '../../lib/i18n';
 
-// Ceo spisak se čuva na telefonu. Bez mreže pretraga ide po sačuvanom spisku.
+type Filter = 'all' | 'due' | string;
+
 async function loadContacts(search: string): Promise<{ list: ContactListItem[]; savedAt: string | null }> {
   const query = search.trim();
   if (!query) {
@@ -37,11 +37,49 @@ async function loadContacts(search: string): Promise<{ list: ContactListItem[]; 
   }
 }
 
-// Svi kontakti, sa svih eventa. Pretraga, filter za follow-up i plus za nov kontakt.
+function eventFilters(rows: ContactListItem[]): { id: string; name: string }[] {
+  const seen = new Map<string, string>();
+  for (const row of rows) {
+    if (!row.eventId || !row.eventName || seen.has(row.eventId)) continue;
+    seen.set(row.eventId, row.eventName);
+  }
+  return [...seen.entries()]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name, appLocale()));
+}
+
+function groupByEvent(rows: ContactListItem[]): { name: string; rows: ContactListItem[] }[] {
+  const groups = new Map<string, ContactListItem[]>();
+  for (const row of rows) {
+    const key = row.eventName ?? t('contacts.noEvent');
+    const list = groups.get(key);
+    if (list) list.push(row);
+    else groups.set(key, [row]);
+  }
+  return [...groups.keys()]
+    .sort((a, b) => (a === t('contacts.noEvent') ? 1 : b === t('contacts.noEvent') ? -1 : a.localeCompare(b, appLocale())))
+    .map((name) => ({ name, rows: groups.get(name) ?? [] }));
+}
+
+// Svi kontakti, sa svih eventa. Pretraga, filter i kartice. Plus na tabu Ljudi je u naslovu.
 // onSettled javlja kad se učitavanje završi (uspeh ili greška), za krug povuci-nadole.
-export function ContactList({ version, initialDue = false, eventId, onSettled }: { version: number; initialDue?: boolean; eventId?: string; onSettled?: () => void }) {
+export function ContactList({
+  version,
+  initialDue = false,
+  eventId,
+  onSettled,
+  toolbar = 'full',
+  onShareIds,
+}: {
+  version: number;
+  initialDue?: boolean;
+  eventId?: string;
+  onSettled?: () => void;
+  toolbar?: 'full' | 'search';
+  onShareIds?: (ids: string[]) => void;
+}) {
   const [search, setSearch] = useState('');
-  const [due, setDue] = useState(initialDue);
+  const [filter, setFilter] = useState<Filter>(initialDue ? 'due' : 'all');
   const [rows, setRows] = useState<ContactListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -78,15 +116,23 @@ export function ContactList({ version, initialDue = false, eventId, onSettled }:
   }, [search, version, attempt]);
 
   const mine = eventId ? rows.filter((row) => row.eventId === eventId) : rows;
-  const shown = due ? mine.filter((row) => followUpIsDue(row.followUpDate, row.followUpDone)) : mine;
-  const groups = new Map<string, ContactListItem[]>();
-  for (const row of shown) {
-    const key = row.eventName ?? t('contacts.noEvent');
-    const list = groups.get(key);
-    if (list) list.push(row);
-    else groups.set(key, [row]);
-  }
-  const names = [...groups.keys()].sort((a, b) => (a === t('contacts.noEvent') ? 1 : b === t('contacts.noEvent') ? -1 : a.localeCompare(b, appLocale())));
+  const dueCount = mine.filter((row) => followUpIsDue(row.followUpDate, row.followUpDone)).length;
+  const events = useMemo(() => eventFilters(mine), [mine]);
+  const shown = mine.filter((row) => {
+    if (filter === 'all') return true;
+    if (filter === 'due') return followUpIsDue(row.followUpDate, row.followUpDone);
+    return row.eventId === filter;
+  });
+  const grouped = filter === 'all' && !eventId;
+  const sections = grouped ? groupByEvent(shown) : [{ name: '', rows: shown }];
+  const ids = shown.map((row) => row.id);
+  const shareKey = ids.join(',');
+
+  useEffect(() => {
+    onShareIds?.(shareKey ? shareKey.split(',') : []);
+  }, [shareKey, onShareIds]);
+
+  const openContact = (id: string) => router.push({ pathname: '/contact/[id]', params: { id } });
 
   return (
     <View style={styles.list}>
@@ -102,14 +148,39 @@ export function ContactList({ version, initialDue = false, eventId, onSettled }:
             style={styles.input}
           />
         </View>
-        <ShareContacts ids={shown.map((row) => row.id)} onError={setShareError} />
-        <Button variant="icon" accessibilityLabel={t('contact.newTitle')} onPress={() => router.push('/contact/new')}>
-          <Feather name="plus" size={size.iconMd} color={colors.ink} />
-        </Button>
+        {toolbar === 'full' ? (
+          <>
+            <ShareContacts ids={ids} onError={setShareError} />
+            <Button variant="icon" accessibilityLabel={t('contact.newTitle')} onPress={() => router.push('/contact/new')}>
+              <Feather name="plus" size={size.iconMd} color={colors.ink} />
+            </Button>
+          </>
+        ) : null}
       </View>
       {shareError ? <InlineError text={shareError} /> : null}
       {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-      <Chip label={t('contacts.followUpDue')} selected={due} icon={<Feather name="bell" size={size.iconSm} color={colors.ink} />} onPress={() => setDue((value) => !value)} />
+      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        {!eventId ? (
+          <Chip small label={t('contacts.filterAll')} selected={filter === 'all'} onPress={() => setFilter('all')} />
+        ) : null}
+        <Chip
+          small
+          label={t('contacts.followUpChip', { count: dueCount })}
+          selected={filter === 'due'}
+          onPress={() => setFilter((value) => (value === 'due' ? 'all' : 'due'))}
+        />
+        {!eventId
+          ? events.map((event) => (
+              <Chip
+                key={event.id}
+                small
+                label={event.name}
+                selected={filter === event.id}
+                onPress={() => setFilter((value) => (value === event.id ? 'all' : event.id))}
+              />
+            ))
+          : null}
+      </ScrollView>
       {version === 0 || (!loaded && rows.length === 0 && !error) ? <LoadingState fill={false} /> : null}
       {error && rows.length === 0 ? (
         <EmptyState
@@ -126,41 +197,14 @@ export function ContactList({ version, initialDue = false, eventId, onSettled }:
           text={mine.length ? t('contacts.noResults') : t('contacts.none')}
         />
       ) : null}
-      {names.map((name) => (
-        <View key={name} style={styles.group}>
-          <Text style={styles.groupTitle}>{name}</Text>
-          {groups.get(name)?.map((contact) => (
-            <Pressable
-              key={contact.id}
-              accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/contact/[id]', params: { id: contact.id } })}
-              style={({ pressed }) => [pressed && { transform: [{ scale: pressScale }] }]}
-            >
-              <Card variant="surface" style={styles.card}>
-                <Avatar name={contact.fullName} />
-                <View style={styles.identity}>
-                  <Text numberOfLines={1} style={styles.name}>{contact.fullName}</Text>
-                  {contact.company ? <Text numberOfLines={1} style={styles.company}>{contact.company}</Text> : null}
-                  <FollowUp contact={contact} />
-                </View>
-                <Feather name="chevron-right" size={size.iconSm} color={colors.text2} />
-              </Card>
-            </Pressable>
+      {sections.map((section) => (
+        <View key={section.name || 'flat'} style={styles.group}>
+          {section.name ? <Text style={styles.groupTitle}>{section.name}</Text> : null}
+          {section.rows.map((contact) => (
+            <PersonCard key={contact.id} contact={contact} onPress={() => openContact(contact.id)} />
           ))}
         </View>
       ))}
-    </View>
-  );
-}
-
-function FollowUp({ contact }: { contact: ContactListItem }) {
-  const date = toDisplayDate(contact.followUpDate);
-  if (!contact.followUpDone && !date) return null;
-  const due = followUpIsDue(contact.followUpDate, contact.followUpDone);
-  return (
-    <View style={styles.followRow}>
-      {!contact.followUpDone ? <Feather name="bell" size={fontSize.fs11} color={due ? colors.ink : colors.text2} /> : null}
-      <Text numberOfLines={1} style={[styles.follow, due && styles.followDue]}>{contact.followUpDone ? t('contact.followUpSent') : t('contacts.followUpOn', { date })}</Text>
     </View>
   );
 }
@@ -182,13 +226,7 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   input: { flex: 1, padding: space.none, fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.ink },
-  group: { gap: space.tight + size.ring },
+  filters: { gap: space.tight, paddingRight: space.edge },
+  group: { gap: space.tight },
   groupTitle: { marginTop: space.tight, fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
-  card: { flexDirection: 'row', alignItems: 'center', gap: space.gap, minHeight: size.nav, paddingHorizontal: space.gap, paddingVertical: space.chip - size.ring },
-  identity: { flex: 1, minWidth: space.none },
-  name: { fontFamily: fonts.bold, fontSize: fontSize.fs13, color: colors.ink },
-  company: { fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.text2 },
-  followRow: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  follow: { flex: 1, fontFamily: fonts.medium, fontSize: fontSize.fs12, color: colors.text2 },
-  followDue: { color: colors.ink },
 });
