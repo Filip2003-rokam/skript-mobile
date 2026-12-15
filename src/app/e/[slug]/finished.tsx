@@ -16,6 +16,7 @@ import { colors, fontSize, fonts, size, space } from '../../../../constants/them
 import { authErrorMessage } from '../../../../lib/services/authService';
 import { getEventBySlug, eventPlaceLine, type EventRow } from '../../../../lib/services/eventService';
 import { listSessions, sessionMark, type SessionRow } from '../../../../lib/services/sessionService';
+import { sessionInSpan } from '../../../../lib/web/sessionSpan';
 import { t } from '../../../../lib/i18n';
 
 // Završena predavanja po danu: lične beleške i ocena.
@@ -44,7 +45,7 @@ export default function FinishedScreen() {
           const list = await listSessions(row.id);
           if (!active) return;
           const now = new Date();
-          setSessions(list.filter((session) => sessionMark(row.starts_on, row.days, session, now) === 'ended'));
+          setSessions(list.filter((session) => sessionInSpan(session.day, row.days) && sessionMark(row.starts_on, row.days, session, now) === 'ended'));
           setError(null);
         })
         .catch((cause) => {

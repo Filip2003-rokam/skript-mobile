@@ -12,6 +12,7 @@ import { eventPhase } from '../../lib/eventPhase';
 import { eventAgendaHref } from '../../lib/eventRoutes';
 import { eventDateLabel, type EventRow } from '../../lib/services/eventService';
 import { sessionMark, type SessionRow } from '../../lib/services/sessionService';
+import { sessionInSpan } from '../../lib/web/sessionSpan';
 import { isFeatureEnabled } from '../../lib/web/eventFeatures';
 import { homeFeedIsEmpty, selectHomeFeed } from '../../lib/web/homeFeed';
 import { assumeReady, toHomeFeedSession } from '../../lib/web/homeFeedClock';
@@ -25,7 +26,8 @@ export function ClassicHome({ event, sessions, slug, attempt }: { event: EventRo
   const qaOn = isFeatureEnabled(event.features, 'qa', event.access_mode);
   const matchingOn = isFeatureEnabled(event.features, 'matching', event.access_mode);
   const phase = eventPhase(event.starts_on, event.days, now).phase;
-  const feedSessions = sessions.map((session) => toHomeFeedSession(event.starts_on, event.days, session, now));
+  const visible = sessions.filter((session) => sessionInSpan(session.day, event.days));
+  const feedSessions = visible.map((session) => toHomeFeedSession(event.starts_on, event.days, session, now));
   const selection = selectHomeFeed({
     sessions: feedSessions,
     summariesOn,
@@ -35,7 +37,7 @@ export function ClassicHome({ event, sessions, slug, attempt }: { event: EventRo
   const empty = homeFeedIsEmpty(selection);
   const [aboutOpen, setAboutOpen] = useState(empty);
   const [openId, setOpenId] = useState<string | null>(null);
-  const byId = new Map(sessions.map((session) => [session.id, session]));
+  const byId = new Map(visible.map((session) => [session.id, session]));
   const selected = openId ? byId.get(openId) ?? null : null;
   const cards = (items: { id: string }[], mark: 'ended' | 'live' | 'upcoming') =>
     items.flatMap((item) => {
@@ -61,8 +63,8 @@ export function ClassicHome({ event, sessions, slug, attempt }: { event: EventRo
       {selection.upcoming.length > 0 ? <Section title={t('homeFeed.soon')}>{cards(selection.upcoming, 'upcoming')}</Section> : null}
       {empty ? (
         <View style={styles.quiet}>
-          <Text style={styles.quietText}>{sessions.length === 0 ? t('homeFeed.noAgenda') : t('homeFeed.quiet')}</Text>
-          {sessions.length > 0 ? (
+          <Text style={styles.quietText}>{visible.length === 0 ? t('homeFeed.noAgenda') : t('homeFeed.quiet')}</Text>
+          {visible.length > 0 ? (
             <Button size="sm" variant="secondary" label={t('home.seeAgenda')} onPress={() => router.push(eventAgendaHref(slug))} />
           ) : null}
         </View>

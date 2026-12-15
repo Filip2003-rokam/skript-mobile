@@ -16,6 +16,7 @@ import { eventPhase, getMyEvents, type EventRow } from '../../lib/services/event
 import { listMeetings, type Meeting } from '../../lib/services/meetingService';
 import { listSavedSessionIds } from '../../lib/services/mySessionsService';
 import { listSessions, sessionMark } from '../../lib/services/sessionService';
+import { sessionInSpan } from '../../lib/web/sessionSpan';
 import { isFeatureEnabled } from '../../lib/web/eventFeatures';
 import { t } from '../../lib/i18n';
 import { Feather } from '@expo/vector-icons';
@@ -54,7 +55,7 @@ export function Reminders() {
           if (!active) return;
           const talks = blocks.flatMap(({ event, sessions, saved }) =>
             sessions
-              .filter((session) => saved.has(session.id) && sessionMark(event.starts_on, event.days, session, now) !== 'ended')
+              .filter((session) => sessionInSpan(session.day, event.days) && saved.has(session.id) && sessionMark(event.starts_on, event.days, session, now) !== 'ended')
               .map((session) => ({
                 key: session.id,
                 at: eventMoment(event.starts_on, session.day, session.start_time)?.getTime() ?? Number.MAX_SAFE_INTEGER,

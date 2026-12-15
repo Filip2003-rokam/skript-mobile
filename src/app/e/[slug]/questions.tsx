@@ -13,6 +13,7 @@ import { authErrorMessage } from '../../../../lib/services/authService';
 import { eventPlaceLine, getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
 import { listEventQuestions, questionsByVotes, type AudienceQuestion } from '../../../../lib/services/questionService';
 import { listSessions, sessionMark, type SessionRow } from '../../../../lib/services/sessionService';
+import { sessionInSpan } from '../../../../lib/web/sessionSpan';
 import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
 import { t } from '../../../../lib/i18n';
 
@@ -41,7 +42,7 @@ export default function AllQuestionsScreen() {
               return;
             }
             setEvent(row);
-            const sessions = await listSessions(row.id);
+            const sessions = (await listSessions(row.id)).filter((session) => sessionInSpan(session.day, row.days));
             if (!active) return;
             const now = new Date();
             const ordered = [...sessions].sort((a, b) => {
