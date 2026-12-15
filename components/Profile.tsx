@@ -6,6 +6,7 @@ import { colors, fontSize, fonts, size, space, trackingTight } from '../constant
 import { useCurrentEvent } from '../lib/currentEvent';
 import { authErrorMessage, signOut } from '../lib/services/authService';
 import { getEventBySlug } from '../lib/services/eventService';
+import { guestMatchingOn } from '../lib/web/eventFeatures';
 import { getMyEventProfile } from '../lib/services/attendeeService';
 import { getMyProfile, updateMyProfile, type MyProfile } from '../lib/services/profileService';
 import { SaveEmail } from './auth/SaveEmail';
@@ -26,6 +27,7 @@ export function Profile() {
   const { slug } = useCurrentEvent();
   const [account, setAccount] = useState<MyProfile | null>(null);
   const [network, setNetwork] = useState<string | null>(null);
+  const [matchingOn, setMatchingOn] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,12 +65,18 @@ export function Profile() {
   useEffect(() => {
     if (!slug) {
       setNetwork(null);
+      setMatchingOn(false);
       setNetworkError(null);
       return;
     }
     let active = true;
     getEventBySlug(slug)
-      .then(async (event) => (event ? getMyEventProfile(event.id) : null))
+      .then(async (event) => {
+        if (!active) return null;
+        const on = event ? guestMatchingOn(event.features, event.access_mode) : false;
+        setMatchingOn(on);
+        return on && event ? getMyEventProfile(event.id) : null;
+      })
       .then((profile) => {
         if (!active) return;
         const line = [roleLabel(profile?.role ?? null), profile?.company].filter(Boolean).join(' · ');
@@ -150,14 +158,16 @@ export function Profile() {
           <Feather name="edit-2" size={size.iconSm} color={colors.ink} />
         </Button>
       </View>
-      <View style={styles.block}>
-        <Text style={styles.section}>{t('profile.networking')}</Text>
-        <Text style={styles.meta}>{slug ? network || t('profile.noEventProfile') : t('profile.pickEvent')}</Text>
-        {networkError ? <InlineError text={networkError} /> : null}
-        {slug ? (
-          <Button label={t('profile.editSteps')} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/event/[slug]/profile', params: { slug } })} style={styles.update} />
-        ) : null}
-      </View>
+      {matchingOn ? (
+        <View style={styles.block}>
+          <Text style={styles.section}>{t('profile.networking')}</Text>
+          <Text style={styles.meta}>{network || t('profile.noEventProfile')}</Text>
+          {networkError ? <InlineError text={networkError} /> : null}
+          {slug ? (
+            <Button label={t('profile.editSteps')} size="sm" variant="secondary" onPress={() => router.push({ pathname: '/event/[slug]/profile', params: { slug } })} style={styles.update} />
+          ) : null}
+        </View>
+      ) : null}
       <View style={styles.block}>
         <Text style={styles.section}>{t('profile.reminder')}</Text>
         <ReminderSetting />

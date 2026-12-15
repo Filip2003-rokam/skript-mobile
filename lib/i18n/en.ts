@@ -341,6 +341,7 @@ export const en: WithoutFew<Dictionary> = {
     },
   },
   people: {
+    closed: "Networking is off for this event.",
     connected: "Connected",
     contacts: "Contacts",
     findMore: "Find more people",
@@ -508,6 +509,7 @@ export const en: WithoutFew<Dictionary> = {
     codeFailed: "The phone could not make a code. Close the screen and open it again.",
     codeNote: "The code lasts five minutes and changes while this screen is open. A photo of it will not work later.",
     failed: "The swap did not work. Try again.",
+    closed: "Contact swap is off for this event.",
     joinFirst: "Join the event first. Swapping works only between attendees.",
     notSwapCode: "This is not a swap code. Scan the QR from the Swap contacts screen.",
     openFailed: "Could not open the swap. Check that you are at this event and try again.",

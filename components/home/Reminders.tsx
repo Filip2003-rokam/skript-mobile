@@ -13,6 +13,7 @@ import { eventPhase, getMyEvents, type EventRow } from '../../lib/services/event
 import { listMeetings, type Meeting } from '../../lib/services/meetingService';
 import { listSavedSessionIds } from '../../lib/services/mySessionsService';
 import { listSessions, sessionMark, type SessionRow } from '../../lib/services/sessionService';
+import { isFeatureEnabled } from '../../lib/web/eventFeatures';
 import { t } from '../../lib/i18n';
 import { Feather } from '@expo/vector-icons';
 
@@ -43,7 +44,7 @@ export function Reminders() {
           const blocks = await Promise.all(events.map(async (event) => {
             const sessions = await listSessions(event.id);
             const saved = await listSavedSessionIds(sessions.map((session) => session.id));
-            const meetings = await listMeetings(event.id);
+            const meetings = isFeatureEnabled(event.features, 'contacts', event.access_mode) ? await listMeetings(event.id) : [];
             return { event, sessions, saved, meetings };
           }));
           if (!active) return;

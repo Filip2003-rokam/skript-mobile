@@ -6,6 +6,7 @@ import { ContactList } from '../../../../components/contact/ContactList';
 import { EventExit } from '../../../../components/event/EventExit';
 import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
 import { Button } from '../../../../components/ui/Button';
+import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, fontSize, fonts, size, trackingTight } from '../../../../constants/theme';
@@ -34,6 +35,7 @@ export default function EventContactsScreen() {
           if (!active) return;
           setEvent(row);
           setError(row ? null : t('errors.eventMissingRescan'));
+          if (!row || !isFeatureEnabled(row.features, 'contacts', row.access_mode)) setPulling(false);
         })
         .catch((cause) => {
           if (active) setError(authErrorMessage(cause));
@@ -73,7 +75,11 @@ export default function EventContactsScreen() {
         </Button>
       ) : null}
       {error ? <InlineError text={error} onRetry={() => setVersion((value) => value + 1)} /> : null}
-      {event ? <ContactList version={version} eventId={event.id} onSettled={() => setPulling(false)} /> : <LoadingState fill={false} />}
+      {event && isFeatureEnabled(event.features, 'contacts', event.access_mode) ? (
+        <ContactList version={version} eventId={event.id} onSettled={() => setPulling(false)} />
+      ) : event ? (
+        <EmptyState icon={<Feather name="book" size={size.iconMd} color={colors.ink} />} text={t('people.closed')} />
+      ) : <LoadingState fill={false} />}
     </Screen>
   );
 }

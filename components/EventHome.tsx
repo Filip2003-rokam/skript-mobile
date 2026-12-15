@@ -113,6 +113,8 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
   }
 
   const now = new Date();
+  const matchingOn = isFeatureEnabled(event.features, 'matching', event.access_mode);
+  const contactsOn = isFeatureEnabled(event.features, 'contacts', event.access_mode);
   const phase = eventPhase(event.starts_on, event.days, now).phase;
   const ended = phase === 'after';
   const live = ended ? [] : facts.sessions.filter((session) => sessionIsLive(event.starts_on, event.days, session, now));
@@ -126,7 +128,7 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
         coverUri={event.cover_url}
         logoUri={event.logo_url}
         left={<EventExit />}
-        right={<InboxBell eventId={event.id} slug={slug} />}
+        right={matchingOn || contactsOn ? <InboxBell eventId={event.id} slug={slug} /> : null}
       />
       {isFeatureEnabled(event.features, 'qa', event.access_mode) ? (
         <Button size="sm" variant="ghost" label={t('questions.all')} onPress={() => router.push({ pathname: '/e/[slug]/questions', params: { slug } })} />
@@ -142,12 +144,12 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
         <HomeMark />
         <Text style={styles.question}>{t('home.question')}</Text>
         <AskInline slug={slug} thread={thread} />
-        <StatusPills live={live.length} linksToday={facts.linksToday} />
-        {phase === 'during' ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
+        <StatusPills live={live.length} linksToday={matchingOn || contactsOn ? facts.linksToday : 0} />
+        {phase === 'during' && matchingOn ? <HereToggle key={`${event.id}:${attempt}`} eventId={event.id} /> : null}
       </View>
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       <Section title={t('home.try')}>
-        <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended)} />
+        <TryCards cards={buildTryCards((question) => void thread.send(question), live[0]?.title ?? null, next[0]?.title ?? null, facts.suggestions, facts.followUps, ended, { matching: matchingOn, contacts: contactsOn })} />
       </Section>
       {ended ? null : <HomeNext slug={slug} startsOn={event.starts_on} days={event.days} sessions={facts.sessions} now={now} />}
     </Screen>

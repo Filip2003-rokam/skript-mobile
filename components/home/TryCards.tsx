@@ -24,6 +24,7 @@ export function buildTryCards(
   suggestions: number,
   followUps: number,
   ended = false,
+  network: { matching: boolean; contacts: boolean } = { matching: true, contacts: true },
 ): TryCard[] {
   return [
     {
@@ -45,32 +46,32 @@ export function buildTryCards(
       asks: true,
       onPress: () => onAsk(t('ask.starter.next')),
     },
-    {
+    ...(network.matching ? [{
       key: 'people',
       tag: t('tabs.people'),
-      icon: 'users',
+      icon: 'users' as const,
       title: t('home.meetTitle'),
       detail: suggestions === 0 ? t('home.noSuggestions') : t('home.suggestionCount', { count: suggestions }),
       asks: true,
       onPress: () => onAsk(t('ask.starter.meet')),
-    },
-    {
+    } satisfies TryCard] : []),
+    ...(network.contacts ? [{
       key: 'swap',
       tag: t('home.swapTag'),
-      icon: 'repeat',
+      icon: 'repeat' as const,
       title: t('home.swap'),
       detail: null,
       onPress: () => router.push('/swap' as Href),
-    },
+    } satisfies TryCard,
     {
       key: 'follow',
       tag: t('home.contactsTag'),
-      icon: 'book',
+      icon: 'book' as const,
       title: t('home.followUpsTitle'),
       detail: followUps === 0 ? t('home.noneDue') : t('home.dueCount', { count: followUps }),
       asks: true,
       onPress: () => onAsk(t('ask.starter.followUp')),
-    },
+    } satisfies TryCard] : []),
   ];
 }
 

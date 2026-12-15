@@ -1,20 +1,31 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { isFeatureEnabled, parseEventFeatures } from '../../../lib/web/eventFeatures.ts';
 
 // Sve što model sme da zna: event, agenda, listovi predavanja i samo podaci prijavljenog korisnika.
 // Mejl i telefon drugih ljudi se namerno ne šalju modelu. Transkript ne ide, samo gotov list.
-export type AskContext = { eventId: string; text: string };
+// Predlozi, sastanci i kontakti ulaze samo kad je taj dodatak uključen.
+export type AskContext = { eventId: string; text: string; actions: string[] };
 
 export async function buildContext(admin: SupabaseClient, userId: string, slug: string, now: string): Promise<AskContext | null> {
-  const { data: event } = await admin.from('events').select('id, name, city, starts_on, days, rooms').eq('slug', slug).maybeSingle();
+  const { data: event } = await admin.from('events').select('id, name, city, starts_on, days, rooms, features, access_mode').eq('slug', slug).maybeSingle();
   if (!event) return null;
+  const features = parseEventFeatures(event.features);
+  const matching = isFeatureEnabled(features, 'matching', event.access_mode);
+  const contactsOn = isFeatureEnabled(features, 'contacts', event.access_mode);
   const { data: me } = await admin.from('event_attendees').select('why, role, company, offers, needs').eq('event_id', event.id).eq('user_id', userId).maybeSingle();
   if (!me) return null;
 
   const [sessions, suggestions, meetings, contacts] = await Promise.all([
     admin.from('event_sessions').select('id, title, room, day, start_time, duration_min, speakers').eq('event_id', event.id).order('day').order('start_time'),
-    admin.from('match_suggestions').select('suggested_user_id, score, why, matched_mine, matched_theirs').eq('event_id', event.id).eq('user_id', userId).order('score', { ascending: false }).limit(10),
-    admin.from('meetings').select('proposer_id, invitee_id, day, start_time, place, status').eq('event_id', event.id).or(`proposer_id.eq.${userId},invitee_id.eq.${userId}`).in('status', ['pending', 'accepted']),
-    admin.from('contacts').select('id, full_name, job_title, company, note, follow_up_date, follow_up_done').eq('owner_id', userId).eq('event_id', event.id).limit(40),
+    matching
+      ? admin.from('match_suggestions').select('suggested_user_id, score, why, matched_mine, matched_theirs').eq('event_id', event.id).eq('user_id', userId).order('score', { ascending: false }).limit(10)
+      : Promise.resolve({ data: [] }),
+    contactsOn
+      ? admin.from('meetings').select('proposer_id, invitee_id, day, start_time, place, status').eq('event_id', event.id).or(`proposer_id.eq.${userId},invitee_id.eq.${userId}`).in('status', ['pending', 'accepted'])
+      : Promise.resolve({ data: [] }),
+    contactsOn
+      ? admin.from('contacts').select('id, full_name, job_title, company, note, follow_up_date, follow_up_done').eq('owner_id', userId).eq('event_id', event.id).limit(40)
+      : Promise.resolve({ data: [] }),
   ]);
 
   const otherIds = new Set<string>();
@@ -39,21 +50,26 @@ export async function buildContext(admin: SupabaseClient, userId: string, slug: 
     lines.push(`${s.id} | ${s.day} | ${String(s.start_time ?? '').slice(0, 5)} | ${s.duration_min ?? 40} min | ${s.room ?? ''} | ${s.title} | ${(s.speakers ?? []).join(', ')}`);
   }
   lines.push(...sheetLines(sessions.data ?? [], await loadSheets(admin, (sessions.data ?? []).map((session) => session.id))));
-  lines.push('PREDLOZI ZA UPOZNAVANJE (id | ime | uloga i firma | skor | zašto | poklapanje):');
-  for (const s of suggestions.data ?? []) {
-    lines.push(`${s.suggested_user_id} | ${names.get(s.suggested_user_id) ?? ''} | ${work.get(s.suggested_user_id) ?? ''} | ${s.score} | ${s.why ?? ''} | ${s.matched_mine ?? ''} ↔ ${s.matched_theirs ?? ''}`);
+  if (matching) {
+    lines.push('PREDLOZI ZA UPOZNAVANJE (id | ime | uloga i firma | skor | zašto | poklapanje):');
+    for (const s of suggestions.data ?? []) {
+      lines.push(`${s.suggested_user_id} | ${names.get(s.suggested_user_id) ?? ''} | ${work.get(s.suggested_user_id) ?? ''} | ${s.score} | ${s.why ?? ''} | ${s.matched_mine ?? ''} ↔ ${s.matched_theirs ?? ''}`);
+    }
   }
-  lines.push('MOJI SASTANCI (sa kim | dan | vreme | mesto | status):');
-  for (const m of meetings.data ?? []) {
-    const other = m.proposer_id === userId ? m.invitee_id : m.proposer_id;
-    lines.push(`${names.get(other) ?? ''} | ${m.day} | ${String(m.start_time).slice(0, 5)} | ${m.place} | ${m.status}`);
-  }
-  lines.push('MOJI KONTAKTI SA OVOG EVENTA (ime | uloga i firma | beleška | follow-up datum | poslat):');
-  for (const c of contacts.data ?? []) {
-    lines.push(`${c.full_name} | ${[c.job_title, c.company].filter(Boolean).join(', ')} | ${(c.note ?? '').slice(0, 200).replace(/\s+/g, ' ')} | ${c.follow_up_date ?? '-'} | ${c.follow_up_done ? 'da' : 'ne'}`);
+  if (contactsOn) {
+    lines.push('MOJI SASTANCI (sa kim | dan | vreme | mesto | status):');
+    for (const m of meetings.data ?? []) {
+      const other = m.proposer_id === userId ? m.invitee_id : m.proposer_id;
+      lines.push(`${names.get(other) ?? ''} | ${m.day} | ${String(m.start_time).slice(0, 5)} | ${m.place} | ${m.status}`);
+    }
+    lines.push('MOJI KONTAKTI SA OVOG EVENTA (ime | uloga i firma | beleška | follow-up datum | poslat):');
+    for (const c of contacts.data ?? []) {
+      lines.push(`${c.full_name} | ${[c.job_title, c.company].filter(Boolean).join(', ')} | ${(c.note ?? '').slice(0, 200).replace(/\s+/g, ' ')} | ${c.follow_up_date ?? '-'} | ${c.follow_up_done ? 'da' : 'ne'}`);
+    }
   }
 
-  return { eventId: event.id, text: lines.join('\n') };
+  const actions = ['agenda', 'myDay', 'notes', ...(matching ? ['people'] : []), ...(contactsOn ? ['swap'] : [])];
+  return { eventId: event.id, text: lines.join('\n'), actions };
 }
 
 async function loadSheets(admin: SupabaseClient, sessionIds: string[]): Promise<{ session_id: string; content: unknown }[]> {

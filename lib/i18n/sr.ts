@@ -342,6 +342,7 @@ export const sr = {
     },
   },
   people: {
+    closed: "Mreženje nije uključeno za ovaj event.",
     connected: "Povezani",
     contacts: "Kontakti",
     findMore: "Nađi još ljudi",
@@ -509,6 +510,7 @@ export const sr = {
     codeFailed: "Telefon ne može da napravi kod. Zatvori ekran i otvori ga ponovo.",
     codeNote: "Kod važi pet minuta i menja se dok je ovaj ekran otvoren. Fotografija kasnije ne radi.",
     failed: "Razmena nije uspela. Pokušaj ponovo.",
+    closed: "Razmena nije uključena za ovaj event.",
     joinFirst: "Prvo uđi na event. Razmena važi samo među učesnicima.",
     notSwapCode: "Ovo nije kod za razmenu. Skeniraj QR sa ekrana Razmeni kontakt.",
     openFailed: "Ne mogu da otvorim razmenu. Proveri da si na ovom eventu i pokušaj ponovo.",

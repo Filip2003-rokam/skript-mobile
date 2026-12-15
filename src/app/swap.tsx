@@ -16,6 +16,7 @@ import { readSkriptQr } from '../../lib/skriptQr';
 import { authErrorMessage } from '../../lib/services/authService';
 import { getContact, updateContact, type Contact } from '../../lib/services/contactService';
 import { getEventBySlug, type EventRow } from '../../lib/services/eventService';
+import { isFeatureEnabled } from '../../lib/web/eventFeatures';
 import { getMyProfile } from '../../lib/services/profileService';
 import { issueSwapToken, revokeSwapToken, swapContact, swapRefreshMs } from '../../lib/services/swapService';
 import { t } from '../../lib/i18n';
@@ -57,6 +58,7 @@ export default function SwapScreen() {
         if (!active) return;
         setEvent(row);
         setPerson(profile.fullName?.trim() || t('swap.attendee'));
+        if (!isFeatureEnabled(row.features, 'contacts', row.access_mode)) return;
         await refresh(row.id);
       })
       .catch((cause) => {
@@ -71,7 +73,7 @@ export default function SwapScreen() {
   }, [slug, attempt, refresh]);
 
   useEffect(() => {
-    if (!event) return;
+    if (!event || !isFeatureEnabled(event.features, 'contacts', event.access_mode)) return;
     const timer = setInterval(() => {
       void refresh(event.id).catch((cause) => setError(authErrorMessage(cause)));
     }, swapRefreshMs);
@@ -117,6 +119,14 @@ export default function SwapScreen() {
     return (
       <Screen>
         <LoadingState />
+      </Screen>
+    );
+  }
+
+  if (event && !isFeatureEnabled(event.features, 'contacts', event.access_mode)) {
+    return (
+      <Screen>
+        <EmptyState icon={<Feather name="repeat" size={size.iconMd} color={colors.ink} />} text={t('swap.closed')} />
       </Screen>
     );
   }

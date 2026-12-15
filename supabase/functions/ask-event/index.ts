@@ -5,7 +5,6 @@ const dailyLimit = 40;
 const zone = 'Europe/Belgrade';
 const timeoutMs = 30_000;
 const defaultModel = 'gemini-3.6-flash';
-const actionKinds = ['agenda', 'myDay', 'people', 'swap', 'notes'] as const;
 type Lang = 'sr' | 'en';
 type Turn = { role: 'user' | 'model'; text: string };
 
@@ -59,7 +58,7 @@ Deno.serve(async (request) => {
     const { error: runError } = await admin.from('ask_runs').insert({ user_id: userId });
     if (runError) throw runError;
 
-    const reply = await askGemini(context.text, turns, lang);
+    const reply = await askGemini(context.text, turns, lang, context.actions);
     if (!reply) return json({ error: m.failed }, 502);
     return json(reply);
   } catch (cause) {
@@ -77,13 +76,13 @@ function readTurns(value: unknown): Turn[] {
     .map((item) => ({ role: item.role as Turn['role'], text: String(item.text).trim().slice(0, 1000) }));
 }
 
-function instructions(context: string, lang: Lang): string {
+function instructions(context: string, lang: Lang, actions: readonly string[]): string {
   return [
     'Ti si Skript, pomoćnik učesnika na poslovnoj konferenciji.',
     'Odgovaraj samo na osnovu PODATAKA ispod. Ako odgovora nema u podacima, reci to kratko i predloži gde u aplikaciji da pogleda. Ne izmišljaj ljude, sesije, vremena ni firme.',
     'Odgovor je kratak: najviše 4 rečenice ili 5 kratkih stavki. Vremena piši kao 14:30.',
     'Mejl i telefon drugih ljudi nemaš i ne pominješ ih.',
-    `U polje actions stavi najviše dva ekrana koji pomažu, samo iz liste: ${actionKinds.join(', ')}. agenda je cela agenda, myDay su moje sesije i sastanci, people su predlozi ljudi, swap je razmena kontakta uživo, notes su moje beleške i kontakti.`,
+    `U polje actions stavi najviše dva ekrana koji pomažu, samo iz liste: ${actions.join(', ')}. agenda je cela agenda, myDay su moje sesije i sastanci, people su predlozi ljudi, swap je razmena kontakta uživo, notes su moje beleške i kontakti.`,
     lang === 'en' ? 'Answer in English.' : 'Odgovaraj na srpskom, latinicom, na ti.',
     '',
     'PODACI:',
@@ -91,7 +90,7 @@ function instructions(context: string, lang: Lang): string {
   ].join('\n');
 }
 
-async function askGemini(context: string, turns: Turn[], lang: Lang): Promise<{ answer: string; actions: string[] } | null> {
+async function askGemini(context: string, turns: Turn[], lang: Lang, allowed: string[]): Promise<{ answer: string; actions: string[] } | null> {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw new Error('GEMINI_API_KEY nije podešen.');
   const model = Deno.env.get('GEMINI_MODEL')?.trim() || defaultModel;
@@ -100,14 +99,14 @@ async function askGemini(context: string, turns: Turn[], lang: Lang): Promise<{ 
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: instructions(context, lang) }] },
+      systemInstruction: { parts: [{ text: instructions(context, lang, allowed) }] },
       contents: turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
       generationConfig: {
         temperature: 0.3,
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
-          properties: { answer: { type: 'STRING' }, actions: { type: 'ARRAY', items: { type: 'STRING', enum: [...actionKinds] } } },
+          properties: { answer: { type: 'STRING' }, actions: { type: 'ARRAY', items: { type: 'STRING', enum: allowed } } },
           required: ['answer'],
         },
       },
@@ -124,7 +123,7 @@ async function askGemini(context: string, turns: Turn[], lang: Lang): Promise<{ 
   const answer = typeof parsed.answer === 'string' ? parsed.answer.trim() : '';
   if (!answer) return null;
   const actions = Array.isArray(parsed.actions)
-    ? [...new Set(parsed.actions.filter((item): item is string => typeof item === 'string' && (actionKinds as readonly string[]).includes(item)))].slice(0, 2)
+    ? [...new Set(parsed.actions.filter((item): item is string => typeof item === 'string' && allowed.includes(item)))].slice(0, 2)
     : [];
   return { answer, actions };
 }

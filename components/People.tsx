@@ -18,7 +18,7 @@ import { t } from '../lib/i18n';
 import { markNetworkAsked, networkWasAsked } from '../lib/networkAsked';
 import { eventPlaceLine } from '../lib/services/eventService';
 import { getMyEventProfile } from '../lib/services/attendeeService';
-import { guestMatchingOn } from '../lib/web/eventFeatures';
+import { guestMatchingOn, isFeatureEnabled } from '../lib/web/eventFeatures';
 import { MeetingBlock } from './meetings/MeetingBlock';
 import { ProposeMeetingSheet } from './meetings/ProposeMeetingSheet';
 import { useMeetings } from './meetings/useMeetings';
@@ -35,7 +35,8 @@ type PeopleProps = {
 
 export function People({ slug, view, rematch = false, onView }: PeopleProps) {
   const data = usePeople(slug, rematch);
-  const meetings = useMeetings(data.event ?? null);
+  const contactsOn = data.event ? isFeatureEnabled(data.event.features, 'contacts', data.event.access_mode) : false;
+  const meetings = useMeetings(data.event ?? null, contactsOn);
   const cover = useCoverCollapse();
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
   const asked = useRef(false);
@@ -79,22 +80,37 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
     );
   }
 
+  const matchingOn = guestMatchingOn(data.event.features, data.event.access_mode);
+  const directoryOn = isFeatureEnabled(data.event.features, 'directory', data.event.access_mode);
+  if (!matchingOn && !directoryOn) {
+    return (
+      <Screen tabBar>
+        <EventExit />
+        <View style={styles.center}>
+          <EmptyState icon={<Feather name="users" size={size.iconMd} color={colors.ink} />} text={t('people.closed')} />
+        </View>
+      </Screen>
+    );
+  }
+
   const savedIds = new Set(data.saved.map((person) => person.userId));
   const pending = data.incoming.filter((person) => person.status === 'pending').length;
   const tabs = [
-    { id: 'suggestions', label: t('people.suggestions') },
+    ...(matchingOn ? [{ id: 'suggestions', label: t('people.suggestions') }] : []),
     { id: 'requests', label: t('people.requests'), count: pending > 0 ? pending : undefined },
     { id: 'connected', label: t('people.connected') },
   ];
+  const shown = !matchingOn && view === 'suggestions' ? 'requests' : view;
 
   const eventDays = data.event.days;
   // Isti red ispod svake osobe: žuto dok sastanak čeka, zeleno kad je zakazan.
   const meetingLine = (userId: string) => {
+    if (!contactsOn) return null;
     const meeting = meetings.byPerson.get(userId);
     return meeting ? <MeetingBlock meeting={meeting} eventDays={eventDays} onChanged={() => void meetings.reload()} event={data.event ?? null} /> : null;
   };
   const meetButton = (person: { userId: string; name: string | null }) =>
-    meetings.byPerson.has(person.userId) ? null : (
+    !contactsOn || meetings.byPerson.has(person.userId) ? null : (
       <Button size="sm" variant="secondary" label={t('meetings.suggest')} onPress={() => setMeetWith(person)}>
         <Feather name="calendar" size={size.iconSm} color={colors.ink} />
       </Button>
@@ -119,13 +135,13 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
         left={<EventExit />}
       />
       <Segmented
-        value={view}
+        value={shown}
         options={tabs}
         onChange={(id) => {
           if (id === 'suggestions' || id === 'requests' || id === 'connected') onView(id);
         }}
       />
-      {view === 'suggestions' ? (
+      {shown === 'suggestions' ? (
         <Suggestions
           suggestions={data.suggestions}
           skipped={data.skipped}
@@ -141,8 +157,8 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
           onMeet={setMeetWith}
         />
       ) : null}
-      {view === 'suggestions' && data.saved.length > 0 ? <Text style={styles.section}>{t('people.saved')}</Text> : null}
-      {view === 'suggestions' && data.saved.length > 0 ? (
+      {shown === 'suggestions' && data.saved.length > 0 ? <Text style={styles.section}>{t('people.saved')}</Text> : null}
+      {shown === 'suggestions' && data.saved.length > 0 ? (
         <Roster
           people={data.saved}
           empty={t('people.noSaved')}
@@ -155,7 +171,7 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
           footer={(person) => meetingLine(person.userId) ?? meetButton(person)}
         />
       ) : null}
-      {view === 'requests' ? (
+      {shown === 'requests' ? (
         <Requests
           incoming={data.incoming}
           outgoing={data.outgoing}
@@ -166,7 +182,7 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
           onFind={() => onView('suggestions')}
         />
       ) : null}
-      {view === 'connected' ? (
+      {shown === 'connected' ? (
         <Roster
           people={data.connected}
           empty={t('people.noConnections')}
@@ -176,7 +192,7 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
         />
       ) : null}
       <ProposeMeetingSheet
-        open={meetWith != null}
+        open={contactsOn && meetWith != null}
         eventId={data.event.id}
         eventDays={eventDays}
         person={meetWith}
