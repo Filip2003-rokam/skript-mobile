@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   },
   tagText: {
     fontFamily: fonts.semibold,
-    fontSize: fontSize.fs11,
+    fontSize: fontSize.fs12,
     color: colors.text2,
   },
   title: {
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   detail: {
     marginTop: 'auto',
     fontFamily: fonts.regular,
-    fontSize: fontSize.fs11,
+    fontSize: fontSize.fs12,
     color: colors.text2,
   },
 });

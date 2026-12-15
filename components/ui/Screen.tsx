@@ -20,7 +20,7 @@ export const keyboardBehavior = Platform.OS === 'ios' ? 'padding' : undefined;
 
 export function Screen({ children, scroll = false, tabBar = false, refreshing = false, onRefresh, flush = false, onScroll }: ScreenProps) {
   const tabInset = useTabBarInset();
-  const content = [styles.content, { paddingBottom: flush ? 0 : tabBar ? tabInset : space.edge }];
+  const content = [styles.content, { paddingBottom: flush ? space.none : tabBar ? tabInset : space.edge }];
   return (
     <SafeAreaView edges={tabBar ? ['top'] : ['top', 'bottom']} style={styles.screen}>
       <KeyboardAvoidingView style={styles.fill} behavior={keyboardBehavior}>

@@ -161,6 +161,6 @@ const styles = StyleSheet.create({
   },
   dot: { width: size.liveDot, height: size.liveDot, borderRadius: radius.pill, backgroundColor: colors.onInk },
   liveText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.onInk },
-  ended: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text3 },
+  ended: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.textMuted },
   upcoming: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2 },
 });

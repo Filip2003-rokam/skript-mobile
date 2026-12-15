@@ -6,8 +6,9 @@ import { EventExit } from '../../../../components/event/EventExit';
 import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
-import { colors, fontSize, fonts, radius, size, space, trackingTight } from '../../../../constants/theme';
+import { colors, fontSize, fonts, radius, size, space } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
 import { eventPlaceLine, getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
 import { listEventQuestions, questionsByVotes, type AudienceQuestion } from '../../../../lib/services/questionService';
@@ -72,7 +73,7 @@ export default function AllQuestionsScreen() {
       {event ? (
         <EventCover variant="bar" collapsed={cover.collapsed} name={event.name} place={eventPlaceLine(event)} coverUri={event.cover_url} logoUri={event.logo_url} left={<EventExit />} />
       ) : <EventExit />}
-      <Text accessibilityRole="header" style={styles.title}>{t('questions.all')}</Text>
+      <ScreenHeader variant="tab" plain title={t('questions.all')} />
       {!talks && !error ? <LoadingState fill={false} /> : null}
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       {event && !qaOn ? <Text style={styles.meta}>{t('questions.off')}</Text> : null}
@@ -103,7 +104,6 @@ export default function AllQuestionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   list: { gap: space.card },
   talk: { gap: space.gap, padding: space.card, borderRadius: radius.card, backgroundColor: colors.surface },
   live: { borderWidth: size.ring, borderColor: colors.live },

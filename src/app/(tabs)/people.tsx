@@ -1,12 +1,11 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { StyleSheet, Text } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SaveEmail } from '../../../components/auth/SaveEmail';
 import { ContactList } from '../../../components/contact/ContactList';
-import { Button } from '../../../components/ui/Button';
 import { Screen } from '../../../components/ui/Screen';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../../../constants/theme';
+import { ScreenHeader } from '../../../components/ui/ScreenHeader';
+import { colors, fontSize, fonts } from '../../../constants/theme';
 import { useCurrentEvent } from '../../../lib/currentEvent';
 import { eventPeopleHref, type EventPeopleView } from '../../../lib/eventRoutes';
 import { t } from '../../../lib/i18n';
@@ -49,12 +48,11 @@ export default function PeopleScreen() {
         setVersion((value) => value + 1);
       }}
     >
-      <View style={styles.head}>
-        <Text accessibilityRole="header" style={styles.title}>{t('tabs.people')}</Text>
-        <Button variant="icon" accessibilityLabel={t('voice.record')} onPress={() => router.push({ pathname: '/contact/new', params: { voice: '1' } })}>
-          <Feather name="mic" size={size.iconMd} color={colors.ink} />
-        </Button>
-      </View>
+      <ScreenHeader
+        variant="tab"
+        title={t('tabs.people')}
+        actions={[{ icon: 'mic', label: t('voice.record'), onPress: () => router.push({ pathname: '/contact/new', params: { voice: '1' } }) }]}
+      />
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       {first(params.notice) === 'saved' ? <SaveEmail /> : null}
       <ContactList key={due ? 'due' : 'all'} version={version} initialDue={due} onSettled={() => setPulling(false)} />
@@ -63,7 +61,5 @@ export default function PeopleScreen() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.gap },
-  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
 });

@@ -17,6 +17,7 @@ import { Button } from './ui/Button';
 import { EventCover } from './ui/EventCover';
 import { EmptyState } from './ui/EmptyState';
 import { Screen } from './ui/Screen';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { InlineError, LoadingState } from './ui/State';
 import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
@@ -131,6 +132,7 @@ export function EventHome({ slug, ask, onAsked }: { slug: string; ask?: string; 
         left={<EventExit />}
         right={matchingOn || contactsOn ? <InboxBell eventId={event.id} slug={slug} /> : null}
       />
+      <ScreenHeader variant="tab" plain title={t('eventNav.home')} />
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       {chat ? (
         <>

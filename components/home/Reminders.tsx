@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Screen } from '../ui/Screen';
+import { ScreenHeader } from '../ui/ScreenHeader';
 import { EmptyState } from '../ui/EmptyState';
 import { ErrorState, InlineError, LoadingState } from '../ui/State';
 import { Button } from '../ui/Button';
@@ -108,7 +109,7 @@ export function Reminders() {
 
   return (
     <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); retry(); }}>
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.reminders')}</Text>
+      <ScreenHeader variant="tab" title={t('tabs.reminders')} />
       {error ? <InlineError text={error} onRetry={retry} /> : null}
       {empty ? <EmptyState icon={<Feather name="bell" size={size.iconMd} color={colors.ink} />} text={t('reminders.empty')} /> : null}
       {data.contacts.length > 0 ? (
@@ -146,11 +147,10 @@ function Section({ title, rows }: { title: string; rows: { key: string; label: s
 }
 
 const styles = StyleSheet.create({
-  title: { paddingTop: space.gap, fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink },
   block: { gap: space.tight },
   section: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
   due: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
-  dueText: { flex: 1, minWidth: 0, gap: space.tight / 2 },
+  dueText: { flex: 1, minWidth: space.none, gap: space.tight / 2 },
   row: { gap: space.tight / 2, paddingVertical: space.tight },
   name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },

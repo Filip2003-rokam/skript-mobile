@@ -10,6 +10,7 @@ import { EmptyState } from './ui/EmptyState';
 import { EventCover, useCoverCollapse } from './ui/EventCover';
 import { useTabBarInset } from './ui/TabBar';
 import { Screen } from './ui/Screen';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { InlineError, LoadingState } from './ui/State';
 import { colors, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
@@ -161,6 +162,7 @@ export function Agenda({ slug, view = 'agenda', onView }: { slug: string; view?:
           logoUri={event.logo_url}
           left={<EventExit />}
         />
+        <ScreenHeader variant="tab" plain title={t('tabs.agenda')} />
         <Segmented
           value={view}
           options={[

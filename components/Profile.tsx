@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../constants/theme';
+import { colors, fontSize, fonts, size, space } from '../constants/theme';
 import { useCurrentEvent } from '../lib/currentEvent';
 import { authErrorMessage, signOut } from '../lib/services/authService';
 import { getEventBySlug } from '../lib/services/eventService';
@@ -13,6 +13,7 @@ import { SaveEmail } from './auth/SaveEmail';
 import { Avatar } from './ui/Avatar';
 import { Button } from './ui/Button';
 import { Screen } from './ui/Screen';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { SkriptMark } from './ui/SkriptMark';
 import { ErrorState, InlineError, LoadingState } from './ui/State';
 import { ReminderSetting } from './profile/ReminderSetting';
@@ -120,6 +121,7 @@ export function Profile() {
   if (!ready && !account) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('mySkript.settings')} />
         <LoadingState />
       </Screen>
     );
@@ -128,6 +130,7 @@ export function Profile() {
   if (error && !account) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('mySkript.settings')} />
         <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
@@ -137,12 +140,7 @@ export function Profile() {
 
   return (
     <Screen scroll>
-      <View style={styles.top}>
-        <Button variant="icon" accessibilityLabel={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-          <Feather name="chevron-left" size={size.iconMd} color={colors.ink} />
-        </Button>
-        <Text accessibilityRole="header" style={styles.title}>{t('mySkript.settings')}</Text>
-      </View>
+      <ScreenHeader variant="stack" title={t('mySkript.settings')} />
       <SaveEmail />
       {message ? <Text style={styles.notice}>{message}</Text> : null}
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
@@ -191,11 +189,9 @@ export function Profile() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.tight * 2, paddingTop: space.gap },
-  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.card },
-  identity: { flex: 1, minWidth: 0 },
+  identity: { flex: 1, minWidth: space.none },
   name: { fontFamily: fonts.bold, fontSize: fontSize.fs22, color: colors.ink },
   email: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight * 2 },

@@ -16,7 +16,8 @@ export function useTabBarInset() {
 export function TabBar({ items, activeKey, onPress, onMic, bottom = 0, tone }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void; onMic?: () => void; bottom?: number; tone?: { active: string; onActive: string } }) {
   const renderTab = (item: TabItem) => {
     const active = item.key === activeKey;
-    const color = active ? (tone?.onActive ?? colors.ink) : colors.text3;
+    const color = active ? (tone?.onActive ?? colors.ink) : colors.textMuted;
+    const icon = active ? (tone?.onActive ?? colors.ink) : colors.text3;
     return (
       <Pressable
         key={item.key}
@@ -26,7 +27,7 @@ export function TabBar({ items, activeKey, onPress, onMic, bottom = 0, tone }: {
         onPress={() => onPress(item.key)}
         style={({ pressed }) => [styles.tab, active && (tone ? { backgroundColor: tone.active } : styles.tabOn), pressed && { transform: [{ scale: pressScale }] }]}
       >
-        <Feather name={item.icon} size={size.iconMd} color={color} />
+        <Feather name={item.icon} size={size.iconMd} color={icon} />
         <Text style={[styles.label, { color }, active && styles.labelOn]}>{item.label}</Text>
       </Pressable>
     );

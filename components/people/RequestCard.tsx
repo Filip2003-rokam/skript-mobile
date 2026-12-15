@@ -94,7 +94,7 @@ function ContactLink({ icon, value, url }: { icon: 'mail' | 'phone'; value: stri
 const styles = StyleSheet.create({
   body: { gap: space.gap },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
-  identity: { flex: 1, minWidth: 0 },
+  identity: { flex: 1, minWidth: space.none },
   title: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
   block: { gap: space.tight },
   message: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.ink },

@@ -6,8 +6,9 @@ import { useAskThread } from '../ask/useAskThread';
 import { EventExit } from '../event/EventExit';
 import { EventCover, useCoverCollapse } from '../ui/EventCover';
 import { Screen } from '../ui/Screen';
+import { ScreenHeader } from '../ui/ScreenHeader';
 import { InlineError, LoadingState } from '../ui/State';
-import { colors, fontSize, fonts, space, trackingTight } from '../../constants/theme';
+import { colors, fontSize, fonts, space, touchInset } from '../../constants/theme';
 import { authErrorMessage } from '../../lib/services/authService';
 import { eventPlaceLine, getEventBySlug, type EventRow } from '../../lib/services/eventService';
 import { getEventRecap } from '../../lib/services/recapService';
@@ -59,7 +60,7 @@ export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string
       {event ? (
         <EventCover variant="bar" collapsed={cover.collapsed} name={event.name} place={eventPlaceLine(event)} coverUri={event.cover_url} logoUri={event.logo_url} left={<EventExit />} />
       ) : <EventExit />}
-      <Text accessibilityRole="header" style={styles.title}>{t('recap.title')}</Text>
+      <ScreenHeader variant="tab" plain title={t('recap.title')} />
       {!ready && !error ? <LoadingState fill={false} /> : null}
       {error ? <InlineError text={error} /> : null}
       {ready && !recap && !error ? <Text style={styles.meta}>{t('recap.empty')}</Text> : null}
@@ -76,7 +77,7 @@ export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => router.push({ pathname: '/e/[slug]/finished', params: { slug } })}
-                  hitSlop={space.gap}
+                  hitSlop={touchInset(fontSize.fs13)}
                 >
                   <Text style={styles.link}>{t('summary.take')}</Text>
                 </Pressable>
@@ -91,7 +92,6 @@ export function RecapScreen({ slug, ask, onAsked }: { slug: string; ask?: string
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   block: { gap: space.gap },
   kicker: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
   body: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.ink },

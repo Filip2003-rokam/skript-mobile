@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, tileText, trackingTight } from '../../constants/theme';
+import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, tileText, touchInset, trackingTight } from '../../constants/theme';
 import { useEventTheme } from '../event/EventTheme';
 import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
 import { t } from '../../lib/i18n';
@@ -55,7 +55,7 @@ export function SessionCard({ session, mark = 'upcoming', onPress, saved = false
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={saved ? t('session.saved') : t('session.save')}
-              hitSlop={space.gap}
+              hitSlop={touchInset(size.iconSm)}
               onPress={onToggleSave}
             >
               <Feather name={saved ? 'check-circle' : 'bookmark'} size={size.iconSm} color={saved ? colors.ink : colors.text3} />
@@ -126,10 +126,10 @@ const styles = StyleSheet.create({
   },
   noteReady: { backgroundColor: colors.skriptYellowSoft },
   noteText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
-  meta: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text2, fontVariant: ['tabular-nums'] },
+  meta: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2, fontVariant: ['tabular-nums'] },
   liveText: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.live },
-  endedText: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.text3 },
-  when: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.ink },
+  endedText: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.textMuted },
+  when: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.ink },
   title: {
     fontFamily: fonts.bold,
     fontSize: fontSize.fs15,
@@ -161,5 +161,5 @@ const styles = StyleSheet.create({
     borderWidth: size.border,
     borderColor: colors.hairline,
   },
-  moreText: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.ink },
+  moreText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
 });

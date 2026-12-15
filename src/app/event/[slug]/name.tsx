@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { TextField } from '../../../../components/ui/TextField';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, fontSize, fonts, size, space } from '../../../../constants/theme';
@@ -83,8 +84,8 @@ export default function EventNameScreen() {
 
   return (
     <Screen>
+      <ScreenHeader variant="stack" title={t('entry.nameTitle')} />
       <View style={styles.form}>
-        <Text accessibilityRole="header" style={styles.title}>{t('entry.nameTitle')}</Text>
         <Text style={styles.hint}>{t('entry.nameHint')}</Text>
         <TextField label={t('fields.name')} value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" />
         {error ? <InlineError text={error} /> : null}
@@ -95,7 +96,6 @@ export default function EventNameScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { gap: space.gap, paddingTop: space.edge },
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink },
+  form: { gap: space.gap },
   hint: { fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.text2 },
 });

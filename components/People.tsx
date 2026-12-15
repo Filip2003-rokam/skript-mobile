@@ -8,6 +8,7 @@ import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
 import { EventCover, useCoverCollapse } from './ui/EventCover';
 import { Screen } from './ui/Screen';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { Segmented } from './ui/Segmented';
 import { InlineError, LoadingState } from './ui/State';
 import { Requests } from './people/Requests';
@@ -134,6 +135,7 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
         logoUri={data.event.logo_url}
         left={<EventExit />}
       />
+      <ScreenHeader variant="tab" plain title={t('tabs.people')} />
       <Segmented
         value={shown}
         options={tabs}

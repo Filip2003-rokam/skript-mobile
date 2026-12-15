@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Button } from '../../../components/ui/Button';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { ScreenHeader } from '../../../components/ui/ScreenHeader';
 import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Screen } from '../../../components/ui/Screen';
 import { ErrorState, LoadingState } from '../../../components/ui/State';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../../../constants/theme';
+import { colors, fontSize, fonts, size, space } from '../../../constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { eventDateLabel, getEventBySlug } from '../../../lib/services/eventService';
 import { listEventTalkNotes, type TalkCard } from '../../../lib/services/talkNoteService';
@@ -78,6 +78,7 @@ export default function EventNotesScreen() {
   if (error && !cards) {
     return (
       <Screen>
+        <ScreenHeader variant="stack" title={t('tabs.conferences')} />
         <ErrorState text={error} onRetry={() => setAttempt((value) => value + 1)} />
       </Screen>
     );
@@ -92,12 +93,11 @@ export default function EventNotesScreen() {
 
   return (
     <Screen scroll>
-      <Button size="sm" variant="ghost" label={t('mySkript.back')} onPress={() => router.back()} />
+      <ScreenHeader variant="stack" title={name || t('tabs.conferences')} />
       {missing ? (
         <EmptyState icon={<Feather name="calendar" size={size.iconMd} color={colors.ink} />} text={t('mySkript.missing')} />
       ) : (
         <>
-          <Text accessibilityRole="header" style={styles.title}>{name}</Text>
           {when ? <Text style={styles.meta}>{when}</Text> : null}
           {cards.length === 0 ? <EmptyState icon={<Feather name="book" size={size.iconMd} color={colors.ink} />} text={t('mySkript.noNotes')} /> : null}
           {group(cards).map((notes) => {
@@ -127,7 +127,6 @@ export default function EventNotesScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs22, color: colors.ink, letterSpacing: fontSize.fs22 * trackingTight },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   group: { gap: space.gap },
   session: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },

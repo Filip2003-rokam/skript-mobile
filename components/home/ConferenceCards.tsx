@@ -93,10 +93,10 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
   logo: { width: size.avatarLg, height: size.avatarLg, borderRadius: radius.logo, backgroundColor: colors.surface },
   logoEmpty: { alignItems: 'center', justifyContent: 'center', borderWidth: size.border, borderColor: colors.surfaceBorder },
-  identity: { flex: 1, minWidth: 0, gap: space.tight / 2 },
+  identity: { flex: 1, minWidth: space.none, gap: space.tight / 2 },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.tight },
   name: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
-  now: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.ink, backgroundColor: colors.skriptYellow, paddingHorizontal: space.tight, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden' },
+  now: { fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.ink, backgroundColor: colors.skriptYellow, paddingHorizontal: space.tight, paddingVertical: space.tight / 2, borderRadius: radius.pill, overflow: 'hidden' },
   meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
 });

@@ -105,7 +105,7 @@ export default function EventModeLayout() {
             items={items}
             activeKey={active}
             bottom={Math.max(props.insets.bottom, space.gap)}
-            tone={{ active: theme.accent, onActive: theme.onAccent }}
+            tone={{ active: theme.accentSoft, onActive: colors.ink }}
             onPress={(key) => {
               const route = props.state.routes.find((item) => item.name === key);
               if (route) props.navigateToTab(route.key);

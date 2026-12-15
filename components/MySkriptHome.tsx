@@ -1,14 +1,10 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { SaveEmail } from './auth/SaveEmail';
 import { ConferenceCards } from './home/ConferenceCards';
-import { Button } from './ui/Button';
 import { Screen } from './ui/Screen';
-import { SkriptMark } from './ui/SkriptMark';
+import { ScreenHeader } from './ui/ScreenHeader';
 import { ErrorState, InlineError } from './ui/State';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
 import { listMyEventStats, type EventStat } from '../lib/services/profileService';
 import { t } from '../lib/i18n';
@@ -61,13 +57,12 @@ export function MySkriptHome() {
         retry();
       }}
     >
-      <View style={styles.top}>
-        <SkriptMark size={fontSize.fs22} />
-        <Button variant="icon" accessibilityLabel={t('mySkript.settings')} onPress={() => router.push('/settings')}>
-          <Feather name="settings" size={size.iconMd} color={colors.ink} />
-        </Button>
-      </View>
-      <Text accessibilityRole="header" style={styles.title}>{t('tabs.conferences')}</Text>
+      <ScreenHeader
+        variant="tab"
+        mark
+        title={t('tabs.conferences')}
+        actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]}
+      />
       {error && events ? <InlineError text={error} onRetry={retry} /> : null}
       <SaveEmail />
       <ConferenceCards events={events} error={error} onRetry={retry} />
@@ -75,7 +70,3 @@ export function MySkriptHome() {
   );
 }
 
-const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.gap },
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
-});

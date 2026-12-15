@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ContactList } from '../../../../components/contact/ContactList';
@@ -9,7 +9,7 @@ import { Button } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
-import { colors, fontSize, fonts, size, trackingTight } from '../../../../constants/theme';
+import { colors, size } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
 import { getEventBySlug, eventPlaceLine, type EventRow } from '../../../../lib/services/eventService';
 import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
@@ -68,7 +68,7 @@ export default function EventContactsScreen() {
           left={<EventExit />}
         />
       ) : <EventExit />}
-      <Text accessibilityRole="header" style={styles.title}>{t('eventNav.contacts')}</Text>
+      <ScreenHeader variant="tab" plain title={t('eventNav.contacts')} />
       {event && isFeatureEnabled(event.features, 'voice_notes', event.access_mode) ? (
         <Button label={t('voice.record')} variant="secondary" onPress={recordPerson}>
           <Feather name="mic" size={size.iconSm} color={colors.ink} />
@@ -83,7 +83,3 @@ export default function EventContactsScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
-});

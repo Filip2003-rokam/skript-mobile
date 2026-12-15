@@ -7,11 +7,12 @@ import { EventExit } from '../../../../components/event/EventExit';
 import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
+import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { SummaryFlow } from '../../../../components/summary/SummaryFlow';
 import { SessionRateTab } from '../../../../components/agenda/SessionRateTab';
 import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
-import { colors, fontSize, fonts, size, space, trackingTight } from '../../../../constants/theme';
+import { colors, fontSize, fonts, size, space } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
 import { getEventBySlug, eventPlaceLine, type EventRow } from '../../../../lib/services/eventService';
 import { listSessions, sessionMark, type SessionRow } from '../../../../lib/services/sessionService';
@@ -70,7 +71,7 @@ export default function FinishedScreen() {
           left={<EventExit />}
         />
       ) : <EventExit />}
-      <Text accessibilityRole="header" style={styles.title}>{t('eventNav.finished')}</Text>
+      <ScreenHeader variant="tab" plain title={t('eventNav.finished')} />
       {!sessions && !error ? <LoadingState fill={false} /> : null}
       {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
       {sessions && ended.length === 0 && !error ? (
@@ -110,7 +111,6 @@ function groupByDay(sessions: SessionRow[]): { day: number; sessions: SessionRow
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: fontSize.fs30, color: colors.ink, letterSpacing: fontSize.fs30 * trackingTight },
   list: { gap: space.card },
   day: { gap: space.gap },
   dayTitle: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
