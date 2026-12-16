@@ -60,7 +60,8 @@ export function MySkriptHome() {
       <ScreenHeader
         variant="tab"
         mark
-        title={t('tabs.conferences')}
+        title={t('mySkript.title')}
+        subtitle={t('mySkript.subtitle')}
         actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]}
       />
       {error && events ? <InlineError text={error} onRetry={retry} /> : null}

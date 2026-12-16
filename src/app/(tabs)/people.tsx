@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SaveEmail } from '../../../components/auth/SaveEmail';
@@ -7,8 +7,9 @@ import { ContactList } from '../../../components/contact/ContactList';
 import { shareContactIds } from '../../../components/contact/ShareContacts';
 import { Button } from '../../../components/ui/Button';
 import { Screen } from '../../../components/ui/Screen';
+import { useTabBarInset } from '../../../components/ui/TabBar';
 import { ScreenHeader } from '../../../components/ui/ScreenHeader';
-import { colors, fontSize, fonts, size, space } from '../../../constants/theme';
+import { colors, fontSize, fonts, pressScale, radius, shadow, size, space } from '../../../constants/theme';
 import { useCurrentEvent } from '../../../lib/currentEvent';
 import { eventPeopleHref, type EventPeopleView } from '../../../lib/eventRoutes';
 import { t } from '../../../lib/i18n';
@@ -62,23 +63,16 @@ export default function PeopleScreen() {
         setPulling(true);
         setVersion((value) => value + 1);
       }}
+      overlay={<VoiceFab />}
     >
       <ScreenHeader
         variant="tab"
         mark
         title={t('tabs.people')}
+        subtitle={t('mySkript.peopleSubtitle')}
         actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]}
         titleActions={(
           <View style={styles.titleActions}>
-            <Button
-              variant="accent"
-              size="sm"
-              accessibilityLabel={t('voice.record')}
-              onPress={() => router.push({ pathname: '/contact/new', params: { voice: '1' } })}
-              style={styles.mic}
-            >
-              <Feather name="mic" size={size.iconMd} color={colors.onSignal} />
-            </Button>
             <Button
               variant="icon"
               accessibilityLabel={t('contact.newTitle')}
@@ -102,12 +96,43 @@ export default function PeopleScreen() {
         onShareIds={onShareIds}
         onSettled={() => setPulling(false)}
       />
+      {/* Mesto za plutajuće dugme, da ne prekrije poslednji kontakt. */}
+      <View style={{ height: 64 + space.gap }} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   titleActions: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  mic: { width: size.buttonHsm, paddingHorizontal: space.none },
   notice: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink },
+});
+
+// Plutajuće žuto dugme za glasovnu belešku iznad trake, kao na webu /moj (Ljudi).
+function VoiceFab() {
+  const bottom = useTabBarInset();
+  return (
+    <View pointerEvents="box-none" style={[fabStyles.wrap, { bottom: bottom + space.gap }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('voice.record')}
+        onPress={() => router.push({ pathname: '/contact/new', params: { voice: '1' } })}
+        style={({ pressed }) => [fabStyles.fab, pressed && { transform: [{ scale: pressScale }] }]}
+      >
+        <Feather name="mic" size={size.iconLg + 2} color={colors.onSignal} />
+      </Pressable>
+    </View>
+  );
+}
+
+const fabStyles = StyleSheet.create({
+  wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  fab: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.skriptYellow,
+    ...shadow.lift,
+  },
 });

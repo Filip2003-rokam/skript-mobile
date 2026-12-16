@@ -560,6 +560,11 @@ export const sr = {
     voicePrompt: "Za nedelju dana nećeš se sećati o čemu ste pričali. Reci sada, do 30 sekundi: Skript to zapiše i napiše follow-up.",
   },
   mySkript: {
+    title: "Moj Skript",
+    metAt: "Upoznati na {{eventName}}",
+    remindersSubtitle: "Kome treba da se javiš i šta te čeka.",
+    peopleSubtitle: "Svi kontakti sa svih konferencija.",
+    subtitle: "Tvoje konferencije, beleške i kontakti.",
     allDue: "Svi na redu ({{count}})",
     due: "Na redu",
     dueEmpty: "Nijedan follow-up nije na redu.",

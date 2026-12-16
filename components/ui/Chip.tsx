@@ -58,9 +58,10 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     ...shadow.soft,
   },
+  // Van eventa izabran čip je crna pilula, kao na webu /moj. U eventu je u boji eventa.
   selected: {
-    backgroundColor: colors.skriptYellow,
-    borderColor: colors.skriptYellow,
+    backgroundColor: colors.night,
+    borderColor: colors.night,
   },
   label: {
     fontFamily: fonts.semibold,
@@ -70,6 +71,6 @@ const styles = StyleSheet.create({
   smallLabel: { fontSize: fontSize.fs12 },
   largeLabel: { fontSize: fontSize.fs15 },
   selectedLabel: {
-    color: colors.onSignal,
+    color: colors.nightInk,
   },
 });

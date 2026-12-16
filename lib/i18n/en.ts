@@ -559,6 +559,11 @@ export const en: WithoutFew<Dictionary> = {
     voicePrompt: "In a week you will not remember what you talked about. Say it now, up to 30 seconds: Skript writes it down and drafts the follow-up.",
   },
   mySkript: {
+    title: "My Skript",
+    metAt: "Met at {{eventName}}",
+    remindersSubtitle: "Who to follow up with and what is coming.",
+    peopleSubtitle: "Everyone you met, from every conference.",
+    subtitle: "Your conferences, notes and contacts.",
     allDue: "All due ({{count}})",
     due: "Up next",
     dueEmpty: "No follow-ups due.",

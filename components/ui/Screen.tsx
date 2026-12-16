@@ -14,11 +14,13 @@ type ScreenProps = {
   /** Sadržaj ima svoj ScrollView koji sam ostavlja mesto za traku, pa ekran ne dodaje razmak na dnu. */
   flush?: boolean;
   onScroll?: (y: number) => void;
+  /** Sloj iznad sadržaja, npr. plutajuće dugme iznad trake. */
+  overlay?: ReactNode;
 };
 
 export const keyboardBehavior = Platform.OS === 'ios' ? 'padding' : undefined;
 
-export function Screen({ children, scroll = false, tabBar = false, refreshing = false, onRefresh, flush = false, onScroll }: ScreenProps) {
+export function Screen({ children, scroll = false, tabBar = false, refreshing = false, onRefresh, flush = false, onScroll, overlay }: ScreenProps) {
   const tabInset = useTabBarInset();
   const content = [styles.content, { paddingBottom: flush ? space.none : tabBar ? tabInset : space.edge }];
   return (
@@ -38,6 +40,7 @@ export function Screen({ children, scroll = false, tabBar = false, refreshing = 
           <View style={[content, styles.fill]}>{children}</View>
         )}
       </KeyboardAvoidingView>
+      {overlay}
     </SafeAreaView>
   );
 }
