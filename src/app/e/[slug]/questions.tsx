@@ -3,14 +3,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { EventExit } from '../../../../components/event/EventExit';
-import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
+import { EventHeader } from '../../../../components/event/EventHeader';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
 import { ScreenHeader } from '../../../../components/ui/ScreenHeader';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, fontSize, fonts, radius, size, space } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
-import { eventPlaceLine, getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
+import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
 import { listEventQuestions, questionsByVotes, type AudienceQuestion } from '../../../../lib/services/questionService';
 import { listSessions, sessionMark, type SessionRow } from '../../../../lib/services/sessionService';
 import { sessionInSpan } from '../../../../lib/web/sessionSpan';
@@ -25,7 +25,6 @@ export default function AllQuestionsScreen() {
   const [questions, setQuestions] = useState<AudienceQuestion[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const cover = useCoverCollapse();
 
   useFocusEffect(
     useCallback(() => {
@@ -70,9 +69,9 @@ export default function AllQuestionsScreen() {
   const qaOn = event ? isFeatureEnabled(event.features, 'qa', event.access_mode) : false;
 
   return (
-    <Screen tabBar scroll onScroll={cover.onScroll}>
+    <Screen tabBar scroll>
       {event ? (
-        <EventCover variant="bar" collapsed={cover.collapsed} name={event.name} place={eventPlaceLine(event)} coverUri={event.cover_url} logoUri={event.logo_url} left={<EventExit />} />
+        <EventHeader name={event.name} logoUri={event.logo_url} coverUri={event.cover_url} />
       ) : <EventExit />}
       <ScreenHeader variant="tab" plain title={t('questions.all')} />
       {!talks && !error ? <LoadingState fill={false} /> : null}

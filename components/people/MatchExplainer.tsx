@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Card } from '../ui/Card';
+import { useEventTheme } from '../event/EventTheme';
 import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
 import { appLocale, t } from '../../lib/i18n';
 
@@ -20,12 +21,13 @@ function madeAt(iso: string | null, now = new Date()): string | null {
 export function MatchExplainer({ createdAt, searching }: { createdAt: string | null; searching: boolean }) {
   const [open, setOpen] = useState(false);
   const expanded = open || searching;
+  const theme = useEventTheme();
   const when = madeAt(createdAt);
   return (
     <Card variant="surface" style={styles.card}>
       <Pressable accessibilityRole="button" onPress={() => setOpen((value) => !value)} style={styles.head}>
-        <View style={styles.icon}>
-          <Feather name="shuffle" size={size.iconSm} color={colors.ink} />
+        <View style={[styles.icon, theme && { backgroundColor: theme.eventSoft }]}>
+          <Feather name="shuffle" size={size.iconSm} color={theme?.eventInk ?? colors.ink} />
         </View>
         <View style={styles.headText}>
           <Text style={styles.title}>{searching ? t('suggestions.searching') : t('suggestions.howTitle')}</Text>

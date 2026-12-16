@@ -51,6 +51,7 @@ export function AgendaList({ event, sessions, day, room, now, onOpen, extras }: 
               key={session.id}
               session={session}
               mark={sessionMark(event.starts_on, event.days, session, now)}
+              showStart={!time}
               onPress={() => onOpen(session)}
               {...extras?.(session)}
             />
@@ -69,5 +70,5 @@ const styles = StyleSheet.create({
   liveHeading: { flexDirection: 'row', alignItems: 'center', gap: space.tight * 2 },
   dot: { width: size.dot * 2, height: size.dot * 2, borderRadius: size.dot, backgroundColor: colors.live },
   liveTitle: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.ink },
-  timeHeading: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2, fontVariant: ['tabular-nums'] },
+  timeHeading: { fontFamily: fonts.semibold, fontSize: fontSize.fs13, color: colors.ink, fontVariant: ['tabular-nums'] },
 });

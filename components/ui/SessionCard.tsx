@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, tileText, touchInset, trackingTight } from '../../constants/theme';
+import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, trackingTight } from '../../constants/theme';
 import { useEventTheme } from '../event/EventTheme';
-import { sessionClock, sessionEndClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
+import { sessionClock, type SessionMark, type SessionRow } from '../../lib/services/sessionService';
 import { t } from '../../lib/i18n';
 
 export type SessionCardExtras = {
@@ -16,90 +16,109 @@ type SessionCardProps = SessionCardExtras & {
   session: SessionRow;
   mark?: SessionMark;
   onPress: () => void;
+  /** False kad iznad kartice već stoji sat (agenda grupisana po satu), kao showStart na webu. */
+  showStart?: boolean;
 };
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
 }
 
-// Kartica predavanja kao u demou: vreme i sala u prvom redu, naslov, govornik, pločica desno.
-export function SessionCard({ session, mark = 'upcoming', onPress, saved = false, onToggleSave, onNote }: SessionCardProps) {
-  const time = sessionClock(session.start_time);
-  const end = sessionEndClock(session.start_time, session.duration_min);
-  const when = session.duration_min != null ? `${session.duration_min} min · ${time}` : end ? `${time}–${end}` : time;
-  const [first, ...others] = session.speakers;
-  const who = others.length === 0 ? first : others.length === 1 ? `${first}, ${others[0]}` : `${first} +${others.length}`;
+function durationText(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+// Kartica predavanja kao components/branded/AgendaSessionCard.tsx na webu:
+// „trajanje · vreme · ● sala“ i status desno, naslov, govornici u boji eventa,
+// „Uzmi moje beleške“ u boji eventa, pločica govornika desno.
+export function SessionCard({ session, mark = 'upcoming', onPress, saved = false, onToggleSave, onNote, showStart = true }: SessionCardProps) {
   const theme = useEventTheme();
+  const accent = theme?.accent ?? colors.skriptYellow;
+  const eventInk = theme?.eventInk ?? colors.ink;
+  const time = sessionClock(session.start_time);
+  const minutes = session.duration_min != null && session.duration_min > 0 ? session.duration_min : null;
+  const [first] = session.speakers;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={session.title}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        mark === 'live' && styles.live,
-        mark === 'live' && theme && { borderColor: theme.accent },
-        pressed && { transform: [{ scale: pressScale }] },
-      ]}
-    >
-      <View style={styles.body}>
-        <View style={styles.metaRow}>
-          {mark === 'live' ? <View style={styles.liveDot} /> : null}
-          <Text style={styles.meta} numberOfLines={1}>
-            {mark === 'live' ? <Text style={styles.liveText}>{`${t('session.live')} · `}</Text> : null}
-            {mark === 'ended' ? <Text style={styles.endedText}>{`${t('session.ended')} · `}</Text> : null}
-            <Text style={styles.when}>{when}</Text>
-            {session.room ? ` · ${session.room}` : ''}
-          </Text>
-          {onToggleSave ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={saved ? t('session.saved') : t('session.save')}
-              hitSlop={touchInset(size.iconSm)}
-              onPress={onToggleSave}
-            >
-              <Feather name={saved ? 'check-circle' : 'bookmark'} size={size.iconSm} color={saved ? colors.ink : colors.text3} />
-            </Pressable>
+    <View style={[styles.card, mark === 'live' && styles.live]}>
+      <View style={styles.text}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={session.title}
+          onPress={onPress}
+          style={({ pressed }) => [onToggleSave && styles.saveRoom, pressed && { opacity: 0.85 }]}
+        >
+          <View style={styles.metaRow}>
+            {minutes != null ? <Text style={styles.meta}>{durationText(minutes)}</Text> : null}
+            {showStart && time ? (
+              <>
+                {minutes != null ? <Text style={styles.meta}>·</Text> : null}
+                <Text style={[styles.meta, styles.clock]}>{time}</Text>
+              </>
+            ) : null}
+            {session.room && (minutes != null || (showStart && time)) ? <Text style={styles.meta}>·</Text> : null}
+            {session.room ? <View style={[styles.roomDot, { backgroundColor: accent }]} /> : null}
+            {session.room ? <Text numberOfLines={1} style={[styles.meta, styles.room]}>{session.room}</Text> : null}
+            {mark !== 'upcoming' ? <StatusPill mark={mark} /> : null}
+          </View>
+          <Text numberOfLines={2} style={styles.title}>{session.title}</Text>
+          {session.speakers.length > 0 ? (
+            <Text numberOfLines={1} style={[styles.people, { color: eventInk }]}>{session.speakers.join(', ')}</Text>
           ) : null}
-        </View>
-        <Text numberOfLines={2} style={[styles.title, mark === 'ended' && styles.titleEnded]}>
-          {session.title}
-        </Text>
-        {who ? (
-          <Text numberOfLines={1} style={styles.speaker}>
-            {who}
-          </Text>
+        </Pressable>
+        {onToggleSave ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={saved ? t('session.saved') : t('session.save')}
+            accessibilityState={{ selected: saved }}
+            onPress={onToggleSave}
+            style={styles.save}
+          >
+            <Feather name="bookmark" size={size.iconMd + 2} color={saved ? eventInk : colors.textMuted} />
+          </Pressable>
         ) : null}
         {onNote && mark === 'ended' ? (
           <Pressable
             accessibilityRole="button"
             onPress={onNote}
-            style={({ pressed }) => [styles.notePill, pressed && { transform: [{ scale: pressScale }] }]}
+            style={({ pressed }) => [styles.notes, { backgroundColor: accent }, pressed && { transform: [{ scale: pressScale }] }]}
           >
-            <Feather name="file-text" size={size.iconSm} color={colors.ink} />
-            <Text style={styles.noteText}>{t('summary.take')}</Text>
-            <Feather name="arrow-right" size={size.iconSm} color={colors.ink} />
+            <Feather name="edit-3" size={size.iconSm} color={theme?.onAccent ?? colors.ink} />
+            <Text style={[styles.notesText, { color: theme?.onAccent ?? colors.ink }]}>{t('summary.take')}</Text>
           </Pressable>
         ) : null}
       </View>
       {first ? (
-        <View style={styles.tile}>
-          <Text style={styles.tileText}>{initials(first)}</Text>
-          {others.length > 0 ? (
-            <View style={styles.more}>
-              <Text style={styles.moreText}>+{others.length}</Text>
-            </View>
-          ) : null}
+        <View style={[styles.tile, { backgroundColor: theme?.eventSoft ?? colors.skriptYellowSoft }]}>
+          <Text style={[styles.tileText, { color: eventInk }]}>{initials(first)}</Text>
         </View>
       ) : null}
-    </Pressable>
+    </View>
+  );
+}
+
+// Status kao SessionStatusPill na webu: završeno tiho sivo, uživo zeleno sa tačkom.
+function StatusPill({ mark }: { mark: SessionMark }) {
+  if (mark === 'live') {
+    return (
+      <View style={[styles.status, styles.statusLive]}>
+        <View style={styles.statusDot} />
+        <Text style={[styles.statusText, styles.statusLiveText]}>{t('session.live')}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.status, styles.statusEnded]}>
+      <Text style={styles.statusText}>{t('session.ended')}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    alignItems: 'stretch',
     gap: space.gap,
     padding: space.gap,
     borderRadius: radius.card,
@@ -109,57 +128,39 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   live: { borderColor: colors.live, borderWidth: size.ring },
-  body: { flex: 1, gap: space.tight, paddingVertical: space.tight / 2 },
+  text: { flex: 1, minWidth: 0 },
+  saveRoom: { paddingRight: 36 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  liveDot: { width: size.liveDot, height: size.liveDot, borderRadius: radius.pill, backgroundColor: colors.live },
-  titleEnded: { color: colors.text2 },
-  notePill: {
+  meta: { flexShrink: 0, fontFamily: fonts.medium, fontSize: fontSize.fs12, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  clock: { color: colors.ink },
+  room: { flexShrink: 1, minWidth: 24 },
+  roomDot: { width: 8, height: 8, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.surface },
+  status: { flexShrink: 0, marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill },
+  statusEnded: { backgroundColor: 'rgba(0,0,0,0.06)' },
+  statusLive: { backgroundColor: 'rgba(16,185,129,0.15)' },
+  statusDot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: '#059669' },
+  statusText: { fontFamily: fonts.medium, fontSize: fontSize.fs11, color: colors.textMuted },
+  statusLiveText: { fontFamily: fonts.semibold, color: '#047857', textTransform: 'uppercase', letterSpacing: 0.4 },
+  title: { marginTop: space.tight, fontFamily: fonts.semibold, fontSize: fontSize.fs15, lineHeight: 20, color: colors.ink, letterSpacing: fontSize.fs15 * trackingTight },
+  people: { marginTop: space.tight, fontFamily: fonts.semibold, fontSize: fontSize.fs13 },
+  save: { position: 'absolute', right: -10, bottom: -12, width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  notes: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.tight,
-    marginTop: space.tight,
-    minHeight: size.chipSm,
-    paddingHorizontal: space.gap,
+    gap: 6,
+    height: size.buttonHsm,
+    marginTop: space.tight * 2,
+    paddingHorizontal: space.card,
     borderRadius: radius.pill,
-    backgroundColor: colors.skriptYellow,
   },
-  noteReady: { backgroundColor: colors.skriptYellowSoft },
-  noteText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
-  meta: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.text2, fontVariant: ['tabular-nums'] },
-  liveText: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.live },
-  endedText: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.textMuted },
-  when: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.ink },
-  title: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.fs15,
-    color: colors.ink,
-    letterSpacing: fontSize.fs15 * trackingTight,
-  },
-  speaker: { fontFamily: fonts.semibold, fontSize: fontSize.fs12, color: colors.ink },
+  notesText: { fontFamily: fonts.semibold, fontSize: fontSize.fs13 },
   tile: {
-    width: size.speakerTile,
+    width: 72,
     height: size.speakerTile,
-    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.tile,
-    backgroundColor: colors.skriptYellowSoft,
+    borderRadius: radius.control,
   },
-  tileText: { fontFamily: fonts.display, fontSize: size.speakerTile * tileText, color: colors.ink },
-  more: {
-    position: 'absolute',
-    right: -space.tight,
-    bottom: -space.tight,
-    minWidth: size.chipSm - space.tight,
-    height: size.chipSm - space.tight,
-    paddingHorizontal: space.tight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: size.border,
-    borderColor: colors.hairline,
-  },
-  moreText: { fontFamily: fonts.bold, fontSize: fontSize.fs12, color: colors.ink },
+  tileText: { fontFamily: fonts.display, fontSize: fontSize.fs17 },
 });

@@ -24,11 +24,12 @@ export function useTabBarInset() {
 }
 
 // Stavke dolaze spolja. Mikrofon je opcioni: bez njega su sve stavke u jednom redu.
-export function TabBar({ items, activeKey, onPress, onMic, bottom = 0, tone }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void; onMic?: () => void; bottom?: number; tone?: { active: string; onActive: string } }) {
+// Kao donja traka gosta na webu (components/BottomNav.tsx): aktivan tab je taman i podebljan,
+// sa malom tačkom ispod. Tačka je u boji eventa; van eventa je tamna.
+export function TabBar({ items, activeKey, onPress, onMic, bottom = 0, dot = colors.ink }: { items: TabItem[]; activeKey: string; onPress: (key: string) => void; onMic?: () => void; bottom?: number; dot?: string }) {
   const renderTab = (item: TabItem) => {
     const active = item.key === activeKey;
-    const color = active ? (tone?.onActive ?? colors.ink) : colors.textMuted;
-    const icon = active ? (tone?.onActive ?? colors.ink) : colors.text3;
+    const color = active ? colors.ink : colors.textMuted;
     return (
       <Pressable
         key={item.key}
@@ -36,10 +37,11 @@ export function TabBar({ items, activeKey, onPress, onMic, bottom = 0, tone }: {
         accessibilityLabel={item.label}
         accessibilityState={{ selected: active }}
         onPress={() => onPress(item.key)}
-        style={({ pressed }) => [styles.tab, active && (tone ? { backgroundColor: tone.active } : styles.tabOn), pressed && { transform: [{ scale: pressScale }] }]}
+        style={({ pressed }) => [styles.tab, pressed && { transform: [{ scale: pressScale }] }]}
       >
-        <Feather name={item.icon} size={size.iconMd} color={icon} />
-        <Text style={[styles.label, { color }, active && styles.labelOn]}>{item.label}</Text>
+        <Feather name={item.icon} size={size.iconMd + 1} color={color} />
+        <Text numberOfLines={1} style={[styles.label, { color }, active && styles.labelOn]}>{item.label}</Text>
+        <View style={[styles.dot, { backgroundColor: active ? dot : 'transparent' }]} />
       </Pressable>
     );
   };
@@ -72,12 +74,12 @@ const styles = StyleSheet.create({
   wrap: { paddingTop: space.gap, paddingHorizontal: space.edge, backgroundColor: colors.appBg },
   bar: {
     height: size.nav, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.tight, gap: space.tight / 2,
-    borderRadius: radius.pill, backgroundColor: colors.surface, ...shadow.navigation,
+    borderRadius: radius.control, borderWidth: size.border, borderColor: colors.surfaceBorder, backgroundColor: colors.surface, ...shadow.card,
   },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.tight / 2, borderRadius: radius.pill, paddingVertical: space.tight },
-  tabOn: { backgroundColor: colors.skriptYellowSoft },
-  label: { fontFamily: fonts.medium, fontSize: fontSize.fs11 },
-  labelOn: { fontFamily: fonts.semibold, color: colors.ink },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingTop: space.tight * 2 },
+  label: { fontFamily: fonts.semibold, fontSize: fontSize.fs11 },
+  labelOn: { fontFamily: fonts.bold },
+  dot: { width: size.dot, height: size.dot, marginTop: 2, borderRadius: radius.pill },
   micSlot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   mic: {
     width: size.nav - space.tight * 2,

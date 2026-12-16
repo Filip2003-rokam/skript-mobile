@@ -47,6 +47,17 @@ export function dayLabel(value: string | Date, language = appLanguage()): string
   return `${date.getDate()}. ${month} ${date.getFullYear()}`;
 }
 
+/** Filter dana u agendi, kao na webu: „Fri · 30 Oct“ / „pet · 30. okt“. Bez datuma eventa: „Dan 2“. */
+export function agendaDayLabel(startsOn: string | null, day: number, language = appLanguage()): string {
+  if (!startsOn) return t('agenda.dayN', { day, lng: language });
+  const date = localDay(startsOn);
+  date.setDate(date.getDate() + Math.max(day, 1) - 1);
+  const weekday = weekdayName(date.getDay(), language);
+  const month = monthName(date.getMonth(), language);
+  if (language === 'en') return `${weekday} · ${date.getDate()} ${month}`;
+  return `${weekday} · ${date.getDate()}. ${month}`;
+}
+
 /** Isti mesec: „18–19. feb 2027“. Preko meseca: „30. okt – 2. nov 2026“. */
 export function rangeLabel(startsOn: string | null, days: number | null, language = appLanguage()): string {
   if (!startsOn) return '';

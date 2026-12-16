@@ -4,14 +4,14 @@ import { Feather } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ContactList } from '../../../../components/contact/ContactList';
 import { EventExit } from '../../../../components/event/EventExit';
-import { EventCover, useCoverCollapse } from '../../../../components/ui/EventCover';
+import { EventHeader } from '../../../../components/event/EventHeader';
 import { Button } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { Screen } from '../../../../components/ui/Screen';
 import { InlineError, LoadingState } from '../../../../components/ui/State';
 import { colors, size } from '../../../../constants/theme';
 import { authErrorMessage } from '../../../../lib/services/authService';
-import { getEventBySlug, eventPlaceLine, type EventRow } from '../../../../lib/services/eventService';
+import { getEventBySlug, type EventRow } from '../../../../lib/services/eventService';
 import { isFeatureEnabled } from '../../../../lib/web/eventFeatures';
 import { t } from '../../../../lib/i18n';
 
@@ -24,7 +24,6 @@ export default function EventContactsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [pulling, setPulling] = useState(false);
-  const cover = useCoverCollapse();
 
   useFocusEffect(
     useCallback(() => {
@@ -55,18 +54,9 @@ export default function EventContactsScreen() {
         setPulling(true);
         setVersion((value) => value + 1);
       }}
-      onScroll={cover.onScroll}
     >
       {event ? (
-        <EventCover
-          variant="bar"
-          collapsed={cover.collapsed}
-          name={event.name}
-          place={eventPlaceLine(event)}
-          coverUri={event.cover_url}
-          logoUri={event.logo_url}
-          left={<EventExit />}
-        />
+        <EventHeader name={event.name} logoUri={event.logo_url} coverUri={event.cover_url} />
       ) : <EventExit />}
       <ScreenHeader variant="tab" plain title={t('eventNav.contacts')} />
       {event && isFeatureEnabled(event.features, 'voice_notes', event.access_mode) ? (

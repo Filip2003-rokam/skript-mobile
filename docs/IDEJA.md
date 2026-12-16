@@ -89,4 +89,11 @@ Sledeći korak je jedna baza, ona sa weba. Mobilna aplikacija bi zvala iste tabe
 
 ## 7. Izgled
 
-Van eventa važi Skript žuta, Plus Jakarta Sans i Fredoka. Unutar `/e/[slug]` važi `primary_color` eventa: aktivni tab, glavna dugmad, okvir predavanja uživo, čipovi dana i sala. Naslovna, logo i „by Skript“ pripadaju eventu. U Moj Skriptu boja eventa stoji samo na malom logu.
+Van eventa važi Skript žuta, Plus Jakarta Sans i Fredoka. Event režim (`/e/[slug]`) izgleda kao gost na webu (`connectlog.app/e/:slug`), komponenta po komponentu:
+
+- Boja eventa (`primary_color`) je na tački ispod aktivnog taba, dugmetu „Uzmi moje beleške“, tački sale, imenima govornika i pločici govornika (`components/event/EventTheme.tsx`, isto kao `resolveGuestThemeVars` na webu).
+- Vrh taba: izlaz na Moj Skript, logo, ime eventa, pilula „by Skript“ i SR | EN, sa blagim sjajem u boji eventa iza (`EventHeader`). Početna i rekap imaju naslovnu fotografiju od ivice do ivice (`EventBanner`).
+- Donja traka: aktivni tab je taman i podebljan, sa malom tačkom ispod; bez pilule.
+- Kartica predavanja, detalj predavanja, „Moje beleške“ i rekap prate `AgendaSessionCard`, `AgendaSessionSheet`, `BrandedSummaries` i `RecapHeadline` sa weba.
+
+U Moj Skriptu boja eventa stoji samo na malom logu, a kartica konferencije prati `/moj` na webu (logo, ime, datum, brojevi, akcije kao podebljan tekst).

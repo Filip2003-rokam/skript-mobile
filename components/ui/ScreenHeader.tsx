@@ -23,7 +23,7 @@ export function leaveScreen() {
 }
 
 // Jedno zaglavlje: tab ima mark i akcije gore, naslov i akcije ekrana u drugom redu.
-// plain je samo naslov, kad naslovnu eventa već drži EventCover.
+// plain je samo naslov, kad vrh eventa već drži EventHeader.
 export function ScreenHeader(props: ScreenHeaderProps) {
   if (props.variant === 'stack') {
     return (

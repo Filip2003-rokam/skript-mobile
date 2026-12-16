@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-import { dayLabel, dueStatus, inDaysLabel, rangeLabel, relativeDue, timeLabel } from './date';
+import { agendaDayLabel, dayLabel, dueStatus, inDaysLabel, rangeLabel, relativeDue, timeLabel } from './date';
 
 const now = new Date(2026, 11, 15, 12, 0);
 
@@ -79,5 +79,20 @@ describe('inDaysLabel i dueStatus', () => {
     expect(dueStatus('2026-12-15', false, now)?.tone).toBe('today');
     expect(dueStatus('2026-12-21', false, now)?.tone).toBe('soon');
     expect(dueStatus(null, false, now)).toBeNull();
+  });
+});
+
+describe('agendaDayLabel', () => {
+  it('drugi dan eventa piše dan u nedelji i datum', () => {
+    expect(agendaDayLabel('2026-10-30', 2)).toBe('sub · 31. okt');
+  });
+
+  it('na engleskom kao na webu', async () => {
+    await i18n.changeLanguage('en');
+    expect(agendaDayLabel('2026-10-30', 1)).toBe('Fri · 30 Oct');
+  });
+
+  it('bez datuma eventa ostaje broj dana', () => {
+    expect(agendaDayLabel(null, 2)).toBe('Dan 2');
   });
 });
