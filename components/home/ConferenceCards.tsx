@@ -1,16 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { EmptyState } from '../ui/EmptyState';
 import { EventLogo } from '../ui/EventLogo';
 import { InlineError, LoadingState } from '../ui/State';
-import { colors, fontSize, fonts, radius, size, space } from '../../constants/theme';
+import { colors, fontSize, fonts, size, space, touchInset } from '../../constants/theme';
 import { daysUntil, groupEvents } from '../../lib/eventGroups';
 import { eventFinishedHref, eventHref, eventRecapHref } from '../../lib/eventRoutes';
 import { inDaysLabel, rangeLabel } from '../../lib/format/date';
-import { t } from '../../lib/i18n';
+import { appLanguage, t } from '../../lib/i18n';
+import { countPhrase } from '../../lib/countPhrase';
 import { eventInitials, eventPhase } from '../../lib/services/eventService';
 import type { EventStat } from '../../lib/services/profileService';
 import { isFeatureEnabled } from '../../lib/web/eventFeatures';
@@ -21,11 +21,22 @@ function sectionTitle(phase: 'during' | 'before' | 'after'): string {
   return t('mySkript.past');
 }
 
-function MetaChip({ icon, label }: { icon: keyof typeof Feather.glyphMap; label: string }) {
+// „2 beleške · 1 kontakt“, kao red sa brojevima na kartici u src/pages/MySkript.tsx na webu.
+function countsLine(event: EventStat): string {
+  const language = appLanguage();
+  const parts: string[] = [];
+  if (event.notes > 0) parts.push(countPhrase(event.notes, { one: t('mySkript.noteOne'), few: t('mySkript.noteFew'), many: t('mySkript.noteMany') }, language));
+  if (event.contacts > 0) parts.push(countPhrase(event.contacts, { one: t('mySkript.contactOne'), few: t('mySkript.contactFew'), many: t('mySkript.contactMany') }, language));
+  if (event.voiceNotes > 0) parts.push(countPhrase(event.voiceNotes, { one: t('mySkript.voiceOne'), few: t('mySkript.voiceFew'), many: t('mySkript.voiceMany') }, language));
+  return parts.join(' · ');
+}
+
+// Akcija na kartici kao na webu: podebljan tekst, ne dugme.
+function TextAction({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <View accessibilityLabel={label} style={styles.metaChip}>
-      <Feather name={icon} size={fontSize.fs11} color={colors.ink} />
-    </View>
+    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={touchInset(fontSize.fs13 + space.tight * 2)} style={({ pressed }) => pressed && { opacity: 0.6 }}>
+      <Text style={styles.action}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -40,39 +51,25 @@ function ConferenceCard({ event, now }: { event: EventStat; now: Date }) {
   const summariesOn = isFeatureEnabled(event.features, 'summaries', event.access_mode);
   const takeNotes = phase === 'after' && event.notes === 0 && summariesOn;
   const showActions = !upcoming && (event.notes > 0 || event.recap_published || takeNotes);
+  const counts = countsLine(event);
 
   return (
     <Card variant="surface" onPress={() => router.push(eventHref(event.slug))} style={styles.card}>
-      <EventLogo
-        initials={eventInitials(event.name)}
-        uri={event.logo_url}
-        color={brand}
-        box={size.avatarLg}
-      />
-      <View style={styles.body}>
-        <Text numberOfLines={2} style={styles.name}>{event.name}</Text>
-        {meta ? <Text numberOfLines={1} style={styles.meta}>{meta}</Text> : null}
-        {event.notes > 0 || event.contacts > 0 || event.voiceNotes > 0 ? (
-          <View style={styles.chips}>
-            {event.notes > 0 ? <MetaChip icon="file-text" label={t('mySkript.notesChip')} /> : null}
-            {event.contacts > 0 ? <MetaChip icon="users" label={t('mySkript.contactsChip')} /> : null}
-            {event.voiceNotes > 0 ? <MetaChip icon="mic" label={t('mySkript.voiceChip')} /> : null}
-          </View>
-        ) : null}
-        {showActions ? (
-          <View style={styles.actions}>
-            {event.notes > 0 ? (
-              <Button size="sm" variant="secondary" label={t('mySkript.myNotes')} onPress={() => router.push({ pathname: '/moj/[slug]', params: { slug: event.slug } })} />
-            ) : null}
-            {event.recap_published ? (
-              <Button size="sm" variant="secondary" label={t('recap.title')} onPress={() => router.push(eventRecapHref(event.slug))} />
-            ) : null}
-            {takeNotes ? (
-              <Button size="sm" variant="secondary" label={t('mySkript.takeTalkNotes')} onPress={() => router.push(eventFinishedHref(event.slug))} />
-            ) : null}
-          </View>
-        ) : null}
+      <View style={styles.top}>
+        <EventLogo initials={eventInitials(event.name)} uri={event.logo_url} color={brand} box={40} />
+        <View style={styles.body}>
+          <Text numberOfLines={1} style={styles.name}>{event.name}</Text>
+          {meta ? <Text numberOfLines={1} style={styles.meta}>{meta}</Text> : null}
+        </View>
       </View>
+      {counts ? <Text style={styles.counts}>{counts}</Text> : null}
+      {showActions ? (
+        <View style={styles.actions}>
+          {event.notes > 0 ? <TextAction label={t('mySkript.myNotes')} onPress={() => router.push({ pathname: '/moj/[slug]', params: { slug: event.slug } })} /> : null}
+          {event.recap_published ? <TextAction label={t('recap.title')} onPress={() => router.push(eventRecapHref(event.slug))} /> : null}
+          {takeNotes ? <TextAction label={t('mySkript.takeTalkNotes')} onPress={() => router.push(eventFinishedHref(event.slug))} /> : null}
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -111,20 +108,12 @@ const styles = StyleSheet.create({
   list: { gap: space.gap },
   section: { gap: space.gap },
   sectionTitle: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
-  card: { flexDirection: 'row', alignItems: 'flex-start', gap: space.gap },
-  body: { flex: 1, minWidth: space.none, gap: space.tight },
-  name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
-  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight },
-  metaChip: {
-    width: size.chipSm,
-    height: size.chipSm,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.glass,
-    borderWidth: size.border,
-    borderColor: colors.hairline,
-  },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.tight, marginTop: space.tight },
+  card: { gap: space.gap },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  body: { flex: 1, minWidth: space.none, gap: 2 },
+  name: { fontFamily: fonts.semibold, fontSize: fontSize.fs17, color: colors.ink },
+  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.textMuted },
+  counts: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.textMuted },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.card },
+  action: { fontFamily: fonts.bold, fontSize: fontSize.fs13, color: colors.ink },
 });

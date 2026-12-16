@@ -13,7 +13,7 @@ export type HeaderAction = {
 };
 
 type ScreenHeaderProps =
-  | { variant: 'tab'; title: string; mark?: boolean; leading?: ReactNode; actions?: HeaderAction[]; titleActions?: ReactNode; plain?: boolean }
+  | { variant: 'tab'; title: string; subtitle?: string; mark?: boolean; leading?: ReactNode; actions?: HeaderAction[]; titleActions?: ReactNode; plain?: boolean }
   | { variant: 'stack'; title: string; action?: HeaderAction };
 
 // Kad nema istorije (obaveštenje, duboka veza), strelica vodi na početnu.
@@ -23,7 +23,7 @@ export function leaveScreen() {
 }
 
 // Jedno zaglavlje: tab ima mark i akcije gore, naslov i akcije ekrana u drugom redu.
-// plain je samo naslov, kad naslovnu eventa već drži EventCover.
+// plain je samo naslov, kad vrh eventa već drži EventHeader.
 export function ScreenHeader(props: ScreenHeaderProps) {
   if (props.variant === 'stack') {
     return (
@@ -54,6 +54,7 @@ export function ScreenHeader(props: ScreenHeaderProps) {
         <Text accessibilityRole="header" numberOfLines={1} style={styles.tabTitle}>{props.title}</Text>
         {props.titleActions}
       </View>
+      {props.subtitle ? <Text style={styles.subtitle}>{props.subtitle}</Text> : null}
     </View>
   );
 }
@@ -76,6 +77,8 @@ const styles = StyleSheet.create({
   row: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.tight },
   titleRow: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.gap },
   actions: { flexDirection: 'row', gap: space.tight },
+  // Podnaslov kao na webu /moj: „Tvoje konferencije, beleške i kontakti.“
+  subtitle: { marginTop: -space.tight, fontFamily: fonts.regular, fontSize: fontSize.fs15, color: colors.textMuted },
   slot: { width: size.touch, height: size.touch },
   button: {
     alignItems: 'center',

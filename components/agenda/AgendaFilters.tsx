@@ -10,23 +10,34 @@ type Option = { value: string; label: string };
 type AgendaFiltersProps = {
   days: number[];
   day: number;
+  dayLabel: (day: number) => string;
   onDay: (day: number) => void;
   rooms: string[];
   room: string | null;
   onRoom: (room: string | null) => void;
+  mine: boolean;
+  onMine: (next: boolean) => void;
 };
 
-export function AgendaFilters({ days, day, onDay, rooms, room, onRoom }: AgendaFiltersProps) {
+// Red filtera kao components/branded/AgendaFilterBar.tsx na webu: bele pilule sa strelicom za dan i salu,
+// desno „Moja agenda“ (sačuvana predavanja i sastanci).
+export function AgendaFilters({ days, day, dayLabel, onDay, rooms, room, onRoom, mine, onMine }: AgendaFiltersProps) {
   return (
     <View style={styles.row}>
-      <FilterSelect
-        label={t('agenda.day')}
-        value={t('agenda.dayN', { day })}
-        options={days.map((value) => ({ value: String(value), label: t('agenda.dayN', { day: value }) }))}
-        selected={String(day)}
-        onChange={(value) => onDay(Number(value))}
-      />
-      {rooms.length === 0 ? null : (
+      {days.length > 1 ? (
+        <FilterSelect
+          label={t('agenda.day')}
+          value={dayLabel(day)}
+          options={days.map((value) => ({ value: String(value), label: dayLabel(value) }))}
+          selected={String(day)}
+          onChange={(value) => onDay(Number(value))}
+        />
+      ) : (
+        <View style={styles.trigger}>
+          <Text style={styles.triggerText}>{dayLabel(day)}</Text>
+        </View>
+      )}
+      {rooms.length < 2 || mine ? null : (
       <FilterSelect
         label={t('agenda.room')}
         value={room ?? t('agenda.allRooms')}
@@ -35,6 +46,15 @@ export function AgendaFilters({ days, day, onDay, rooms, room, onRoom }: AgendaF
         onChange={(value) => onRoom(value || null)}
       />
       )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: mine }}
+        onPress={() => onMine(!mine)}
+        style={[styles.trigger, styles.mine, mine && styles.mineOn]}
+      >
+        <Feather name="bookmark" size={fontSize.fs13} color={mine ? colors.nightInk : colors.ink} />
+        <Text style={[styles.triggerText, mine && styles.mineOnText]}>{t('agenda.viewMyDay')}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -44,9 +64,9 @@ function FilterSelect({ label, value, options, selected, onChange }: { label: st
   const theme = useEventTheme();
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={() => setOpen(true)} style={[styles.trigger, theme && { backgroundColor: theme.accentSoft, borderColor: theme.accent }]}>
-        <Text style={styles.triggerText}>{value}</Text>
-        <Feather name="chevron-down" size={fontSize.fs12} color={colors.text2} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={() => setOpen(true)} style={styles.trigger}>
+        <Text numberOfLines={1} style={styles.triggerText}>{value}</Text>
+        <Feather name="chevron-down" size={fontSize.fs13} color={colors.textMuted} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={styles.modal}>
@@ -76,6 +96,7 @@ function FilterSelect({ label, value, options, selected, onChange }: { label: st
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: space.tight * 2,
   },
@@ -83,8 +104,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.tight,
-    height: size.chip + space.tight,
-    paddingLeft: space.chip + space.tight,
+    height: size.buttonHsm,
+    paddingLeft: 14,
     paddingRight: space.gap,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
@@ -92,6 +113,9 @@ const styles = StyleSheet.create({
     borderColor: colors.surfaceBorder,
     ...shadow.card,
   },
+  mine: { marginLeft: 'auto', gap: 6, paddingLeft: space.gap },
+  mineOn: { backgroundColor: colors.night, borderColor: colors.night },
+  mineOnText: { color: colors.nightInk },
   triggerText: {
     fontFamily: fonts.semibold,
     fontSize: fontSize.fs13,

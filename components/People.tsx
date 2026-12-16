@@ -6,7 +6,7 @@ import { colors, fontSize, fonts, size } from '../constants/theme';
 import { Button } from './ui/Button';
 import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
-import { EventCover, useCoverCollapse } from './ui/EventCover';
+import { EventHeader } from './event/EventHeader';
 import { Screen } from './ui/Screen';
 import { ScreenHeader } from './ui/ScreenHeader';
 import { Segmented } from './ui/Segmented';
@@ -17,7 +17,6 @@ import { Suggestions } from './people/Suggestions';
 import { usePeople } from './people/usePeople';
 import { t } from '../lib/i18n';
 import { markNetworkAsked, networkWasAsked } from '../lib/networkAsked';
-import { eventPlaceLine } from '../lib/services/eventService';
 import { getMyEventProfile } from '../lib/services/attendeeService';
 import { guestMatchingOn, isFeatureEnabled } from '../lib/web/eventFeatures';
 import { MeetingBlock } from './meetings/MeetingBlock';
@@ -38,7 +37,6 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
   const data = usePeople(slug, rematch);
   const contactsOn = data.event ? isFeatureEnabled(data.event.features, 'contacts', data.event.access_mode) : false;
   const meetings = useMeetings(data.event ?? null, contactsOn);
-  const cover = useCoverCollapse();
   const [meetWith, setMeetWith] = useState<{ userId: string; name: string | null } | null>(null);
   const asked = useRef(false);
 
@@ -123,18 +121,9 @@ export function People({ slug, view, rematch = false, onView }: PeopleProps) {
       scroll
       refreshing={data.pulling}
       onRefresh={data.pull}
-      onScroll={cover.onScroll}
     >
       {data.error ? <InlineError text={data.error} onRetry={data.retry} /> : null}
-      <EventCover
-        variant="bar"
-        collapsed={cover.collapsed}
-        name={data.event.name}
-        place={eventPlaceLine(data.event)}
-        coverUri={data.event.cover_url}
-        logoUri={data.event.logo_url}
-        left={<EventExit />}
-      />
+      <EventHeader name={data.event.name} logoUri={data.event.logo_url} coverUri={data.event.cover_url} />
       <ScreenHeader variant="tab" plain title={t('tabs.people')} />
       <Segmented
         value={shown}

@@ -10,7 +10,7 @@ export function eventHref(slug: string, ask?: string): Href {
 }
 
 export function eventAgendaHref(slug: string, view: 'agenda' | 'myDay' = 'agenda', sessionId?: string): Href {
-  const params: Record<string, string> = { slug };
+  const params: { slug: string; view?: string; session?: string } = { slug };
   if (view === 'myDay') params.view = view;
   if (sessionId) params.session = sessionId;
   return { pathname: '/e/[slug]/agenda', params };

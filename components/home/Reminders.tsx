@@ -8,11 +8,11 @@ import { ScreenHeader } from '../ui/ScreenHeader';
 import { EmptyState } from '../ui/EmptyState';
 import { ErrorState, InlineError, LoadingState } from '../ui/State';
 import { Button } from '../ui/Button';
-import { colors, fontSize, fonts, pressScale, size, space, trackingWide } from '../../constants/theme';
+import { colors, fontSize, fonts, pressScale, radius, shadow, size, space, trackingWide } from '../../constants/theme';
 import { followUpIsDue, formatDateToIso } from '../../lib/contactDates';
 import { eventMoment } from '../../lib/reminders';
 import { eventAgendaHref } from '../../lib/eventRoutes';
-import { dayLabel, timeLabel } from '../../lib/format/date';
+import { dayLabel } from '../../lib/format/date';
 import { authErrorMessage } from '../../lib/services/authService';
 import { getContact, listContacts, updateContact, type ContactListItem } from '../../lib/services/contactService';
 import { eventPhase, getMyEvents, type EventRow } from '../../lib/services/eventService';
@@ -151,10 +151,20 @@ export function Reminders() {
     }
   }
 
+  const header = (
+    <ScreenHeader
+      variant="tab"
+      mark
+      title={t('tabs.reminders')}
+      subtitle={t('mySkript.remindersSubtitle')}
+      actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]}
+    />
+  );
+
   if (!data && error) {
     return (
       <Screen tabBar>
-        <ScreenHeader variant="tab" mark title={t('tabs.reminders')} actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]} />
+        {header}
         <ErrorState text={error} onRetry={retry} />
       </Screen>
     );
@@ -162,20 +172,11 @@ export function Reminders() {
   if (!data) {
     return (
       <Screen tabBar>
-        <ScreenHeader variant="tab" mark title={t('tabs.reminders')} actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]} />
+        {header}
         <LoadingState />
       </Screen>
     );
   }
-
-  const header = (
-    <ScreenHeader
-      variant="tab"
-      mark
-      title={t('tabs.reminders')}
-      actions={[{ icon: 'settings', label: t('mySkript.settings'), onPress: () => router.push('/settings') }]}
-    />
-  );
 
   return (
     <Screen tabBar scroll refreshing={pulling} onRefresh={() => { setPulling(true); retry(); }}>
@@ -230,12 +231,16 @@ export function Reminders() {
                 onPress={row.onPress}
                 style={({ pressed }) => [styles.item, pressed && { transform: [{ scale: pressScale }] }]}
               >
-                <Feather name={row.kind === 'talk' ? 'mic' : 'users'} size={size.iconMd} color={colors.ink} />
+                <View style={styles.tile}>
+                  <Feather name={row.kind === 'talk' ? 'mic' : 'users'} size={size.iconMd} color={colors.ink} />
+                </View>
                 <View style={styles.itemBody}>
                   <Text numberOfLines={2} style={styles.name}>{row.title}</Text>
-                  {row.at ? <Text style={styles.meta}>{timeLabel(row.at)}</Text> : null}
-                  <Text numberOfLines={1} style={styles.meta}>{row.eventName}</Text>
+                  <Text numberOfLines={1} style={styles.meta}>
+                    {[row.at ? clockOf(row.at) : null, row.kind === 'talk' ? t('reminders.talk') : t('reminders.meeting'), row.eventName].filter(Boolean).join(' · ')}
+                  </Text>
                 </View>
+                <Feather name="chevron-right" size={size.iconMd} color={colors.textMuted} />
               </Pressable>
             ))}
           </View>
@@ -245,14 +250,30 @@ export function Reminders() {
   );
 }
 
+// Datum je već u naslovu grupe, pa red pokazuje samo sat.
+function clockOf(at: Date): string {
+  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+}
+
 const styles = StyleSheet.create({
-  block: { gap: space.tight },
-  section: { fontFamily: fonts.bold, fontSize: fontSize.fs15, color: colors.ink },
+  block: { gap: space.gap - 4, marginTop: space.tight },
+  section: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
-  day: { gap: space.tight },
-  dayTitle: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.text2, textTransform: 'uppercase', letterSpacing: trackingWide },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.gap, paddingVertical: space.tight },
-  itemBody: { flex: 1, minWidth: space.none, gap: space.tight / 2 },
-  name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, color: colors.ink },
-  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.text2 },
+  day: { gap: space.gap - 4 },
+  dayTitle: { marginTop: space.tight, fontFamily: fonts.semibold, fontSize: fontSize.fs11, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: trackingWide },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.gap,
+    padding: space.card,
+    borderRadius: radius.card,
+    borderWidth: size.border,
+    borderColor: colors.surfaceBorder,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+  tile: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control - 6, backgroundColor: colors.avatarBg },
+  itemBody: { flex: 1, minWidth: space.none, gap: 2 },
+  name: { fontFamily: fonts.semibold, fontSize: fontSize.fs15, lineHeight: 20, color: colors.ink },
+  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.textMuted },
 });

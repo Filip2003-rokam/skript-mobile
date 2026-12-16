@@ -6,6 +6,7 @@ import { Card } from '../ui/Card';
 import { colors, fontSize, fonts, space } from '../../constants/theme';
 import { dueStatus, type DueTone } from '../../lib/format/date';
 import type { ContactListItem } from '../../lib/services/contactService';
+import { t } from '../../lib/i18n';
 
 const toneColor: Record<DueTone, string> = {
   overdue: colors.destructive,
@@ -48,16 +49,20 @@ export function PersonCard({
   onPress: () => void;
 }) {
   const follow = <FollowStatus iso={contact.followUpDate} done={contact.followUpDone} />;
+  const work = [contact.jobTitle, contact.company].filter(Boolean).join(' · ');
+  // Kao kartica kontakta na webu (/moj, Ljudi): avatar, ime, „pozicija · firma“, „Upoznati na …“, status desno gore.
   return (
     <Card variant="surface" onPress={onPress} style={styles.card}>
-      <Avatar name={contact.fullName} />
+      <Avatar name={contact.fullName} size={40} />
       <View style={styles.identity}>
-        <Text numberOfLines={1} style={styles.name}>{contact.fullName}</Text>
-        {contact.company ? <Text numberOfLines={1} style={styles.meta}>{contact.company}</Text> : null}
-        {showEvent && contact.eventName ? <Text numberOfLines={1} style={styles.meta}>{contact.eventName}</Text> : null}
+        <View style={styles.nameRow}>
+          <Text numberOfLines={1} style={styles.name}>{contact.fullName}</Text>
+          {status === 'end' ? follow : null}
+        </View>
+        {work ? <Text numberOfLines={1} style={styles.meta}>{work}</Text> : null}
+        {showEvent && contact.eventName ? <Text numberOfLines={1} style={styles.meta}>{t('mySkript.metAt', { eventName: contact.eventName })}</Text> : null}
         {status === 'row' ? follow : null}
       </View>
-      {status === 'end' ? follow : null}
       {right}
     </Card>
   );
@@ -66,14 +71,14 @@ export function PersonCard({
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: space.gap,
-    paddingHorizontal: space.gap,
-    paddingVertical: space.tight * 2,
+    padding: space.card,
   },
-  identity: { flex: 1, minWidth: space.none, gap: space.tight / 2 },
-  name: { fontFamily: fonts.bold, fontSize: fontSize.fs13, color: colors.ink },
-  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs12, color: colors.text2 },
+  identity: { flex: 1, minWidth: space.none, gap: 2 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.gap },
+  name: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.fs17, color: colors.ink },
+  meta: { fontFamily: fonts.regular, fontSize: fontSize.fs13, color: colors.textMuted },
   status: { flexDirection: 'row', alignItems: 'center', gap: space.tight, flexShrink: 1 },
   statusText: { fontFamily: fonts.medium, fontSize: fontSize.fs12 },
   statusToday: { fontFamily: fonts.semibold, color: colors.ink },

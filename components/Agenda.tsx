@@ -7,18 +7,17 @@ import { AgendaList } from './agenda/AgendaList';
 import { SessionSheet } from './agenda/SessionSheet';
 import { EventExit } from './event/EventExit';
 import { EmptyState } from './ui/EmptyState';
-import { EventCover, useCoverCollapse } from './ui/EventCover';
+import { EventHeader } from './event/EventHeader';
 import { useTabBarInset } from './ui/TabBar';
 import { Screen } from './ui/Screen';
-import { ScreenHeader } from './ui/ScreenHeader';
 import { InlineError, LoadingState } from './ui/State';
 import { colors, size, space } from '../constants/theme';
 import { authErrorMessage } from '../lib/services/authService';
-import { eventPhase, eventPlaceLine, getEventBySlug, type EventRow } from '../lib/services/eventService';
+import { eventPhase, getEventBySlug, type EventRow } from '../lib/services/eventService';
 import { listSessions, sessionMark, type SessionRow } from '../lib/services/sessionService';
 import { t } from '../lib/i18n';
 import { MyDay } from './agenda/MyDay';
-import { Segmented } from './ui/Segmented';
+import { agendaDayLabel } from '../lib/format/date';
 import { sessionCalendarDraft } from '../lib/reminders';
 import { cardExtras } from './agenda/cardExtras';
 import { isFeatureEnabled } from '../lib/web/eventFeatures';
@@ -51,7 +50,6 @@ export function Agenda({ slug, view = 'agenda', onView, openSessionId }: { slug:
   const contactsOn = event ? isFeatureEnabled(event.features, 'contacts', event.access_mode) : false;
   const meetings = useMeetings(event, contactsOn);
   const tabInset = useTabBarInset();
-  const cover = useCoverCollapse();
   const { savedIds, setSavedIds, saveError, toggleSaved } = useSavedSessions(event, sessions, ready);
   const show = (session: SessionRow) => { setSelected(session); setOpen(true); };
   const extras = cardExtras({ savedIds, toggleSaved, show });
@@ -158,34 +156,25 @@ export function Agenda({ slug, view = 'agenda', onView, openSessionId }: { slug:
   return (
     <Screen tabBar flush>
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.list, { paddingBottom: tabInset }]} keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={(scroll) => cover.onScroll(scroll.nativeEvent.contentOffset.y)}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => { setPulling(true); setAttempt((value) => value + 1); }} tintColor={colors.ink} colors={[colors.ink]} />}
       >
         {error ? <InlineError text={error} onRetry={() => setAttempt((value) => value + 1)} /> : null}
         {offline ? <OfflineNote savedAt={offline} onRetry={() => setAttempt((value) => value + 1)} /> : null}
-        <EventCover
-          variant="bar"
-          collapsed={cover.collapsed}
-          name={event.name}
-          place={eventPlaceLine(event)}
-          coverUri={event.cover_url}
-          logoUri={event.logo_url}
-          left={<EventExit />}
-        />
-        <ScreenHeader variant="tab" plain title={t('tabs.agenda')} />
-        <Segmented
-          value={view}
-          options={[
-            { id: 'agenda', label: t('agenda.viewAgenda') },
-            { id: 'myDay', label: t('agenda.viewMyDay') },
-          ]}
-          onChange={(id) => {
-            onView?.(id === 'myDay' ? 'myDay' : 'agenda');
+        <EventHeader name={event.name} logoUri={event.logo_url} coverUri={event.cover_url} />
+        <AgendaFilters
+          days={days}
+          day={day}
+          dayLabel={(value) => agendaDayLabel(event.starts_on, value)}
+          onDay={setDay}
+          rooms={rooms}
+          room={room}
+          onRoom={setRoom}
+          mine={view === 'myDay'}
+          onMine={(next) => {
+            onView?.(next ? 'myDay' : 'agenda');
             setRoom(null);
           }}
         />
-        <AgendaFilters days={days} day={day} onDay={setDay} rooms={view === 'agenda' ? rooms : []} room={room} onRoom={setRoom} />
         {view === 'agenda' ? (
           <AgendaList event={event} sessions={sessions} day={day} room={room} now={now} onOpen={show} extras={extras} />
         ) : (

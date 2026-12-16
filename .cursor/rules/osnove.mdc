@@ -6,7 +6,7 @@ Projekat: Skript, hibridna mobilna aplikacija za povezivanje na poslovnim konfer
 
 1. Jednostavno pre pametnog. Bez apstrakcija za buduće potrebe i bez helpera koje koristi samo jedan fajl.
 2. Stek: Expo sa Expo Router-om, React Native, TypeScript, supabase-js. Novu biblioteku ne dodaj bez pitanja: napiši zašto u jednoj rečenici i sačekaj odgovor.
-3. Interfejs samo od osnovnih React Native komponenti (View, Text, TextInput, Pressable, FlatList, ScrollView, Image, Modal, ActivityIndicator, KeyboardAvoidingView) i Expo modula. Bez UI biblioteka, animacija (Reanimated), blur-a i SVG efekata. Gradijent samo za prelaz fotografije eventa u pozadinu (expo-linear-gradient). Fontovi su samo Plus Jakarta Sans i Fredoka, a ikone iz @expo/vector-icons (Feather).
+3. Interfejs samo od osnovnih React Native komponenti (View, Text, TextInput, Pressable, FlatList, ScrollView, Image, Modal, ActivityIndicator, KeyboardAvoidingView) i Expo modula. Bez UI biblioteka, animacija (Reanimated), blur-a i SVG efekata. Gradijent (expo-linear-gradient) samo za prelaz fotografije eventa u pozadinu i za blag sjaj u boji eventa na vrhu taba, kao na webu. Fontovi su samo Plus Jakarta Sans i Fredoka, a ikone iz @expo/vector-icons (Feather).
 4. Sav pristup serveru ide kroz servise u lib/services/, i to samo preko supabase-js (supabase.from, supabase.functions.invoke). Ekrani ne zovu supabase direktno, i nema ručnog fetch-a ka /rest/v1.
 5. Tipovi tabela su u types/database.ts, pisani ručno.
 6. Svaki ekran ima stanje učitavanja, grešku koja kaže korisniku šta da uradi, i prazno stanje.

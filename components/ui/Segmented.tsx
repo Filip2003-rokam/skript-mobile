@@ -26,8 +26,8 @@ export function Segmented({ value, options, onChange }: SegmentedProps) {
               {option.label}
             </Text>
             {option.count ? (
-              <View style={styles.count}>
-                <Text style={styles.countText}>{option.count}</Text>
+              <View style={[styles.count, active && styles.countOn]}>
+                <Text style={[styles.countText, active && styles.countTextOn]}>{option.count}</Text>
               </View>
             ) : null}
           </Pressable>
@@ -63,14 +63,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.chip,
     borderRadius: radius.pill,
   },
-  active: { backgroundColor: colors.skriptYellow },
+  // Izabrano kao čip na webu: crna pilula, beli tekst.
+  active: { backgroundColor: colors.night },
   pressed: { backgroundColor: colors.fillSubtle },
   label: {
     fontFamily: fonts.semibold,
     fontSize: fontSize.fs12,
     color: colors.text2,
   },
-  activeLabel: { color: colors.onSignal },
+  activeLabel: { color: colors.nightInk },
   count: {
     minWidth: size.iconSm,
     height: size.iconSm,
@@ -81,4 +82,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   countText: { fontFamily: fonts.bold, fontSize: fontSize.fs11, color: colors.surface },
+  countOn: { backgroundColor: colors.surface },
+  countTextOn: { color: colors.ink },
 });

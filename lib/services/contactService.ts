@@ -13,6 +13,8 @@ export type ContactListItem = {
   followUpDone: boolean;
   eventId: string | null;
   eventName: string | null;
+  /** U listi se vidi „pozicija · firma“, kao kartica kontakta na webu. */
+  jobTitle?: string | null;
 };
 
 export type Contact = ContactListItem & {
@@ -48,18 +50,18 @@ type ListRow = {
   follow_up_done: boolean;
   event_id: string | null;
   events: EventName;
+  job_title: string | null;
 };
 
 type DetailRow = ListRow & {
-  job_title: string | null;
   email: string | null;
   phone: string | null;
   linkedin_url: string | null;
   follow_up_draft: string | null;
 };
 
-const listColumns = 'id, full_name, company, note, follow_up_date, follow_up_done, event_id, events(name)';
-const detailColumns = `${listColumns}, job_title, email, phone, linkedin_url, follow_up_draft`;
+const listColumns = 'id, full_name, job_title, company, note, follow_up_date, follow_up_done, event_id, events(name)';
+const detailColumns = `${listColumns}, email, phone, linkedin_url, follow_up_draft`;
 
 function eventName(value: EventName): string | null {
   if (!value) return null;
@@ -76,6 +78,7 @@ function listItem(row: ListRow): ContactListItem {
     followUpDone: row.follow_up_done,
     eventId: row.event_id,
     eventName: eventName(row.events),
+    jobTitle: row.job_title,
   };
 }
 
